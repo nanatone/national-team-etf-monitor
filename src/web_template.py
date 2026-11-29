@@ -1268,7 +1268,17 @@ async function fetchDataAndRender(selectedDate) {
     }
   } catch (_) {}
 
-  if (EMBEDDED_FALLBACK && EMBEDDED_FALLBACK.broad) {
+  if (EMBEDDED_FALLBACK && EMBEDDED_FALLBACK.snapshots_by_date) {
+    STATIC_STORE = EMBEDDED_FALLBACK;
+    const dates = STATIC_STORE.dates || [];
+    const sel = document.getElementById('dateSelect');
+    const cur = selectedDate || sel.value || STATIC_STORE.latest_date || dates[0];
+    sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(d)}</option>`).join('');
+    if (cur && STATIC_STORE.snapshots_by_date[cur]) {
+      renderSnapshot(STATIC_STORE.snapshots_by_date[cur], STATIC_STORE.generated_at, '本地直开内嵌快照');
+      return;
+    }
+  } else if (EMBEDDED_FALLBACK && EMBEDDED_FALLBACK.broad) {
     const sel = document.getElementById('dateSelect');
     sel.innerHTML = `<option value="${esc(EMBEDDED_FALLBACK.trade_date)}">${esc(EMBEDDED_FALLBACK.trade_date)}</option>`;
     renderSnapshot(EMBEDDED_FALLBACK, EMBEDDED_FALLBACK.generated_at, '离线内嵌快照');

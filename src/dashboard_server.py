@@ -1,7 +1,7 @@
 """Zero-dependency interactive local Web dashboard & static GitHub Pages exporter (v3.2)."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -83,9 +83,10 @@ def build_full_snapshot(
         trend_20d=trend_20d,
         holdings_landscape=holdings_landscape,
     )
+    cst_tz = timezone(timedelta(hours=8))
     return {
         "trade_date": eval_dt,
-        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S CST"),
+        "generated_at": datetime.now(cst_tz).strftime("%Y-%m-%d %H:%M:%S CST"),
         "broad": broad,
         "regime": regime,
         "holdings": holdings,
@@ -115,7 +116,8 @@ def export_static_site(
     for dt in dates:
         snapshots_by_date[dt] = build_full_snapshot(storage, dt, persist=False)
 
-    generated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S CST")
+    cst_tz = timezone(timedelta(hours=8))
+    generated_at = datetime.now(cst_tz).strftime("%Y-%m-%d %H:%M:%S CST")
     full_bundle = {
         "generated_at": generated_at,
         "latest_date": dates[0] if dates else None,
