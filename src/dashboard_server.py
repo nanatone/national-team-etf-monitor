@@ -1,0 +1,190 @@
+"""Zero-dependency interactive local Web dashboard & static GitHub Pages exporter (v3.2)."""
+
+import json
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+from urllib.parse import parse_qs, urlparse
+
+from .briefing import build_briefing
+from .config import CORE_ETF_POOL, DOCS_DIR
+from .holdings import (
+    compare_etf_holder_structure,
+    compare_etf_top10_holdings,
+    compare_latest_holdings,
+    synthesize_holdings_landscape,
+)
+from .market_regime import evaluate_market_regime
+from .scoring import (
+    _calc_tail_30m_metrics,
+    evaluate_category_flow_matrix,
+    evaluate_date,
+    evaluate_margin_history,
+    evaluate_tail_5d_matrix,
+    evaluate_trend_20d_resonance,
+)
+from .storage import ETFStorage
+from .web_template import render_dashboard_html
+
+
+def _collect_recent_tail_events(
+    storage: ETFStorage, end_date: str, days: int = 5
+) -> List[Dict[str, Any]]:
+    clean_end = end_date.replace("-", "")
+    dates = [d for d in storage.get_recent_signal_dates(limit=15) if d <= clean_end][:days]
+    events: List[Dict[str, Any]] = []
+    for dt in dates:
+        for inst in CORE_ETF_POOL:
+            hist = storage.get_daily_history(inst.ts_code, dt, limit=1)
+            amt = hist[-1].get("amount") if (hist and hist[-1]["trade_date"] == dt) else None
+            tail = _calc_tail_30m_metrics(storage, inst.ts_code, dt, amt)
+            if tail.get("tail_pulse") and tail.get("tail_share_pct") is not None:
+                events.append({
+                    "trade_date": dt,
+                    "ts_code": inst.ts_code,
+                    "name": inst.name,
+                    "tail_share_pct": tail["tail_share_pct"],
+                    "tail_volume_ratio": tail.get("tail_volume_ratio"),
+                })
+    events.sort(key=lambda x: (x["trade_date"], x["tail_share_pct"]), reverse=True)
+    return events
+
+
+def build_full_snapshot(
+    storage: ETFStorage, trade_date: str, persist: bool = True
+) -> Dict[str, Any]:
+    broad = evaluate_date(storage, trade_date, persist=persist)
+    eval_dt = broad["trade_date"]
+    regime = evaluate_market_regime(storage, eval_dt, broad["total_net_inflow_yi"])
+    holdings = compare_latest_holdings(storage)
+    etf_structure = compare_etf_holder_structure(storage)
+    etf_top10 = compare_etf_top10_holdings(storage)
+    margin_history = evaluate_margin_history(storage, eval_dt, limit=35)
+    category_matrix = evaluate_category_flow_matrix(storage, eval_dt, days=10)
+    trend_20d = evaluate_trend_20d_resonance(storage, eval_dt, days=20)
+    tail_5d_matrix = evaluate_tail_5d_matrix(storage, eval_dt, days=5)
+    holdings_landscape = synthesize_holdings_landscape(
+        holdings=holdings,
+        etf_structure=etf_structure,
+        etf_top10=etf_top10,
+        broad_inflow_5d_yi=(broad.get("trend_5d") or {}).get("cum_net_inflow_yi"),
+    )
+    recent_tail = _collect_recent_tail_events(storage, eval_dt, days=5)
+    briefing = build_briefing(
+        broad=broad,
+        regime=regime,
+        category_matrix=category_matrix,
+        margin_history=margin_history,
+        holdings=holdings,
+        etf_structure=etf_structure,
+        recent_tail_events=recent_tail,
+        etf_top10=etf_top10,
+        trend_20d=trend_20d,
+        holdings_landscape=holdings_landscape,
+    )
+    return {
+        "trade_date": eval_dt,
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S CST"),
+        "broad": broad,
+        "regime": regime,
+        "holdings": holdings,
+        "etf_structure": etf_structure,
+        "etf_top10": etf_top10,
+        "holdings_landscape": holdings_landscape,
+        "margin_history": margin_history,
+        "category_matrix": category_matrix,
+        "trend_20d": trend_20d,
+        "tail_5d_matrix": tail_5d_matrix,
+        "briefing": briefing,
+    }
+
+
+def export_static_site(
+    storage: ETFStorage,
+    docs_dir: Path = DOCS_DIR,
+    history_days: int = 15,
+) -> Dict[str, Path]:
+    """Exports static index.html and data/dashboard_data.json for GitHub Pages / zero-server browsing."""
+    docs_dir = Path(docs_dir)
+    data_dir = docs_dir / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    dates = storage.get_recent_signal_dates(limit=history_days)
+    snapshots_by_date: Dict[str, Any] = {}
+    for dt in dates:
+        snapshots_by_date[dt] = build_full_snapshot(storage, dt, persist=False)
+
+    generated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S CST")
+    full_bundle = {
+        "generated_at": generated_at,
+        "latest_date": dates[0] if dates else None,
+        "dates": dates,
+        "snapshots_by_date": snapshots_by_date,
+    }
+    json_path = data_dir / "dashboard_data.json"
+    json_path.write_text(json.dumps(full_bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Embed latest 2 days inside index.html so direct file:// opening also renders immediately
+    fallback_dates = dates[:2]
+    fallback_bundle = {
+        "generated_at": generated_at,
+        "latest_date": dates[0] if dates else None,
+        "dates": fallback_dates,
+        "snapshots_by_date": {dt: snapshots_by_date[dt] for dt in fallback_dates},
+    }
+    html_path = docs_dir / "index.html"
+    html_path.write_text(render_dashboard_html(fallback_bundle), encoding="utf-8")
+    return {"html": html_path, "json": json_path}
+
+
+def start_dashboard_server(db_path: Path, host: str = "127.0.0.1", port: int = 8765) -> None:
+    storage = ETFStorage(db_path)
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send_json(self, obj: Any, status: int = 200) -> None:
+            raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            if parsed.path in ("/", "/index.html"):
+                raw = render_dashboard_html().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
+
+            if parsed.path == "/api/dates":
+                self._send_json({"dates": storage.get_recent_signal_dates(30)})
+                return
+
+            if parsed.path == "/api/snapshot":
+                qs = parse_qs(parsed.query)
+                dt = (qs.get("date") or [storage.get_latest_trade_date() or ""])[0]
+                if not dt:
+                    self._send_json({"error": "数据库暂无行情数据"}, status=404)
+                    return
+                # Read-only evaluation so concurrent HTTP GETs never contend on SQLite writes
+                self._send_json(build_full_snapshot(storage, dt, persist=False))
+                return
+
+            self.send_error(404, "Not Found")
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"国家队 ETF 三合一看板 v3.2 已启动：http://{host}:{port} （按 Ctrl+C 停止）")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

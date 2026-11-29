@@ -1,0 +1,115 @@
+name: Daily National Team ETF Monitor Auto-Update
+
+on:
+  schedule:
+    # Mon-Fri 14:56 CST (06:56 UTC) — live intraday tail-30m pulse check
+    - cron: '56 6 * * 1-5'
+    # Mon-Fri 20:30 CST (12:30 UTC) — post-close EOD share confirmation + margin + web deploy
+    - cron: '30 12 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (sdk-eod, sdk-intraday, or sync-etf-pdf)'
+        required: false
+        default: 'sdk-eod'
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+      - '.github/workflows/daily_etf_monitor.yml'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: etf-monitor-pages
+  cancel-in-progress: false
+
+jobs:
+  update-etf-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: github.event_name != 'push'
+        with:
+          python-version: '3.11'
+      - name: Install optional PDF parser (pypdf)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python -m pip install --disable-pip-version-check "pypdf>=4.0.0"
+      - name: Restore SQLite cache
+        if: github.event_name != 'push'
+        uses: actions/cache@v4
+        with:
+          path: data/etf_monitor.db
+          key: etf-db-${{ github.run_id }}
+          restore-keys: |
+            etf-db-
+      - name: Run unit tests
+        if: github.event_name != 'push'
+        run: python -m unittest discover -s tests -v
+      - name: Fetch data & export static dashboard
+        if: github.event_name != 'push'
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+          TUSHARE_SLEEP_SEC: "0.25"
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
+        run: |
+          TODAY=$(TZ='Asia/Shanghai' date +%Y%m%d)
+          if [ "${{ github.event.inputs.mode }}" = "sync-etf-pdf" ]; then
+            python scripts/run_monitor.py --mode sync-etf-pdf --date "$TODAY"
+          elif [ "${{ github.event.inputs.mode }}" = "sdk-intraday" ] || [ "${{ github.event.schedule }}" = "56 6 * * 1-5" ]; then
+            python scripts/run_monitor.py --mode backfill-intraday --date "$TODAY"
+            python scripts/run_monitor.py --mode sdk-intraday --date "$TODAY" --snapshot-time 14:55 --notify
+          else
+            DB_INFO=$(python -c "from pathlib import Path; from src.storage import ETFStorage; p=Path('data/etf_monitor.db'); s=ETFStorage(p).get_stats() if p.exists() else {'daily_rows':0,'etf_top10_rows':0}; print(f\"{s['daily_rows']},{s['etf_top10_rows']}\")")
+            DAILY_CNT=$(echo "$DB_INFO" | cut -d',' -f1)
+            TOP10_CNT=$(echo "$DB_INFO" | cut -d',' -f2)
+            LOOKBACK=45
+            if [ "$DAILY_CNT" -lt 3000 ]; then
+              LOOKBACK=365
+            fi
+            EXTRA_FLAGS=""
+            if [ "$TOP10_CNT" -eq 0 ] || [ "$(TZ='Asia/Shanghai' date +%u)" = "1" ]; then
+              EXTRA_FLAGS="--with-etf-pdf"
+            fi
+            python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback "$LOOKBACK" --with-intraday --with-holdings $EXTRA_FLAGS --notify
+          fi
+      - name: Commit updated static web data
+        if: github.event_name != 'push'
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "ETF-Monitor-Bot"
+          git add docs/index.html docs/data/dashboard_data.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(data): update national team ETF monitor dashboard"
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: update-etf-data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

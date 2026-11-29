@@ -1,0 +1,77 @@
+{
+  "daily": [
+    {
+      "ts_code": "510300.SH",
+      "trade_date": "20261127",
+      "open": 3.98,
+      "high": 4.18,
+      "low": 3.96,
+      "close": 4.15,
+      "pre_close": 4.00,
+      "pct_chg": 3.75,
+      "vol": 3686747.0,
+      "amount": 1530000.0,
+      "nav": 4.123
+    }
+  ],
+  "shares": [
+    {
+      "ts_code": "510300.SH",
+      "trade_date": "20261126",
+      "fd_share": 8500000.0,
+      "total_size": 3400.0
+    },
+    {
+      "ts_code": "510300.SH",
+      "trade_date": "20261127",
+      "fd_share": 8595000.0,
+      "total_size": 3543.72
+    }
+  ],
+  "intraday_snapshots": [
+    {
+      "ts_code": "510300.SH",
+      "trade_date": "20261127",
+      "snapshot_time": "14:30",
+      "cum_amount": 1009800.0,
+      "price": 4.11,
+      "iopv": 4.123
+    },
+    {
+      "ts_code": "510300.SH",
+      "trade_date": "20261127",
+      "snapshot_time": "14:55",
+      "cum_amount": 1530000.0,
+      "price": 4.15,
+      "iopv": 4.123
+    }
+  ],
+  "margin": [
+    {
+      "trade_date": "20261127",
+      "rzrqye_yi": 17950.0,
+      "rzye_yi": 17830.0,
+      "rqye_yi": 120.0
+    }
+  ],
+  "holdings": [
+    {
+      "report_period": "20260630",
+      "ts_code": "510300.SH",
+      "target_name": "华泰柏瑞沪深300ETF",
+      "holder_name": "中央汇金投资有限责任公司",
+      "hold_amount": 3560000.0,
+      "hold_ratio": 41.8,
+      "mkv_yi": 1424.0
+    },
+    {
+      "report_period": "20260930",
+      "ts_code": "510300.SH",
+      "target_name": "华泰柏瑞沪深300ETF",
+      "holder_name": "中央汇金投资有限责任公司",
+      "hold_amount": 3890000.0,
+      "hold_ratio": 44.2,
+      "mkv_yi": 1556.0
+    }
+  ]
+}

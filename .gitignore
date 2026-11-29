@@ -1,0 +1,9 @@
+.env
+data/*.db
+data/*.db-*
+data/logs/
+data/mcp_input_*.json
+reports/
+__pycache__/
+*.pyc
+.pytest_cache/

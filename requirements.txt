@@ -1,0 +1,7 @@
+# Core monitor engine uses Python 3.9+ standard library only (zero required dependencies).
+# Optional PDF parser for `--with-etf-pdf` / `--mode sync-etf-pdf` (ETF annual/semi-annual report top-10 holders):
+# pypdf>=4.0.0
+#
+# Uncomment below only if you prefer official Tushare SDK over the built-in zero-dep TushareHTTPClient:
+# tushare>=1.4.0
+# pandas>=2.0.0
