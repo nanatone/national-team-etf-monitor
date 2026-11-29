@@ -738,7 +738,7 @@ function renderBroad(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">2015–2026（12年）沪深总市值 / M2 历史铁底坐标图</h2>
+            <h2 class="section-title">2015–2026（12年）沪深总市值 / M2 历史坐标图</h2>
             <div class="section-sub">${esc(ma.cap_m2_verdict || '')}</div>
           </div>
         </div>

@@ -344,7 +344,14 @@ def build_plain_layers(
         "red_lines": "判断错了的信号：核心宽基连续2天合计净流出超30亿；或价格升至近1年85%以上且两融明显抬升。",
     }
 
+    regime_badge = (
+        f"市值/M2 {_n(cap_m2, 2)}（12年分位{_n(cap_pctl, 0, False, '%')}） · 宽基今日{_n(inflow_1d, 0, True, '亿')} · 近5日{_n(inflow_5d, 0, True, '亿')}"
+        if cap_m2 is not None
+        else f"宽基1年分位{_n(pctl, 0, False, '%')} · 今日{_n(inflow_1d, 0, True, '亿')} · 近5日{_n(inflow_5d, 0, True, '亿')}"
+    )
+
     return {
+        "regime_badge": regime_badge,
         "logic_chain": logic_chain,
         "gate_panel": gate,
         "gate_verdict": gate_verdict,

@@ -510,9 +510,9 @@ def evaluate_policy_radar(
         })
 
     resonance_summary = (
-        f"顶层政策明牌共振：检索到 {len(enriched)} 项近期重磅政策（含国常会首次写入‘国家队’及优化汇金类‘平准基金’功能），与盘后宽基真金净申购形成‘政策底+资金底’双实锤！"
+        f"近期检索到 {len(enriched)} 项高层及部委政策信号（含国常会提及优化中央汇金类‘平准基金’功能）。政策表态偏积极，需与下方 ETF 份额变化分开核验，不能单凭政策认定底部已确立。"
         if has_top_state
-        else f"近期跟踪到 {len(enriched)} 项部委与资本市场政策信号，请结合右侧 ETF 一级份额响应甄别真伪主线。"
+        else f"近期跟踪到 {len(enriched)} 项部委与资本市场政策信号，请结合下方 ETF 份额变化分开核验。"
     )
     return {
         "has_top_state_policy": has_top_state,
