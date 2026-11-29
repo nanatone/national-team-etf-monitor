@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29 18:54:56 CST",
+  "generated_at": "2026-11-29 11:00:50 CST",
   "latest_date": "20261127",
   "dates": [
     "20261127",
@@ -21,7 +21,7 @@
   "snapshots_by_date": {
     "20261127": {
       "trade_date": "20261127",
-      "generated_at": "2026-11-29 18:54:15 CST",
+      "generated_at": "2026-11-29 11:00:47 CST",
       "broad": {
         "trade_date": "20261127",
         "etf_count": 10,
@@ -246,7 +246,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.83,
-            "price_percentile": 4.9,
+            "price_percentile": 5.0,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 68.0,
@@ -309,7 +309,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.42,
-            "price_percentile": 5.3,
+            "price_percentile": 5.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 68.0,
@@ -435,7 +435,7 @@
             "flow_quadrant": "Q3_DIVERGENCE_TRAP",
             "quadrant_label": "大涨赎回派发",
             "premium_pct": 1.69,
-            "price_percentile": 30.9,
+            "price_percentile": 30.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 45.0,
@@ -561,7 +561,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.19,
-            "price_percentile": 25.5,
+            "price_percentile": 25.7,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 1.0,
@@ -750,7 +750,7 @@
             "pct_chg": 10.02,
             "pct_5d": 8.86,
             "pct_20d": 1.35,
-            "price_percentile": 4.9,
+            "price_percentile": 5.0,
             "drawdown_1y_pct": -39.47,
             "spark_10d": [
               1.328,
@@ -785,7 +785,7 @@
             "pct_chg": -0.35,
             "pct_5d": -0.99,
             "pct_20d": -1.88,
-            "price_percentile": 84.8,
+            "price_percentile": 84.6,
             "drawdown_1y_pct": -2.97,
             "spark_10d": [
               3.428,
@@ -855,7 +855,7 @@
             "pct_chg": 3.47,
             "pct_5d": 3.74,
             "pct_20d": 2.92,
-            "price_percentile": 85.2,
+            "price_percentile": 85.9,
             "drawdown_1y_pct": -5.37,
             "spark_10d": [
               0.382,
@@ -890,7 +890,7 @@
             "pct_chg": 19.64,
             "pct_5d": 13.62,
             "pct_20d": 19.48,
-            "price_percentile": 12.3,
+            "price_percentile": 12.4,
             "drawdown_1y_pct": -81.24,
             "spark_10d": [
               0.815,
@@ -960,7 +960,7 @@
             "pct_chg": 10.06,
             "pct_5d": 2.82,
             "pct_20d": 6.39,
-            "price_percentile": 5.3,
+            "price_percentile": 5.4,
             "drawdown_1y_pct": -74.51,
             "spark_10d": [
               0.749,
@@ -1001,7 +1001,7 @@
             "pct_chg": 1.69,
             "pct_5d": 1.64,
             "pct_20d": -5.85,
-            "price_percentile": 51.4,
+            "price_percentile": 51.0,
             "drawdown_1y_pct": -12.17,
             "spark_10d": [
               2.189,
@@ -1036,7 +1036,7 @@
             "pct_chg": 2.17,
             "pct_5d": 2.79,
             "pct_20d": -4.29,
-            "price_percentile": 64.2,
+            "price_percentile": 63.9,
             "drawdown_1y_pct": -8.46,
             "spark_10d": [
               2.603,
@@ -1071,7 +1071,7 @@
             "pct_chg": 3.41,
             "pct_5d": 3.84,
             "pct_20d": -8.17,
-            "price_percentile": 36.2,
+            "price_percentile": 35.7,
             "drawdown_1y_pct": -23.18,
             "spark_10d": [
               2.043,
@@ -2122,28 +2122,12 @@
         "vs_ma20_pct": -5.91,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -2151,7 +2135,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -2159,7 +2143,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -2167,7 +2151,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -2175,7 +2159,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -2183,7 +2167,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -2191,7 +2175,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -2199,7 +2183,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -2207,7 +2191,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -2215,7 +2199,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -2223,7 +2207,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -2231,7 +2215,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -2239,7 +2223,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -2247,7 +2231,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -2255,7 +2239,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -2263,7 +2247,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -2271,7 +2255,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -2279,7 +2263,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -2287,7 +2271,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -2295,7 +2279,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -3570,7 +3554,7 @@
     },
     "20261126": {
       "trade_date": "20261126",
-      "generated_at": "2026-11-29 18:54:18 CST",
+      "generated_at": "2026-11-29 11:00:47 CST",
       "broad": {
         "trade_date": "20261126",
         "etf_count": 10,
@@ -4404,7 +4388,7 @@
             "pct_chg": 0.0,
             "pct_5d": -1.06,
             "pct_20d": 0.0,
-            "price_percentile": 48.3,
+            "price_percentile": 48.8,
             "drawdown_1y_pct": -8.54,
             "spark_10d": [
               0.381,
@@ -4509,7 +4493,7 @@
             "pct_chg": 1.19,
             "pct_5d": -0.26,
             "pct_20d": -0.38,
-            "price_percentile": 86.8,
+            "price_percentile": 86.7,
             "drawdown_1y_pct": -2.63,
             "spark_10d": [
               3.374,
@@ -4550,7 +4534,7 @@
             "pct_chg": 1.17,
             "pct_5d": -4.69,
             "pct_20d": -9.48,
-            "price_percentile": 46.7,
+            "price_percentile": 46.2,
             "drawdown_1y_pct": -13.62,
             "spark_10d": [
               2.23,
@@ -4585,7 +4569,7 @@
             "pct_chg": 0.53,
             "pct_5d": -3.15,
             "pct_20d": -7.4,
-            "price_percentile": 51.2,
+            "price_percentile": 50.8,
             "drawdown_1y_pct": -10.4,
             "spark_10d": [
               2.663,
@@ -4620,7 +4604,7 @@
             "pct_chg": 0.47,
             "pct_5d": -4.72,
             "pct_20d": -12.91,
-            "price_percentile": 30.2,
+            "price_percentile": 29.6,
             "drawdown_1y_pct": -25.71,
             "spark_10d": [
               2.09,
@@ -5671,28 +5655,12 @@
         "vs_ma20_pct": -5.91,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -5700,7 +5668,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -5708,7 +5676,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -5716,7 +5684,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -5724,7 +5692,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -5732,7 +5700,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -5740,7 +5708,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -5748,7 +5716,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -5756,7 +5724,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -5764,7 +5732,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -5772,7 +5740,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -5780,7 +5748,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -5788,7 +5756,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -5796,7 +5764,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -5804,7 +5772,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -5812,7 +5780,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -5820,7 +5788,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -5828,7 +5796,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -5836,7 +5804,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -5844,7 +5812,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -7120,7 +7088,7 @@
     },
     "20261125": {
       "trade_date": "20261125",
-      "generated_at": "2026-11-29 18:54:21 CST",
+      "generated_at": "2026-11-29 11:00:47 CST",
       "broad": {
         "trade_date": "20261125",
         "etf_count": 10,
@@ -7345,7 +7313,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.42,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 68.0,
@@ -7660,7 +7628,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.06,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -7919,7 +7887,7 @@
             "pct_chg": -0.39,
             "pct_5d": -2.01,
             "pct_20d": -0.47,
-            "price_percentile": 78.4,
+            "price_percentile": 78.2,
             "drawdown_1y_pct": -3.77,
             "spark_10d": [
               3.357,
@@ -7954,7 +7922,7 @@
             "pct_chg": 0.27,
             "pct_5d": -1.06,
             "pct_20d": 0.27,
-            "price_percentile": 48.1,
+            "price_percentile": 48.5,
             "drawdown_1y_pct": -8.54,
             "spark_10d": [
               0.383,
@@ -8059,7 +8027,7 @@
             "pct_chg": -6.56,
             "pct_5d": -6.89,
             "pct_20d": -10.09,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "drawdown_1y_pct": -84.12,
             "spark_10d": [
               0.894,
@@ -8100,7 +8068,7 @@
             "pct_chg": -3.85,
             "pct_5d": -5.45,
             "pct_20d": -11.49,
-            "price_percentile": 44.0,
+            "price_percentile": 43.5,
             "drawdown_1y_pct": -14.62,
             "spark_10d": [
               2.218,
@@ -8135,7 +8103,7 @@
             "pct_chg": -2.06,
             "pct_5d": -3.54,
             "pct_20d": -8.36,
-            "price_percentile": 45.6,
+            "price_percentile": 45.2,
             "drawdown_1y_pct": -10.87,
             "spark_10d": [
               2.649,
@@ -8170,7 +8138,7 @@
             "pct_chg": -3.65,
             "pct_5d": -4.75,
             "pct_20d": -13.35,
-            "price_percentile": 28.6,
+            "price_percentile": 28.0,
             "drawdown_1y_pct": -26.06,
             "spark_10d": [
               2.074,
@@ -9221,28 +9189,12 @@
         "vs_ma20_pct": -5.76,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -9250,7 +9202,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -9258,7 +9210,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -9266,7 +9218,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -9274,7 +9226,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -9282,7 +9234,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -9290,7 +9242,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -9298,7 +9250,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -9306,7 +9258,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -9314,7 +9266,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -9322,7 +9274,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -9330,7 +9282,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -9338,7 +9290,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -9346,7 +9298,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -9354,7 +9306,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -9362,7 +9314,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -9370,7 +9322,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -9378,7 +9330,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -9386,7 +9338,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -9394,7 +9346,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -10661,7 +10613,7 @@
     },
     "20261124": {
       "trade_date": "20261124",
-      "generated_at": "2026-11-29 18:54:24 CST",
+      "generated_at": "2026-11-29 11:00:48 CST",
       "broad": {
         "trade_date": "20261124",
         "etf_count": 10,
@@ -10674,10 +10626,10 @@
         "share_anomaly_count": 0,
         "intraday_synthesized_count": 0,
         "risk_gate": {
-          "avg_price_percentile": 2.1,
+          "avg_price_percentile": 2.2,
           "latest_margin_yi": 21717.8,
           "margin_vs_20d_pct": -5.32,
-          "risk_gate_status": "低位安全垫（宽基均价分位 2.1% ≤ 25%，两融 21717.8亿（较20日均 -5.32%））：护盘信号赔率高"
+          "risk_gate_status": "低位安全垫（宽基均价分位 2.2% ≤ 25%，两融 21717.8亿（较20日均 -5.32%））：护盘信号赔率高"
         },
         "trend_5d": {
           "days": 5,
@@ -10760,7 +10712,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.24,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 85.0,
@@ -11012,7 +10964,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.17,
-            "price_percentile": 9.6,
+            "price_percentile": 9.7,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -11138,7 +11090,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.12,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 3.0,
@@ -11264,7 +11216,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.13,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -11327,7 +11279,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.13,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -11390,7 +11342,7 @@
             "pct_chg": 0.79,
             "pct_5d": -1.99,
             "pct_20d": -10.16,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "drawdown_1y_pct": -42.56,
             "spark_10d": [
               1.442,
@@ -11425,7 +11377,7 @@
             "pct_chg": -1.32,
             "pct_5d": -1.58,
             "pct_20d": 0.81,
-            "price_percentile": 46.2,
+            "price_percentile": 46.6,
             "drawdown_1y_pct": -8.78,
             "spark_10d": [
               0.384,
@@ -11565,7 +11517,7 @@
             "pct_chg": 1.43,
             "pct_5d": -3.76,
             "pct_20d": -8.89,
-            "price_percentile": 1.2,
+            "price_percentile": 1.3,
             "drawdown_1y_pct": -45.18,
             "spark_10d": [
               1.029,
@@ -11600,7 +11552,7 @@
             "pct_chg": -0.41,
             "pct_5d": -1.05,
             "pct_20d": -0.5,
-            "price_percentile": 81.2,
+            "price_percentile": 81.1,
             "drawdown_1y_pct": -3.4,
             "spark_10d": [
               3.373,
@@ -11641,7 +11593,7 @@
             "pct_chg": 3.95,
             "pct_5d": -1.62,
             "pct_20d": -5.25,
-            "price_percentile": 54.6,
+            "price_percentile": 54.2,
             "drawdown_1y_pct": -11.21,
             "spark_10d": [
               2.233,
@@ -11676,7 +11628,7 @@
             "pct_chg": 2.97,
             "pct_5d": -1.75,
             "pct_20d": -5.11,
-            "price_percentile": 62.1,
+            "price_percentile": 61.8,
             "drawdown_1y_pct": -9.0,
             "spark_10d": [
               2.662,
@@ -11711,7 +11663,7 @@
             "pct_chg": 4.06,
             "pct_5d": -0.84,
             "pct_20d": -8.3,
-            "price_percentile": 35.4,
+            "price_percentile": 34.9,
             "drawdown_1y_pct": -23.25,
             "spark_10d": [
               2.111,
@@ -12762,28 +12714,12 @@
         "vs_ma20_pct": -5.32,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -12791,7 +12727,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -12799,7 +12735,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -12807,7 +12743,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -12815,7 +12751,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -12823,7 +12759,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -12831,7 +12767,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -12839,7 +12775,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -12847,7 +12783,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -12855,7 +12791,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -12863,7 +12799,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -12871,7 +12807,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -12879,7 +12815,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -12887,7 +12823,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -12895,7 +12831,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -12903,7 +12839,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -12911,7 +12847,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -12919,7 +12855,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -12927,7 +12863,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -12935,7 +12871,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -13777,7 +13713,7 @@
       "briefing": {
         "regime_badge": "低位安全垫 · 宽基-64亿 · 大小盘均衡轮动",
         "headline": "宽基净流出警示：核心宽基估算净赎回 64.2 亿元，注意大资金逢高派发或风格切换。",
-        "risk_summary": "低位安全垫（宽基均价分位 2.1% ≤ 25%，两融 21717.8亿（较20日均 -5.32%））：护盘信号赔率高",
+        "risk_summary": "低位安全垫（宽基均价分位 2.2% ≤ 25%，两融 21717.8亿（较20日均 -5.32%））：护盘信号赔率高",
         "style_summary": "结构性主线确认：【科创芯片】独占行业正向净流入 93.5%（>50%阈值）",
         "holdings_summary_note": "核心宽基年报前十大(20241231→20251231)：匹配到 20 条国家队底牌；A股权重股(20260630→20260930)：不变20/加仓0/减仓1；机构持仓比例最高 ETF：嘉实沪深300ETF(88.7%)、易方达沪深300ETF(88.4%)、华夏中证1000ETF(80.6%)",
         "evidence_cards": [
@@ -13803,7 +13739,7 @@
             "id": "risk_qdii",
             "title": "论据四 · 低位安全垫、两融与 QDII 对照",
             "status": "低位安全垫",
-            "detail": "宽基 1 年均价分位 2.1%，两融余额 21717.8 亿（较 20 日均 -5.32%）。 美股 QDII 对照：国泰纳指ETF(今日 +21.62% vs 10日均 +19.44%)；博时标普500ETF(今日 +10.62% vs 10日均 +10.56%)。港股基准 华夏恒生科技ETF 溢价仅 -0.83%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
+            "detail": "宽基 1 年均价分位 2.2%，两融余额 21717.8 亿（较 20 日均 -5.32%）。 美股 QDII 对照：国泰纳指ETF(今日 +21.62% vs 10日均 +19.44%)；博时标普500ETF(今日 +10.62% vs 10日均 +10.56%)。港股基准 华夏恒生科技ETF 溢价仅 -0.83%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
           }
         ],
         "hard_rules": [
@@ -13849,8 +13785,8 @@
             "status": "bullish",
             "status_label": "极低分位高赔率区",
             "trigger_condition": "1年分位≤25%安全垫；分位≥85% 且 两融较20日均≥+3% 拥挤预警",
-            "current_reading": "宽基均分位 2.1% | 两融 21717.8亿 (较20日均 -5.32%)",
-            "action_instruction": "宽基 1 年价格分位仅 2.1%（≤25%底部区），且两融余额 21717.8亿较20日均 -5.32%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
+            "current_reading": "宽基均分位 2.2% | 两融 21717.8亿 (较20日均 -5.32%)",
+            "action_instruction": "宽基 1 年价格分位仅 2.2%（≤25%底部区），且两融余额 21717.8亿较20日均 -5.32%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
           },
           {
             "id": "RULE_QDII_SPREAD",
@@ -13899,9 +13835,9 @@
         },
         "morning_reports": {
           "trading_perspective": {
-            "title": "【交易实战晨报】低位安全垫(分位2.1%) + 宽基净申购-64.2亿 · 做多真申购500/1000/300，规避冲高赎回题材",
+            "title": "【交易实战晨报】低位安全垫(分位2.2%) + 宽基净申购-64.2亿 · 做多真申购500/1000/300，规避冲高赎回题材",
             "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 -64.2亿（近5日累计 +1546.3亿，连买 0 天；近20日累计 +3448.2亿）。\n② 结构冷热分化：中证500+1000获 -4.0亿领衔，沪深300+50获 -38.5亿压舱；但行业池合计 +9.3亿，0 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 21717.8亿（较20日均 -5.32%），港股恒生科技溢价 -0.83% 证伪资金外逃。",
-            "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 2.1% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
+            "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 2.2% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
             "action_instructions": [
               "① 仓位指令：建议权益总仓位 35%（大盘宽基20% + 中小盘宽基5% + 精选行业/红利10%），保留 65% 机动现金应对短线震荡。",
               "② 重点盯盘首选：华夏沪深300ETF(510330.SH 净申购+25.6亿)、南方中证1000ETF(512100.SH 净申购+1.6亿)；严禁追高名单：高溢价题材 及溢价≥10%的美股QDII。",
@@ -13910,10 +13846,10 @@
           },
           "advisory_perspective": {
             "title": "【配置与投顾复盘】从汇金双账户规律看当下：11%分位再现5日+1546亿托底，握紧宽基筹码勿被短期洗盘甩下车",
-            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 2.1% 叠加两融较20日均 -5.32%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+21.62%）系QDII外汇额度上限所致，港股ETF折价（-0.83%）证明国内资金面并无外流恐慌。",
+            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 2.2% 叠加两融较20日均 -5.32%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+21.62%）系QDII外汇额度上限所致，港股ETF折价（-0.83%）证明国内资金面并无外流恐慌。",
             "transmission_logic": "① 年报底牌（20241231→20251231）：呈现极其清晰的『汇金双账户分工』——中央汇金投资锁死底仓零变动，中央汇金资管充当救市增持主力；② 中报筹码迁移（20251231→20260630）：10 只核心宽基机构持有份额合计变动 -3190.0 亿份，同时硬科技行业 ETF 机构占比逆势抬升（嘉实科创芯片ETF +15.5pct、国联安半导体ETF +14.4pct、易方达人工智能ETF +6.8pct），印证国家队与大机构『低位托底宽基 — 修复期顺势兑现让渡流动性』的逆周期稳定器属性；③ 当下日频信号：宽基回落至低分位区间后，近 5 日核心宽基再度录得 +1546.3 亿元净申购，处于新一轮低位承接窗口。",
             "action_instructions": [
-              "① 持仓定心话术：“当前核心宽基处于近1年 2.1% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 +1546亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
+              "① 持仓定心话术：“当前核心宽基处于近1年 2.2% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 +1546亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
               "② 调仓优化建议：“短期暴涨的科创/芯片/半导体ETF盘后数据显示机构正在趁冲高净赎回，建议把追高单一行业的仓位切换至真金净流入的沪深300与中证500/1000宽基。”",
               "③ 中期止盈纪律：“国家队是逆周期稳定器而非永远不卖——未来当宽基分位回升至80%~85%以上且两融大幅过热时，跟随机构节奏分批兑现收益。”"
             ]
@@ -14195,7 +14131,7 @@
     },
     "20261123": {
       "trade_date": "20261123",
-      "generated_at": "2026-11-29 18:54:27 CST",
+      "generated_at": "2026-11-29 11:00:48 CST",
       "broad": {
         "trade_date": "20261123",
         "etf_count": 10,
@@ -14546,7 +14482,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.09,
-            "price_percentile": 2.9,
+            "price_percentile": 3.0,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 5.5,
@@ -14672,7 +14608,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.17,
-            "price_percentile": 5.0,
+            "price_percentile": 5.1,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 3.0,
@@ -14924,7 +14860,7 @@
             "pct_chg": 0.86,
             "pct_5d": 0.86,
             "pct_20d": -6.8,
-            "price_percentile": 3.3,
+            "price_percentile": 3.4,
             "drawdown_1y_pct": -83.35,
             "spark_10d": [
               0.853,
@@ -15099,7 +15035,7 @@
             "pct_chg": -1.02,
             "pct_5d": -0.99,
             "pct_20d": 1.1,
-            "price_percentile": 84.9,
+            "price_percentile": 84.8,
             "drawdown_1y_pct": -3.0,
             "spark_10d": [
               3.377,
@@ -15134,7 +15070,7 @@
             "pct_chg": 1.34,
             "pct_5d": -0.79,
             "pct_20d": -0.79,
-            "price_percentile": 63.2,
+            "price_percentile": 63.7,
             "drawdown_1y_pct": -7.56,
             "spark_10d": [
               0.388,
@@ -15175,7 +15111,7 @@
             "pct_chg": -1.16,
             "pct_5d": -6.35,
             "pct_20d": -8.32,
-            "price_percentile": 44.4,
+            "price_percentile": 43.9,
             "drawdown_1y_pct": -14.58,
             "spark_10d": [
               2.21,
@@ -15210,7 +15146,7 @@
             "pct_chg": -0.77,
             "pct_5d": -5.69,
             "pct_20d": -5.69,
-            "price_percentile": 38.5,
+            "price_percentile": 38.4,
             "drawdown_1y_pct": -11.63,
             "spark_10d": [
               2.652,
@@ -15245,7 +15181,7 @@
             "pct_chg": -0.31,
             "pct_5d": -5.92,
             "pct_20d": -10.89,
-            "price_percentile": 28.0,
+            "price_percentile": 27.4,
             "drawdown_1y_pct": -26.25,
             "spark_10d": [
               2.085,
@@ -16296,28 +16232,12 @@
         "vs_ma20_pct": -5.87,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -16325,7 +16245,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -16333,7 +16253,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -16341,7 +16261,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -16349,7 +16269,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -16357,7 +16277,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -16365,7 +16285,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -16373,7 +16293,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -16381,7 +16301,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -16389,7 +16309,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -16397,7 +16317,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -16405,7 +16325,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -16413,7 +16333,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -16421,7 +16341,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -16429,7 +16349,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -16437,7 +16357,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -16445,7 +16365,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -16453,7 +16373,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -16461,7 +16381,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -16469,7 +16389,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -17720,7 +17640,7 @@
     },
     "20261120": {
       "trade_date": "20261120",
-      "generated_at": "2026-11-29 18:54:30 CST",
+      "generated_at": "2026-11-29 11:00:48 CST",
       "broad": {
         "trade_date": "20261120",
         "etf_count": 10,
@@ -17819,7 +17739,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": -0.14,
-            "price_percentile": 11.8,
+            "price_percentile": 11.9,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 100.0,
@@ -18323,7 +18243,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.18,
-            "price_percentile": 2.9,
+            "price_percentile": 3.0,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -18589,7 +18509,7 @@
             "pct_chg": -1.32,
             "pct_5d": -1.84,
             "pct_20d": -0.53,
-            "price_percentile": 46.2,
+            "price_percentile": 46.6,
             "drawdown_1y_pct": -8.78,
             "spark_10d": [
               0.39,
@@ -18624,7 +18544,7 @@
             "pct_chg": 0.38,
             "pct_5d": 1.63,
             "pct_20d": 3.6,
-            "price_percentile": 91.2,
+            "price_percentile": 91.1,
             "drawdown_1y_pct": -2.0,
             "spark_10d": [
               3.402,
@@ -18700,7 +18620,7 @@
             "pct_chg": -4.64,
             "pct_5d": -7.0,
             "pct_20d": -7.53,
-            "price_percentile": 47.1,
+            "price_percentile": 46.6,
             "drawdown_1y_pct": -13.58,
             "spark_10d": [
               2.142,
@@ -18735,7 +18655,7 @@
             "pct_chg": -3.74,
             "pct_5d": -7.1,
             "pct_20d": -5.03,
-            "price_percentile": 45.4,
+            "price_percentile": 44.9,
             "drawdown_1y_pct": -10.94,
             "spark_10d": [
               2.604,
@@ -18770,7 +18690,7 @@
             "pct_chg": -5.12,
             "pct_5d": -7.75,
             "pct_20d": -11.56,
-            "price_percentile": 28.6,
+            "price_percentile": 28.0,
             "drawdown_1y_pct": -26.02,
             "spark_10d": [
               2.027,
@@ -19821,28 +19741,12 @@
         "vs_ma20_pct": -6.01,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -19850,7 +19754,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -19858,7 +19762,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -19866,7 +19770,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -19874,7 +19778,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -19882,7 +19786,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -19890,7 +19794,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -19898,7 +19802,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -19906,7 +19810,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -19914,7 +19818,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -19922,7 +19826,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -19930,7 +19834,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -19938,7 +19842,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -19946,7 +19850,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -19954,7 +19858,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -19962,7 +19866,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -19970,7 +19874,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -19978,7 +19882,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -19986,7 +19890,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -19994,7 +19898,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -21238,7 +21142,7 @@
     },
     "20261119": {
       "trade_date": "20261119",
-      "generated_at": "2026-11-29 18:54:33 CST",
+      "generated_at": "2026-11-29 11:00:48 CST",
       "broad": {
         "trade_date": "20261119",
         "etf_count": 10,
@@ -21841,7 +21745,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": 0.0,
-            "price_percentile": 7.6,
+            "price_percentile": 7.7,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 3.0,
@@ -21932,7 +21836,7 @@
             "pct_chg": 1.19,
             "pct_5d": -4.7,
             "pct_20d": -4.16,
-            "price_percentile": 4.6,
+            "price_percentile": 4.7,
             "drawdown_1y_pct": -82.74,
             "spark_10d": [
               0.838,
@@ -21967,7 +21871,7 @@
             "pct_chg": -0.58,
             "pct_5d": 1.76,
             "pct_20d": 2.68,
-            "price_percentile": 89.0,
+            "price_percentile": 88.9,
             "drawdown_1y_pct": -2.37,
             "spark_10d": [
               3.371,
@@ -22072,7 +21976,7 @@
             "pct_chg": 0.0,
             "pct_5d": -1.04,
             "pct_20d": 2.99,
-            "price_percentile": 62.9,
+            "price_percentile": 63.4,
             "drawdown_1y_pct": -7.56,
             "spark_10d": [
               0.393,
@@ -22218,7 +22122,7 @@
             "pct_chg": 0.37,
             "pct_5d": -1.94,
             "pct_20d": -3.85,
-            "price_percentile": 62.9,
+            "price_percentile": 62.6,
             "drawdown_1y_pct": -9.38,
             "spark_10d": [
               2.158,
@@ -22253,7 +22157,7 @@
             "pct_chg": 0.12,
             "pct_5d": -2.98,
             "pct_20d": -2.43,
-            "price_percentile": 67.5,
+            "price_percentile": 67.2,
             "drawdown_1y_pct": -7.49,
             "spark_10d": [
               2.588,
@@ -22288,7 +22192,7 @@
             "pct_chg": 0.45,
             "pct_5d": -2.03,
             "pct_20d": -6.92,
-            "price_percentile": 40.1,
+            "price_percentile": 39.6,
             "drawdown_1y_pct": -22.03,
             "spark_10d": [
               2.013,
@@ -23339,28 +23243,12 @@
         "vs_ma20_pct": -4.66,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -23368,7 +23256,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -23376,7 +23264,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -23384,7 +23272,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -23392,7 +23280,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -23400,7 +23288,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -23408,7 +23296,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -23416,7 +23304,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -23424,7 +23312,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -23432,7 +23320,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -23440,7 +23328,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -23448,7 +23336,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -23456,7 +23344,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -23464,7 +23352,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -23472,7 +23360,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -23480,7 +23368,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -23488,7 +23376,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -23496,7 +23384,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -23504,7 +23392,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -23512,7 +23400,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -24747,7 +24635,7 @@
     },
     "20261118": {
       "trade_date": "20261118",
-      "generated_at": "2026-11-29 18:54:36 CST",
+      "generated_at": "2026-11-29 11:00:49 CST",
       "broad": {
         "trade_date": "20261118",
         "etf_count": 10,
@@ -24909,7 +24797,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.04,
-            "price_percentile": 0.8,
+            "price_percentile": 0.9,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 13.0,
@@ -25350,7 +25238,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.16,
-            "price_percentile": 0.8,
+            "price_percentile": 0.9,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -25476,7 +25364,7 @@
             "pct_chg": 0.59,
             "pct_5d": 1.87,
             "pct_20d": 1.51,
-            "price_percentile": 92.8,
+            "price_percentile": 92.7,
             "drawdown_1y_pct": -1.8,
             "spark_10d": [
               3.348,
@@ -25581,7 +25469,7 @@
             "pct_chg": -0.26,
             "pct_5d": -1.3,
             "pct_20d": 0.8,
-            "price_percentile": 62.7,
+            "price_percentile": 63.2,
             "drawdown_1y_pct": -7.56,
             "spark_10d": [
               0.398,
@@ -25727,7 +25615,7 @@
             "pct_chg": 0.05,
             "pct_5d": -2.96,
             "pct_20d": -6.23,
-            "price_percentile": 60.2,
+            "price_percentile": 59.8,
             "drawdown_1y_pct": -9.71,
             "spark_10d": [
               2.229,
@@ -25762,7 +25650,7 @@
             "pct_chg": -0.23,
             "pct_5d": -3.57,
             "pct_20d": -3.35,
-            "price_percentile": 66.9,
+            "price_percentile": 66.7,
             "drawdown_1y_pct": -7.6,
             "spark_10d": [
               2.645,
@@ -25797,7 +25685,7 @@
             "pct_chg": 0.3,
             "pct_5d": -4.17,
             "pct_20d": -9.28,
-            "price_percentile": 38.1,
+            "price_percentile": 37.6,
             "drawdown_1y_pct": -22.37,
             "spark_10d": [
               2.115,
@@ -26848,28 +26736,12 @@
         "vs_ma20_pct": -4.48,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -26877,7 +26749,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -26885,7 +26757,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -26893,7 +26765,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -26901,7 +26773,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -26909,7 +26781,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -26917,7 +26789,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -26925,7 +26797,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -26933,7 +26805,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -26941,7 +26813,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -26949,7 +26821,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -26957,7 +26829,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -26965,7 +26837,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -26973,7 +26845,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -26981,7 +26853,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -26989,7 +26861,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -26997,7 +26869,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -27005,7 +26877,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -27013,7 +26885,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -27021,7 +26893,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -28250,7 +28122,7 @@
     },
     "20261117": {
       "trade_date": "20261117",
-      "generated_at": "2026-11-29 18:54:39 CST",
+      "generated_at": "2026-11-29 11:00:49 CST",
       "broad": {
         "trade_date": "20261117",
         "etf_count": 10,
@@ -28853,7 +28725,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.1,
-            "price_percentile": 7.2,
+            "price_percentile": 7.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -29014,7 +28886,7 @@
             "pct_chg": -0.52,
             "pct_5d": -2.06,
             "pct_20d": 0.8,
-            "price_percentile": 65.1,
+            "price_percentile": 65.7,
             "drawdown_1y_pct": -7.32,
             "spark_10d": [
               0.389,
@@ -29049,7 +28921,7 @@
             "pct_chg": -0.35,
             "pct_5d": 1.15,
             "pct_20d": 0.0,
-            "price_percentile": 89.4,
+            "price_percentile": 89.3,
             "drawdown_1y_pct": -2.37,
             "spark_10d": [
               3.423,
@@ -29230,7 +29102,7 @@
             "pct_chg": -1.05,
             "pct_5d": -1.99,
             "pct_20d": -7.2,
-            "price_percentile": 59.1,
+            "price_percentile": 58.8,
             "drawdown_1y_pct": -9.75,
             "spark_10d": [
               2.242,
@@ -29265,7 +29137,7 @@
             "pct_chg": -1.15,
             "pct_5d": -2.98,
             "pct_20d": -2.87,
-            "price_percentile": 67.7,
+            "price_percentile": 67.4,
             "drawdown_1y_pct": -7.38,
             "spark_10d": [
               2.614,
@@ -29300,7 +29172,7 @@
             "pct_chg": -1.27,
             "pct_5d": -3.26,
             "pct_20d": -9.23,
-            "price_percentile": 36.6,
+            "price_percentile": 36.1,
             "drawdown_1y_pct": -22.6,
             "spark_10d": [
               2.157,
@@ -30351,28 +30223,12 @@
         "vs_ma20_pct": -4.58,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -30380,7 +30236,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -30388,7 +30244,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -30396,7 +30252,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -30404,7 +30260,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -30412,7 +30268,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -30420,7 +30276,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -30428,7 +30284,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -30436,7 +30292,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -30444,7 +30300,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -30452,7 +30308,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -30460,7 +30316,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -30468,7 +30324,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -30476,7 +30332,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -30484,7 +30340,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -30492,7 +30348,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -30500,7 +30356,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -30508,7 +30364,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -30516,7 +30372,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -30524,7 +30380,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -31744,7 +31600,7 @@
     },
     "20261116": {
       "trade_date": "20261116",
-      "generated_at": "2026-11-29 18:54:42 CST",
+      "generated_at": "2026-11-29 11:00:49 CST",
       "broad": {
         "trade_date": "20261116",
         "etf_count": 10,
@@ -32543,7 +32399,7 @@
             "pct_chg": 1.6,
             "pct_5d": 0.76,
             "pct_20d": -1.01,
-            "price_percentile": 91.5,
+            "price_percentile": 91.4,
             "drawdown_1y_pct": -2.03,
             "spark_10d": [
               3.438,
@@ -32648,7 +32504,7 @@
             "pct_chg": 0.26,
             "pct_5d": -2.05,
             "pct_20d": 2.41,
-            "price_percentile": 68.8,
+            "price_percentile": 69.4,
             "drawdown_1y_pct": -6.83,
             "spark_10d": [
               0.379,
@@ -32724,7 +32580,7 @@
             "pct_chg": -1.84,
             "pct_5d": 2.19,
             "pct_20d": -6.65,
-            "price_percentile": 64.5,
+            "price_percentile": 64.2,
             "drawdown_1y_pct": -8.79,
             "spark_10d": [
               2.197,
@@ -32759,7 +32615,7 @@
             "pct_chg": -2.25,
             "pct_5d": -0.04,
             "pct_20d": -2.76,
-            "price_percentile": 71.8,
+            "price_percentile": 71.6,
             "drawdown_1y_pct": -6.3,
             "spark_10d": [
               2.588,
@@ -32794,7 +32650,7 @@
             "pct_chg": -2.25,
             "pct_5d": 0.79,
             "pct_20d": -9.32,
-            "price_percentile": 41.0,
+            "price_percentile": 40.5,
             "drawdown_1y_pct": -21.6,
             "spark_10d": [
               2.143,
@@ -33845,28 +33701,12 @@
         "vs_ma20_pct": -4.24,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -33874,7 +33714,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -33882,7 +33722,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -33890,7 +33730,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -33898,7 +33738,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -33906,7 +33746,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -33914,7 +33754,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -33922,7 +33762,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -33930,7 +33770,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -33938,7 +33778,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -33946,7 +33786,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -33954,7 +33794,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -33962,7 +33802,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -33970,7 +33810,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -33978,7 +33818,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -33986,7 +33826,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -33994,7 +33834,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -34002,7 +33842,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -34010,7 +33850,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -34018,7 +33858,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -35229,7 +35069,7 @@
     },
     "20261113": {
       "trade_date": "20261113",
-      "generated_at": "2026-11-29 18:54:45 CST",
+      "generated_at": "2026-11-29 11:00:49 CST",
       "broad": {
         "trade_date": "20261113",
         "etf_count": 10,
@@ -35242,10 +35082,10 @@
         "share_anomaly_count": 0,
         "intraday_synthesized_count": 0,
         "risk_gate": {
-          "avg_price_percentile": 2.5,
+          "avg_price_percentile": 2.6,
           "latest_margin_yi": 22865.2,
           "margin_vs_20d_pct": -3.75,
-          "risk_gate_status": "低位安全垫（宽基均价分位 2.5% ≤ 25%，两融 22865.2亿（较20日均 -3.75%））：护盘信号赔率高"
+          "risk_gate_status": "低位安全垫（宽基均价分位 2.6% ≤ 25%，两融 22865.2亿（较20日均 -3.75%））：护盘信号赔率高"
         },
         "trend_5d": {
           "days": 5,
@@ -35832,7 +35672,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.17,
-            "price_percentile": 7.7,
+            "price_percentile": 7.8,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -35895,7 +35735,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.12,
-            "price_percentile": 2.1,
+            "price_percentile": 2.2,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -35958,7 +35798,7 @@
             "pct_chg": -1.82,
             "pct_5d": -5.41,
             "pct_20d": -3.58,
-            "price_percentile": 2.1,
+            "price_percentile": 2.2,
             "drawdown_1y_pct": -41.24,
             "spark_10d": [
               1.299,
@@ -36028,7 +35868,7 @@
             "pct_chg": -0.52,
             "pct_5d": -3.05,
             "pct_20d": 3.81,
-            "price_percentile": 67.0,
+            "price_percentile": 67.5,
             "drawdown_1y_pct": -7.07,
             "spark_10d": [
               0.374,
@@ -36133,7 +35973,7 @@
             "pct_chg": 0.51,
             "pct_5d": 0.09,
             "pct_20d": -1.63,
-            "price_percentile": 82.4,
+            "price_percentile": 82.3,
             "drawdown_1y_pct": -3.57,
             "spark_10d": [
               3.44,
@@ -36209,7 +36049,7 @@
             "pct_chg": 0.54,
             "pct_5d": 3.34,
             "pct_20d": -5.35,
-            "price_percentile": 78.1,
+            "price_percentile": 77.9,
             "drawdown_1y_pct": -7.08,
             "spark_10d": [
               2.244,
@@ -36244,7 +36084,7 @@
             "pct_chg": 0.53,
             "pct_5d": 2.9,
             "pct_20d": -0.6,
-            "price_percentile": 82.0,
+            "price_percentile": 81.8,
             "drawdown_1y_pct": -4.14,
             "spark_10d": [
               2.654,
@@ -36279,7 +36119,7 @@
             "pct_chg": 0.77,
             "pct_5d": 3.83,
             "pct_20d": -7.56,
-            "price_percentile": 45.5,
+            "price_percentile": 45.0,
             "drawdown_1y_pct": -19.8,
             "spark_10d": [
               2.178,
@@ -36314,7 +36154,7 @@
             "pct_chg": -2.65,
             "pct_5d": -6.27,
             "pct_20d": -7.0,
-            "price_percentile": 2.1,
+            "price_percentile": 2.2,
             "drawdown_1y_pct": -38.8,
             "spark_10d": [
               0.479,
@@ -37330,28 +37170,12 @@
         "vs_ma20_pct": -3.75,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -37359,7 +37183,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -37367,7 +37191,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -37375,7 +37199,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -37383,7 +37207,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -37391,7 +37215,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -37399,7 +37223,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -37407,7 +37231,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -37415,7 +37239,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -37423,7 +37247,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -37431,7 +37255,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -37439,7 +37263,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -37447,7 +37271,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -37455,7 +37279,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -37463,7 +37287,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -37471,7 +37295,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -37479,7 +37303,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -37487,7 +37311,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -37495,7 +37319,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -37503,7 +37327,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -38289,7 +38113,7 @@
       "briefing": {
         "regime_badge": "低位安全垫 · 宽基-97亿 · 大小盘均衡轮动",
         "headline": "宽基净流出警示：核心宽基估算净赎回 97.3 亿元，注意大资金逢高派发或风格切换。",
-        "risk_summary": "低位安全垫（宽基均价分位 2.5% ≤ 25%，两融 22865.2亿（较20日均 -3.75%））：护盘信号赔率高",
+        "risk_summary": "低位安全垫（宽基均价分位 2.6% ≤ 25%，两融 22865.2亿（较20日均 -3.75%））：护盘信号赔率高",
         "style_summary": "中性观望",
         "holdings_summary_note": "核心宽基年报前十大(20241231→20251231)：匹配到 20 条国家队底牌；A股权重股(20260630→20260930)：不变20/加仓0/减仓1；机构持仓比例最高 ETF：嘉实沪深300ETF(88.7%)、易方达沪深300ETF(88.4%)、华夏中证1000ETF(80.6%)",
         "evidence_cards": [
@@ -38315,7 +38139,7 @@
             "id": "risk_qdii",
             "title": "论据四 · 低位安全垫、两融与 QDII 对照",
             "status": "低位安全垫",
-            "detail": "宽基 1 年均价分位 2.5%，两融余额 22865.2 亿（较 20 日均 -3.75%）。 美股 QDII 对照：国泰纳指ETF(今日 +19.33% vs 10日均 +18.55%)；博时标普500ETF(今日 +10.90% vs 10日均 +9.92%)。港股基准 华夏恒生科技ETF 溢价仅 -0.25%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
+            "detail": "宽基 1 年均价分位 2.6%，两融余额 22865.2 亿（较 20 日均 -3.75%）。 美股 QDII 对照：国泰纳指ETF(今日 +19.33% vs 10日均 +18.55%)；博时标普500ETF(今日 +10.90% vs 10日均 +9.92%)。港股基准 华夏恒生科技ETF 溢价仅 -0.25%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
           }
         ],
         "hard_rules": [
@@ -38361,8 +38185,8 @@
             "status": "bullish",
             "status_label": "极低分位高赔率区",
             "trigger_condition": "1年分位≤25%安全垫；分位≥85% 且 两融较20日均≥+3% 拥挤预警",
-            "current_reading": "宽基均分位 2.5% | 两融 22865.2亿 (较20日均 -3.75%)",
-            "action_instruction": "宽基 1 年价格分位仅 2.5%（≤25%底部区），且两融余额 22865.2亿较20日均 -3.75%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
+            "current_reading": "宽基均分位 2.6% | 两融 22865.2亿 (较20日均 -3.75%)",
+            "action_instruction": "宽基 1 年价格分位仅 2.6%（≤25%底部区），且两融余额 22865.2亿较20日均 -3.75%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
           },
           {
             "id": "RULE_QDII_SPREAD",
@@ -38411,9 +38235,9 @@
         },
         "morning_reports": {
           "trading_perspective": {
-            "title": "【交易实战晨报】低位安全垫(分位2.5%) + 宽基净申购-97.3亿 · 做多真申购500/1000/300，规避冲高赎回题材",
+            "title": "【交易实战晨报】低位安全垫(分位2.6%) + 宽基净申购-97.3亿 · 做多真申购500/1000/300，规避冲高赎回题材",
             "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 -97.3亿（近5日累计 -303.8亿，连买 0 天；近20日累计 +3234.5亿）。\n② 结构冷热分化：中证500+1000获 -72.0亿领衔，沪深300+50获 -23.2亿压舱；但行业池合计 -3.3亿，0 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 22865.2亿（较20日均 -3.75%），港股恒生科技溢价 -0.25% 证伪资金外逃。",
-            "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 2.5% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
+            "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 2.6% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
             "action_instructions": [
               "① 仓位指令：建议权益总仓位 35%（大盘宽基20% + 中小盘宽基5% + 精选行业/红利10%），保留 65% 机动现金应对短线震荡。",
               "② 重点盯盘首选：易方达创业板ETF(159915.SZ 净申购+10.2亿)；严禁追高名单：高溢价题材 及溢价≥10%的美股QDII。",
@@ -38422,10 +38246,10 @@
           },
           "advisory_perspective": {
             "title": "【配置与投顾复盘】从汇金双账户规律看当下：11%分位再现5日-304亿托底，握紧宽基筹码勿被短期洗盘甩下车",
-            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 2.5% 叠加两融较20日均 -3.75%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+19.33%）系QDII外汇额度上限所致，港股ETF折价（-0.25%）证明国内资金面并无外流恐慌。",
+            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 2.6% 叠加两融较20日均 -3.75%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+19.33%）系QDII外汇额度上限所致，港股ETF折价（-0.25%）证明国内资金面并无外流恐慌。",
             "transmission_logic": "① 年报底牌（20241231→20251231）：呈现极其清晰的『汇金双账户分工』——中央汇金投资锁死底仓零变动，中央汇金资管充当救市增持主力；② 中报筹码迁移（20251231→20260630）：10 只核心宽基机构持有份额合计变动 -3190.0 亿份，同时硬科技行业 ETF 机构占比逆势抬升（嘉实科创芯片ETF +15.5pct、国联安半导体ETF +14.4pct、易方达人工智能ETF +6.8pct），印证国家队与大机构『低位托底宽基 — 修复期顺势兑现让渡流动性』的逆周期稳定器属性；③ 当下日频信号：宽基回落至低分位区间后，近 5 日核心宽基再度录得 -303.8 亿元净申购，处于新一轮低位承接窗口。",
             "action_instructions": [
-              "① 持仓定心话术：“当前核心宽基处于近1年 2.5% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 -304亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
+              "① 持仓定心话术：“当前核心宽基处于近1年 2.6% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 -304亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
               "② 调仓优化建议：“短期暴涨的科创/芯片/半导体ETF盘后数据显示机构正在趁冲高净赎回，建议把追高单一行业的仓位切换至真金净流入的沪深300与中证500/1000宽基。”",
               "③ 中期止盈纪律：“国家队是逆周期稳定器而非永远不卖——未来当宽基分位回升至80%~85%以上且两融大幅过热时，跟随机构节奏分批兑现收益。”"
             ]
@@ -38706,7 +38530,7 @@
     },
     "20261112": {
       "trade_date": "20261112",
-      "generated_at": "2026-11-29 18:54:48 CST",
+      "generated_at": "2026-11-29 11:00:50 CST",
       "broad": {
         "trade_date": "20261112",
         "etf_count": 10,
@@ -38931,7 +38755,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.23,
-            "price_percentile": 12.9,
+            "price_percentile": 12.6,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 20.0,
@@ -39372,7 +39196,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.25,
-            "price_percentile": 6.9,
+            "price_percentile": 7.0,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -39470,7 +39294,7 @@
             "pct_chg": -0.26,
             "pct_5d": -3.77,
             "pct_20d": 1.59,
-            "price_percentile": 72.4,
+            "price_percentile": 73.0,
             "drawdown_1y_pct": -6.59,
             "spark_10d": [
               0.377,
@@ -39505,7 +39329,7 @@
             "pct_chg": -0.68,
             "pct_5d": -1.73,
             "pct_20d": -0.87,
-            "price_percentile": 3.4,
+            "price_percentile": 3.5,
             "drawdown_1y_pct": -39.24,
             "spark_10d": [
               0.982,
@@ -39540,7 +39364,7 @@
             "pct_chg": -2.23,
             "pct_5d": -6.06,
             "pct_20d": -2.23,
-            "price_percentile": 3.4,
+            "price_percentile": 3.5,
             "drawdown_1y_pct": -40.15,
             "spark_10d": [
               1.28,
@@ -39575,7 +39399,7 @@
             "pct_chg": -0.97,
             "pct_5d": 0.92,
             "pct_20d": -1.18,
-            "price_percentile": 4.7,
+            "price_percentile": 4.8,
             "drawdown_1y_pct": -36.02,
             "spark_10d": [
               1.333,
@@ -39610,7 +39434,7 @@
             "pct_chg": -0.47,
             "pct_5d": 0.27,
             "pct_20d": -1.44,
-            "price_percentile": 79.3,
+            "price_percentile": 79.1,
             "drawdown_1y_pct": -4.06,
             "spark_10d": [
               3.46,
@@ -39686,7 +39510,7 @@
             "pct_chg": -0.67,
             "pct_5d": -0.49,
             "pct_20d": -4.44,
-            "price_percentile": 74.1,
+            "price_percentile": 73.9,
             "drawdown_1y_pct": -7.58,
             "spark_10d": [
               2.239,
@@ -39721,7 +39545,7 @@
             "pct_chg": -0.49,
             "pct_5d": 0.15,
             "pct_20d": -0.38,
-            "price_percentile": 77.2,
+            "price_percentile": 77.0,
             "drawdown_1y_pct": -4.64,
             "spark_10d": [
               2.657,
@@ -39756,7 +39580,7 @@
             "pct_chg": -1.75,
             "pct_5d": -1.94,
             "pct_20d": -7.33,
-            "price_percentile": 43.5,
+            "price_percentile": 43.0,
             "drawdown_1y_pct": -20.41,
             "spark_10d": [
               2.18,
@@ -39791,7 +39615,7 @@
             "pct_chg": -2.77,
             "pct_5d": -5.03,
             "pct_20d": -3.73,
-            "price_percentile": 4.7,
+            "price_percentile": 4.8,
             "drawdown_1y_pct": -37.13,
             "spark_10d": [
               0.468,
@@ -40807,28 +40631,12 @@
         "vs_ma20_pct": -3.47,
         "series": [
           {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
-          {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -40836,7 +40644,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -40844,7 +40652,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -40852,7 +40660,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -40860,7 +40668,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -40868,7 +40676,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -40876,7 +40684,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -40884,7 +40692,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -40892,7 +40700,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -40900,7 +40708,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -40908,7 +40716,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -40916,7 +40724,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -40924,7 +40732,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -40932,7 +40740,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -40940,7 +40748,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -40948,7 +40756,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -40956,7 +40764,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -40964,7 +40772,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -40972,7 +40780,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -40980,7 +40788,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           },
           {
             "trade_date": "20261112",
@@ -42175,7 +41983,7 @@
     },
     "20261111": {
       "trade_date": "20261111",
-      "generated_at": "2026-11-29 18:54:51 CST",
+      "generated_at": "2026-11-29 11:00:50 CST",
       "broad": {
         "trade_date": "20261111",
         "etf_count": 10,
@@ -42190,8 +41998,8 @@
         "risk_gate": {
           "avg_price_percentile": 5.7,
           "latest_margin_yi": 23022.9,
-          "margin_vs_20d_pct": -3.96,
-          "risk_gate_status": "低位安全垫（宽基均价分位 5.7% ≤ 25%，两融 23022.9亿（较20日均 -3.96%））：护盘信号赔率高"
+          "margin_vs_20d_pct": -3.67,
+          "risk_gate_status": "低位安全垫（宽基均价分位 5.7% ≤ 25%，两融 23022.9亿（较20日均 -3.67%））：护盘信号赔率高"
         },
         "trend_5d": {
           "days": 5,
@@ -42258,7 +42066,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 6.43,
             "inflow_5d_yi": -1.4,
-            "inflow_20d_yi": 42.6,
+            "inflow_20d_yi": 37.25,
             "inflow_spark_10d": [
               -8.79,
               -2.16,
@@ -42274,7 +42082,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": -0.06,
-            "price_percentile": 6.5,
+            "price_percentile": 6.6,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 21.0,
@@ -42321,7 +42129,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 9.02,
             "inflow_5d_yi": -13.3,
-            "inflow_20d_yi": 277.03,
+            "inflow_20d_yi": 271.04,
             "inflow_spark_10d": [
               -20.1,
               6.66,
@@ -42384,7 +42192,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 9.66,
             "inflow_5d_yi": -2.4,
-            "inflow_20d_yi": 311.86,
+            "inflow_20d_yi": 307.24,
             "inflow_spark_10d": [
               -11.84,
               5.52,
@@ -42400,7 +42208,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": -0.09,
-            "price_percentile": 6.5,
+            "price_percentile": 6.6,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -42447,7 +42255,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -22.66,
             "inflow_5d_yi": -8.11,
-            "inflow_20d_yi": 547.22,
+            "inflow_20d_yi": 491.94,
             "inflow_spark_10d": [
               37.53,
               39.28,
@@ -42510,7 +42318,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -2.72,
             "inflow_5d_yi": 3.76,
-            "inflow_20d_yi": 564.05,
+            "inflow_20d_yi": 497.78,
             "inflow_spark_10d": [
               34.53,
               27.86,
@@ -42526,7 +42334,7 @@
             "flow_quadrant": "Q3_DIVERGENCE_TRAP",
             "quadrant_label": "大涨赎回派发",
             "premium_pct": 0.12,
-            "price_percentile": 10.4,
+            "price_percentile": 10.5,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -42573,7 +42381,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -9.87,
             "inflow_5d_yi": -10.68,
-            "inflow_20d_yi": 888.34,
+            "inflow_20d_yi": 854.67,
             "inflow_spark_10d": [
               45.21,
               56.5,
@@ -42589,7 +42397,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.07,
-            "price_percentile": 4.3,
+            "price_percentile": 4.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -42636,7 +42444,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -6.9,
             "inflow_5d_yi": 2.76,
-            "inflow_20d_yi": 559.84,
+            "inflow_20d_yi": 371.75,
             "inflow_spark_10d": [
               9.4,
               13.5,
@@ -42652,7 +42460,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.04,
-            "price_percentile": 4.3,
+            "price_percentile": 4.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -42699,7 +42507,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -3.9,
             "inflow_5d_yi": 2.66,
-            "inflow_20d_yi": 303.04,
+            "inflow_20d_yi": 300.89,
             "inflow_spark_10d": [
               -0.19,
               1.3,
@@ -42715,7 +42523,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.06,
-            "price_percentile": 4.3,
+            "price_percentile": 4.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -42762,7 +42570,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -6.09,
             "inflow_5d_yi": -10.47,
-            "inflow_20d_yi": 300.19,
+            "inflow_20d_yi": 299.63,
             "inflow_spark_10d": [
               33.0,
               14.61,
@@ -42778,7 +42586,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.07,
-            "price_percentile": 4.3,
+            "price_percentile": 4.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -42825,7 +42633,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -3.06,
             "inflow_5d_yi": 10.93,
-            "inflow_20d_yi": 270.09,
+            "inflow_20d_yi": 261.83,
             "inflow_spark_10d": [
               -6.82,
               0.05,
@@ -42869,7 +42677,7 @@
             "pct_chg": 4.1,
             "pct_5d": 3.74,
             "pct_20d": -7.5,
-            "price_percentile": 5.6,
+            "price_percentile": 5.7,
             "drawdown_1y_pct": -82.01,
             "spark_10d": [
               0.819,
@@ -42889,7 +42697,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 3.98,
             "inflow_5d_yi": 9.71,
-            "inflow_20d_yi": -22.5,
+            "inflow_20d_yi": -20.56,
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.3,
@@ -42904,7 +42712,7 @@
             "pct_chg": -1.03,
             "pct_5d": -1.29,
             "pct_20d": 2.67,
-            "price_percentile": 75.3,
+            "price_percentile": 76.0,
             "drawdown_1y_pct": -6.34,
             "spark_10d": [
               0.375,
@@ -42924,7 +42732,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.08,
             "inflow_5d_yi": -2.3,
-            "inflow_20d_yi": -5.19,
+            "inflow_20d_yi": -4.67,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.1,
@@ -42959,7 +42767,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.25,
             "inflow_5d_yi": 2.5,
-            "inflow_20d_yi": 10.7,
+            "inflow_20d_yi": 9.38,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.0,
@@ -42974,7 +42782,7 @@
             "pct_chg": -0.44,
             "pct_5d": -0.66,
             "pct_20d": -1.46,
-            "price_percentile": 6.5,
+            "price_percentile": 6.6,
             "drawdown_1y_pct": -38.78,
             "spark_10d": [
               1.292,
@@ -42994,7 +42802,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.3,
             "inflow_5d_yi": -0.36,
-            "inflow_20d_yi": -1.34,
+            "inflow_20d_yi": -1.03,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.29,
@@ -43009,7 +42817,7 @@
             "pct_chg": 3.44,
             "pct_5d": 2.93,
             "pct_20d": -3.8,
-            "price_percentile": 7.4,
+            "price_percentile": 6.6,
             "drawdown_1y_pct": -35.39,
             "spark_10d": [
               1.402,
@@ -43029,7 +42837,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.66,
             "inflow_5d_yi": -0.5,
-            "inflow_20d_yi": -2.44,
+            "inflow_20d_yi": -1.49,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.02,
@@ -43064,7 +42872,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.82,
             "inflow_5d_yi": 1.22,
-            "inflow_20d_yi": -26.08,
+            "inflow_20d_yi": -25.75,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.08,
@@ -43099,7 +42907,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -1.03,
             "inflow_5d_yi": 2.87,
-            "inflow_20d_yi": -0.69,
+            "inflow_20d_yi": -1.23,
             "flow_quadrant": "Q3_DIVERGENCE_TRAP",
             "quadrant_label": "大涨赎回派发",
             "premium_pct": 0.07,
@@ -43114,7 +42922,7 @@
             "pct_chg": -0.12,
             "pct_5d": -1.46,
             "pct_20d": -3.6,
-            "price_percentile": 82.3,
+            "price_percentile": 82.1,
             "drawdown_1y_pct": -3.6,
             "spark_10d": [
               3.42,
@@ -43134,7 +42942,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -1.03,
             "inflow_5d_yi": -9.85,
-            "inflow_20d_yi": 8.54,
+            "inflow_20d_yi": 6.68,
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.05,
@@ -43155,7 +42963,7 @@
             "pct_chg": 1.04,
             "pct_5d": -0.4,
             "pct_20d": -6.92,
-            "price_percentile": 79.7,
+            "price_percentile": 79.5,
             "drawdown_1y_pct": -6.96,
             "spark_10d": [
               2.29,
@@ -43190,7 +42998,7 @@
             "pct_chg": 0.38,
             "pct_5d": 1.84,
             "pct_20d": -2.85,
-            "price_percentile": 81.8,
+            "price_percentile": 81.7,
             "drawdown_1y_pct": -4.18,
             "spark_10d": [
               2.688,
@@ -43210,7 +43018,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.0,
             "inflow_5d_yi": 0.0,
-            "inflow_20d_yi": 5.49,
+            "inflow_20d_yi": 1.05,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 9.98,
@@ -43225,7 +43033,7 @@
             "pct_chg": 1.25,
             "pct_5d": -2.13,
             "pct_20d": -10.06,
-            "price_percentile": 47.6,
+            "price_percentile": 47.2,
             "drawdown_1y_pct": -18.99,
             "spark_10d": [
               2.223,
@@ -43245,7 +43053,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.01,
             "inflow_5d_yi": 0.05,
-            "inflow_20d_yi": 0.19,
+            "inflow_20d_yi": 0.18,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 4.25,
@@ -43280,7 +43088,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.02,
             "inflow_5d_yi": -0.03,
-            "inflow_20d_yi": 8.08,
+            "inflow_20d_yi": 8.09,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.28,
@@ -44270,34 +44078,18 @@
           "rzye_yi": 22731.37,
           "rqye_yi": 291.57,
           "chg_1d_yi": 77.33,
-          "ma20_yi": 23971.93
+          "ma20_yi": 23899.35
         },
-        "ma20_yi": 23971.93,
-        "vs_ma20_pct": -3.96,
+        "ma20_yi": 23899.35,
+        "vs_ma20_pct": -3.67,
         "series": [
-          {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
           {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -44305,7 +44097,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -44313,7 +44105,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -44321,7 +44113,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -44329,7 +44121,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -44337,7 +44129,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -44345,7 +44137,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -44353,7 +44145,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -44361,7 +44153,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -44369,7 +44161,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -44377,7 +44169,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -44385,7 +44177,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -44393,7 +44185,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -44401,7 +44193,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -44409,7 +44201,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -44417,7 +44209,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -44425,7 +44217,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -44433,7 +44225,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -44441,7 +44233,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           },
           {
             "trade_date": "20261111",
@@ -44449,7 +44241,7 @@
             "rzye_yi": 22731.37,
             "rqye_yi": 291.57,
             "chg_1d_yi": 77.33,
-            "ma20_yi": 23971.93
+            "ma20_yi": 23899.35
           }
         ]
       },
@@ -44587,25 +44379,25 @@
       },
       "trend_20d": {
         "days": 20,
-        "cum_20d_inflow_yi": 4064.21,
-        "positive_days_20d": 18,
-        "total_valid_days_20d": 20,
+        "cum_20d_inflow_yi": 3693.99,
+        "positive_days_20d": 17,
+        "total_valid_days_20d": 19,
         "large_cap_5d_yi": -4.8,
         "smid_growth_5d_yi": -21.44,
         "series": [
           {
             "trade_date": "20261015",
-            "net_inflow_yi": 370.22,
-            "cum_inflow_yi": 370.22,
-            "large_cap_yi": 232.72,
-            "smid_growth_yi": 137.5,
+            "net_inflow_yi": null,
+            "cum_inflow_yi": null,
+            "large_cap_yi": null,
+            "smid_growth_yi": null,
             "bench_close": 4.242,
             "bench_pct": 0.0
           },
           {
             "trade_date": "20261016",
             "net_inflow_yi": 212.74,
-            "cum_inflow_yi": 582.96,
+            "cum_inflow_yi": 212.74,
             "large_cap_yi": 180.58,
             "smid_growth_yi": 32.16,
             "bench_close": 4.236,
@@ -44614,7 +44406,7 @@
           {
             "trade_date": "20261019",
             "net_inflow_yi": 168.21,
-            "cum_inflow_yi": 751.17,
+            "cum_inflow_yi": 380.95,
             "large_cap_yi": 54.34,
             "smid_growth_yi": 113.87,
             "bench_close": 4.24,
@@ -44623,7 +44415,7 @@
           {
             "trade_date": "20261020",
             "net_inflow_yi": 119.06,
-            "cum_inflow_yi": 870.23,
+            "cum_inflow_yi": 500.01,
             "large_cap_yi": 111.84,
             "smid_growth_yi": 7.22,
             "bench_close": 4.22,
@@ -44632,7 +44424,7 @@
           {
             "trade_date": "20261021",
             "net_inflow_yi": 121.54,
-            "cum_inflow_yi": 991.77,
+            "cum_inflow_yi": 621.55,
             "large_cap_yi": 54.54,
             "smid_growth_yi": 67.0,
             "bench_close": 4.185,
@@ -44641,7 +44433,7 @@
           {
             "trade_date": "20261022",
             "net_inflow_yi": 455.31,
-            "cum_inflow_yi": 1447.08,
+            "cum_inflow_yi": 1076.86,
             "large_cap_yi": 281.34,
             "smid_growth_yi": 173.97,
             "bench_close": 4.107,
@@ -44650,7 +44442,7 @@
           {
             "trade_date": "20261023",
             "net_inflow_yi": 432.11,
-            "cum_inflow_yi": 1879.19,
+            "cum_inflow_yi": 1508.97,
             "large_cap_yi": 225.46,
             "smid_growth_yi": 206.65,
             "bench_close": 4.178,
@@ -44659,7 +44451,7 @@
           {
             "trade_date": "20261026",
             "net_inflow_yi": 260.78,
-            "cum_inflow_yi": 2139.97,
+            "cum_inflow_yi": 1769.75,
             "large_cap_yi": 207.47,
             "smid_growth_yi": 53.31,
             "bench_close": 4.179,
@@ -44668,7 +44460,7 @@
           {
             "trade_date": "20261027",
             "net_inflow_yi": 85.57,
-            "cum_inflow_yi": 2225.54,
+            "cum_inflow_yi": 1855.32,
             "large_cap_yi": 59.96,
             "smid_growth_yi": 25.61,
             "bench_close": 4.123,
@@ -44677,7 +44469,7 @@
           {
             "trade_date": "20261028",
             "net_inflow_yi": 30.56,
-            "cum_inflow_yi": 2256.1,
+            "cum_inflow_yi": 1885.88,
             "large_cap_yi": 25.71,
             "smid_growth_yi": 4.85,
             "bench_close": 4.152,
@@ -44686,7 +44478,7 @@
           {
             "trade_date": "20261029",
             "net_inflow_yi": 111.94,
-            "cum_inflow_yi": 2368.04,
+            "cum_inflow_yi": 1997.82,
             "large_cap_yi": 80.6,
             "smid_growth_yi": 31.34,
             "bench_close": 4.111,
@@ -44695,7 +44487,7 @@
           {
             "trade_date": "20261030",
             "net_inflow_yi": 163.12,
-            "cum_inflow_yi": 2531.16,
+            "cum_inflow_yi": 2160.94,
             "large_cap_yi": 85.96,
             "smid_growth_yi": 77.16,
             "bench_close": 4.065,
@@ -44704,7 +44496,7 @@
           {
             "trade_date": "20261102",
             "net_inflow_yi": 403.26,
-            "cum_inflow_yi": 2934.42,
+            "cum_inflow_yi": 2564.2,
             "large_cap_yi": 157.19,
             "smid_growth_yi": 246.07,
             "bench_close": 4.085,
@@ -44713,7 +44505,7 @@
           {
             "trade_date": "20261103",
             "net_inflow_yi": 765.06,
-            "cum_inflow_yi": 3699.48,
+            "cum_inflow_yi": 3329.26,
             "large_cap_yi": 440.3,
             "smid_growth_yi": 324.76,
             "bench_close": 4.092,
@@ -44722,7 +44514,7 @@
           {
             "trade_date": "20261104",
             "net_inflow_yi": 390.97,
-            "cum_inflow_yi": 4090.45,
+            "cum_inflow_yi": 3720.23,
             "large_cap_yi": 128.23,
             "smid_growth_yi": 262.74,
             "bench_close": 4.175,
@@ -44731,7 +44523,7 @@
           {
             "trade_date": "20261105",
             "net_inflow_yi": 2.58,
-            "cum_inflow_yi": 4093.03,
+            "cum_inflow_yi": 3722.81,
             "large_cap_yi": 7.19,
             "smid_growth_yi": -4.61,
             "bench_close": 4.195,
@@ -44740,7 +44532,7 @@
           {
             "trade_date": "20261106",
             "net_inflow_yi": 28.28,
-            "cum_inflow_yi": 4121.31,
+            "cum_inflow_yi": 3751.09,
             "large_cap_yi": 22.4,
             "smid_growth_yi": 5.88,
             "bench_close": 4.124,
@@ -44749,7 +44541,7 @@
           {
             "trade_date": "20261109",
             "net_inflow_yi": 9.12,
-            "cum_inflow_yi": 4130.43,
+            "cum_inflow_yi": 3760.21,
             "large_cap_yi": 8.76,
             "smid_growth_yi": 0.36,
             "bench_close": 4.13,
@@ -44758,7 +44550,7 @@
           {
             "trade_date": "20261110",
             "net_inflow_yi": -36.15,
-            "cum_inflow_yi": 4094.28,
+            "cum_inflow_yi": 3724.06,
             "large_cap_yi": -13.34,
             "smid_growth_yi": -22.81,
             "bench_close": 4.135,
@@ -44767,7 +44559,7 @@
           {
             "trade_date": "20261111",
             "net_inflow_yi": -30.07,
-            "cum_inflow_yi": 4064.21,
+            "cum_inflow_yi": 3693.99,
             "large_cap_yi": -29.81,
             "smid_growth_yi": -0.26,
             "bench_close": 4.15,
@@ -45219,7 +45011,7 @@
       "briefing": {
         "regime_badge": "低位安全垫 · 宽基-30亿 · 大小盘均衡轮动",
         "headline": "宽基净流出警示：核心宽基估算净赎回 30.1 亿元，注意大资金逢高派发或风格切换。",
-        "risk_summary": "低位安全垫（宽基均价分位 5.7% ≤ 25%，两融 23022.9亿（较20日均 -3.96%））：护盘信号赔率高",
+        "risk_summary": "低位安全垫（宽基均价分位 5.7% ≤ 25%，两融 23022.9亿（较20日均 -3.67%））：护盘信号赔率高",
         "style_summary": "中性观望",
         "holdings_summary_note": "核心宽基年报前十大(20241231→20251231)：匹配到 20 条国家队底牌；A股权重股(20260630→20260930)：不变20/加仓0/减仓1；机构持仓比例最高 ETF：嘉实沪深300ETF(88.7%)、易方达沪深300ETF(88.4%)、华夏中证1000ETF(80.6%)",
         "evidence_cards": [
@@ -45245,7 +45037,7 @@
             "id": "risk_qdii",
             "title": "论据四 · 低位安全垫、两融与 QDII 对照",
             "status": "低位安全垫",
-            "detail": "宽基 1 年均价分位 5.7%，两融余额 23022.9 亿（较 20 日均 -3.96%）。 美股 QDII 对照：国泰纳指ETF(今日 +17.63% vs 10日均 +18.32%)；博时标普500ETF(今日 +9.98% vs 10日均 +9.89%)。港股基准 华夏恒生科技ETF 溢价仅 -0.28%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
+            "detail": "宽基 1 年均价分位 5.7%，两融余额 23022.9 亿（较 20 日均 -3.67%）。 美股 QDII 对照：国泰纳指ETF(今日 +17.63% vs 10日均 +18.32%)；博时标普500ETF(今日 +9.98% vs 10日均 +9.89%)。港股基准 华夏恒生科技ETF 溢价仅 -0.28%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
           }
         ],
         "hard_rules": [
@@ -45255,7 +45047,7 @@
             "status": "danger",
             "status_label": "大额净赎回派发",
             "trigger_condition": "单日≥+100亿强托底 / ≥+30亿温和增持 / ≤-30亿赎回警示",
-            "current_reading": "当日 -30.1亿 | 5日 -26.2亿 (连买0天) | 20日 +4064.2亿 (18/20天净流入)",
+            "current_reading": "当日 -30.1亿 | 5日 -26.2亿 (连买0天) | 20日 +3694.0亿 (17/19天净流入)",
             "action_instruction": "核心宽基单日净赎回 -30.1亿，大资金正在借反弹顺势兑现让渡筹码，切忌盲目追涨加仓。"
           },
           {
@@ -45291,8 +45083,8 @@
             "status": "bullish",
             "status_label": "极低分位高赔率区",
             "trigger_condition": "1年分位≤25%安全垫；分位≥85% 且 两融较20日均≥+3% 拥挤预警",
-            "current_reading": "宽基均分位 5.7% | 两融 23022.9亿 (较20日均 -3.96%)",
-            "action_instruction": "宽基 1 年价格分位仅 5.7%（≤25%底部区），且两融余额 23022.9亿较20日均 -3.96%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
+            "current_reading": "宽基均分位 5.7% | 两融 23022.9亿 (较20日均 -3.67%)",
+            "action_instruction": "宽基 1 年价格分位仅 5.7%（≤25%底部区），且两融余额 23022.9亿较20日均 -3.67%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
           },
           {
             "id": "RULE_QDII_SPREAD",
@@ -45342,7 +45134,7 @@
         "morning_reports": {
           "trading_perspective": {
             "title": "【交易实战晨报】低位安全垫(分位5.7%) + 宽基净申购-30.1亿 · 做多真申购500/1000/300，规避冲高赎回题材",
-            "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 -30.1亿（近5日累计 -26.2亿，连买 0 天；近20日累计 +4064.2亿）。\n② 结构冷热分化：中证500+1000获 +25.1亿领衔，沪深300+50获 -29.8亿压舱；但行业池合计 -0.0亿，3 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 23022.9亿（较20日均 -3.96%），港股恒生科技溢价 -0.28% 证伪资金外逃。",
+            "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 -30.1亿（近5日累计 -26.2亿，连买 0 天；近20日累计 +3694.0亿）。\n② 结构冷热分化：中证500+1000获 +25.1亿领衔，沪深300+50获 -29.8亿压舱；但行业池合计 -0.0亿，3 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 23022.9亿（较20日均 -3.67%），港股恒生科技溢价 -0.28% 证伪资金外逃。",
             "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 5.7% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：易方达创业板ETF、华夏科创50ETF、国联安半导体ETF 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
             "action_instructions": [
               "① 仓位指令：建议权益总仓位 35%（大盘宽基20% + 中小盘宽基5% + 精选行业/红利10%），保留 65% 机动现金应对短线震荡。",
@@ -45352,7 +45144,7 @@
           },
           "advisory_perspective": {
             "title": "【配置与投顾复盘】从汇金双账户规律看当下：11%分位再现5日-26亿托底，握紧宽基筹码勿被短期洗盘甩下车",
-            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 5.7% 叠加两融较20日均 -3.96%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+17.63%）系QDII外汇额度上限所致，港股ETF折价（-0.28%）证明国内资金面并无外流恐慌。",
+            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 5.7% 叠加两融较20日均 -3.67%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+17.63%）系QDII外汇额度上限所致，港股ETF折价（-0.28%）证明国内资金面并无外流恐慌。",
             "transmission_logic": "① 年报底牌（20241231→20251231）：呈现极其清晰的『汇金双账户分工』——中央汇金投资锁死底仓零变动，中央汇金资管充当救市增持主力；② 中报筹码迁移（20251231→20260630）：10 只核心宽基机构持有份额合计变动 -3190.0 亿份，同时硬科技行业 ETF 机构占比逆势抬升（嘉实科创芯片ETF +15.5pct、国联安半导体ETF +14.4pct、易方达人工智能ETF +6.8pct），印证国家队与大机构『低位托底宽基 — 修复期顺势兑现让渡流动性』的逆周期稳定器属性；③ 当下日频信号：宽基回落至低分位区间后，近 5 日核心宽基再度录得 -26.2 亿元净申购，处于新一轮低位承接窗口。",
             "action_instructions": [
               "① 持仓定心话术：“当前核心宽基处于近1年 5.7% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 -26亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
@@ -45637,7 +45429,7 @@
     },
     "20261110": {
       "trade_date": "20261110",
-      "generated_at": "2026-11-29 18:54:53 CST",
+      "generated_at": "2026-11-29 11:00:50 CST",
       "broad": {
         "trade_date": "20261110",
         "etf_count": 10,
@@ -45652,8 +45444,8 @@
         "risk_gate": {
           "avg_price_percentile": 4.3,
           "latest_margin_yi": 22945.6,
-          "margin_vs_20d_pct": -4.78,
-          "risk_gate_status": "低位安全垫（宽基均价分位 4.3% ≤ 25%，两融 22945.6亿（较20日均 -4.78%））：护盘信号赔率高"
+          "margin_vs_20d_pct": -4.2,
+          "risk_gate_status": "低位安全垫（宽基均价分位 4.3% ≤ 25%，两融 22945.6亿（较20日均 -4.20%））：护盘信号赔率高"
         },
         "trend_5d": {
           "days": 5,
@@ -45720,7 +45512,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 1.48,
             "inflow_5d_yi": 19.66,
-            "inflow_20d_yi": 30.21,
+            "inflow_20d_yi": 30.82,
             "inflow_spark_10d": [
               4.45,
               -8.79,
@@ -45736,7 +45528,7 @@
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": -0.1,
-            "price_percentile": 4.3,
+            "price_percentile": 4.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 17.0,
@@ -45783,7 +45575,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 5.05,
             "inflow_5d_yi": 10.27,
-            "inflow_20d_yi": 273.64,
+            "inflow_20d_yi": 264.89,
             "inflow_spark_10d": [
               -6.75,
               -6.82,
@@ -45846,7 +45638,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.24,
             "inflow_5d_yi": 38.6,
-            "inflow_20d_yi": 581.3,
+            "inflow_20d_yi": 500.5,
             "inflow_spark_10d": [
               -8.7,
               34.53,
@@ -45862,7 +45654,7 @@
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.01,
-            "price_percentile": 5.2,
+            "price_percentile": 5.3,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -45909,7 +45701,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -2.39,
             "inflow_5d_yi": 55.13,
-            "inflow_20d_yi": 566.51,
+            "inflow_20d_yi": 378.65,
             "inflow_spark_10d": [
               6.26,
               9.4,
@@ -45972,7 +45764,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.19,
             "inflow_5d_yi": 14.33,
-            "inflow_20d_yi": 306.98,
+            "inflow_20d_yi": 304.79,
             "inflow_spark_10d": [
               4.65,
               -0.19,
@@ -46035,7 +45827,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -2.33,
             "inflow_5d_yi": 0.14,
-            "inflow_20d_yi": 305.88,
+            "inflow_20d_yi": 305.72,
             "inflow_spark_10d": [
               15.75,
               33.0,
@@ -46098,7 +45890,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -9.84,
             "inflow_5d_yi": 55.03,
-            "inflow_20d_yi": 258.58,
+            "inflow_20d_yi": 262.02,
             "inflow_spark_10d": [
               4.41,
               -20.1,
@@ -46161,7 +45953,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -5.14,
             "inflow_5d_yi": 63.31,
-            "inflow_20d_yi": 289.96,
+            "inflow_20d_yi": 297.58,
             "inflow_spark_10d": [
               11.08,
               -11.84,
@@ -46177,7 +45969,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.21,
-            "price_percentile": 4.3,
+            "price_percentile": 4.4,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -46224,7 +46016,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -9.07,
             "inflow_5d_yi": 64.96,
-            "inflow_20d_yi": 585.4,
+            "inflow_20d_yi": 514.6,
             "inflow_spark_10d": [
               -6.39,
               37.53,
@@ -46287,7 +46079,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -13.48,
             "inflow_5d_yi": 73.39,
-            "inflow_20d_yi": 889.33,
+            "inflow_20d_yi": 864.54,
             "inflow_spark_10d": [
               5.8,
               45.21,
@@ -46351,7 +46143,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 3.37,
             "inflow_5d_yi": 3.62,
-            "inflow_20d_yi": -25.23,
+            "inflow_20d_yi": -24.54,
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.14,
@@ -46366,7 +46158,7 @@
             "pct_chg": -0.74,
             "pct_5d": -1.77,
             "pct_20d": -2.76,
-            "price_percentile": 82.6,
+            "price_percentile": 82.5,
             "drawdown_1y_pct": -3.49,
             "spark_10d": [
               3.383,
@@ -46386,7 +46178,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.96,
             "inflow_5d_yi": -11.27,
-            "inflow_20d_yi": 10.15,
+            "inflow_20d_yi": 7.71,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.05,
@@ -46421,7 +46213,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.28,
             "inflow_5d_yi": -0.46,
-            "inflow_20d_yi": -25.5,
+            "inflow_20d_yi": -24.93,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.05,
@@ -46456,7 +46248,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.0,
             "inflow_5d_yi": -2.84,
-            "inflow_20d_yi": 0.72,
+            "inflow_20d_yi": -0.2,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.1,
@@ -46491,7 +46283,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.06,
             "inflow_5d_yi": 2.12,
-            "inflow_20d_yi": -1.06,
+            "inflow_20d_yi": -0.83,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.04,
@@ -46526,7 +46318,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.08,
             "inflow_5d_yi": 0.08,
-            "inflow_20d_yi": -1.38,
+            "inflow_20d_yi": -0.73,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.01,
@@ -46541,7 +46333,7 @@
             "pct_chg": -0.51,
             "pct_5d": 2.37,
             "pct_20d": 3.19,
-            "price_percentile": 84.3,
+            "price_percentile": 85.1,
             "drawdown_1y_pct": -5.37,
             "spark_10d": [
               0.374,
@@ -46561,7 +46353,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.12,
             "inflow_5d_yi": -3.51,
-            "inflow_20d_yi": -5.58,
+            "inflow_20d_yi": -4.75,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.05,
@@ -46596,7 +46388,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.59,
             "inflow_5d_yi": 1.58,
-            "inflow_20d_yi": 11.44,
+            "inflow_20d_yi": 9.63,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.06,
@@ -46617,7 +46409,7 @@
             "pct_chg": 3.18,
             "pct_5d": 0.59,
             "pct_20d": -6.95,
-            "price_percentile": 72.6,
+            "price_percentile": 72.4,
             "drawdown_1y_pct": -7.92,
             "spark_10d": [
               2.315,
@@ -46652,7 +46444,7 @@
             "pct_chg": 1.84,
             "pct_5d": 2.47,
             "pct_20d": -3.7,
-            "price_percentile": 77.8,
+            "price_percentile": 77.6,
             "drawdown_1y_pct": -4.54,
             "spark_10d": [
               2.702,
@@ -46672,7 +46464,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.0,
             "inflow_5d_yi": 0.0,
-            "inflow_20d_yi": 7.7,
+            "inflow_20d_yi": 1.05,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 11.04,
@@ -46687,7 +46479,7 @@
             "pct_chg": 2.86,
             "pct_5d": -2.71,
             "pct_20d": -10.97,
-            "price_percentile": 45.2,
+            "price_percentile": 44.7,
             "drawdown_1y_pct": -19.99,
             "spark_10d": [
               2.224,
@@ -46707,7 +46499,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.01,
             "inflow_5d_yi": 0.05,
-            "inflow_20d_yi": 0.19,
+            "inflow_20d_yi": 0.17,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 3.96,
@@ -46742,7 +46534,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.01,
             "inflow_5d_yi": -0.01,
-            "inflow_20d_yi": 8.1,
+            "inflow_20d_yi": 8.11,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.7,
@@ -47732,34 +47524,18 @@
           "rzye_yi": 22656.62,
           "rqye_yi": 288.99,
           "chg_1d_yi": -12.23,
-          "ma20_yi": 24097.57
+          "ma20_yi": 23952.34
         },
-        "ma20_yi": 24097.57,
-        "vs_ma20_pct": -4.78,
+        "ma20_yi": 23952.34,
+        "vs_ma20_pct": -4.2,
         "series": [
-          {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
           {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -47767,7 +47543,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -47775,7 +47551,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -47783,7 +47559,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -47791,7 +47567,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -47799,7 +47575,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -47807,7 +47583,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -47815,7 +47591,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -47823,7 +47599,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -47831,7 +47607,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -47839,7 +47615,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -47847,7 +47623,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -47855,7 +47631,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -47863,7 +47639,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -47871,7 +47647,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -47879,7 +47655,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -47887,7 +47663,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -47895,7 +47671,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           },
           {
             "trade_date": "20261110",
@@ -47903,7 +47679,7 @@
             "rzye_yi": 22656.62,
             "rqye_yi": 288.99,
             "chg_1d_yi": -12.23,
-            "ma20_yi": 24097.57
+            "ma20_yi": 23952.34
           }
         ]
       },
@@ -48041,34 +47817,34 @@
       },
       "trend_20d": {
         "days": 20,
-        "cum_20d_inflow_yi": 4087.72,
-        "positive_days_20d": 18,
-        "total_valid_days_20d": 20,
+        "cum_20d_inflow_yi": 3724.06,
+        "positive_days_20d": 17,
+        "total_valid_days_20d": 18,
         "large_cap_5d_yi": 153.24,
         "smid_growth_5d_yi": 241.56,
         "series": [
           {
             "trade_date": "20261014",
-            "net_inflow_yi": -6.56,
-            "cum_inflow_yi": -6.56,
-            "large_cap_yi": -8.98,
-            "smid_growth_yi": 2.42,
+            "net_inflow_yi": null,
+            "cum_inflow_yi": null,
+            "large_cap_yi": null,
+            "smid_growth_yi": null,
             "bench_close": 4.294,
             "bench_pct": 0.0
           },
           {
             "trade_date": "20261015",
-            "net_inflow_yi": 370.22,
-            "cum_inflow_yi": 363.66,
-            "large_cap_yi": 232.72,
-            "smid_growth_yi": 137.5,
+            "net_inflow_yi": null,
+            "cum_inflow_yi": null,
+            "large_cap_yi": null,
+            "smid_growth_yi": null,
             "bench_close": 4.242,
             "bench_pct": -1.21
           },
           {
             "trade_date": "20261016",
             "net_inflow_yi": 212.74,
-            "cum_inflow_yi": 576.4,
+            "cum_inflow_yi": 212.74,
             "large_cap_yi": 180.58,
             "smid_growth_yi": 32.16,
             "bench_close": 4.236,
@@ -48077,7 +47853,7 @@
           {
             "trade_date": "20261019",
             "net_inflow_yi": 168.21,
-            "cum_inflow_yi": 744.61,
+            "cum_inflow_yi": 380.95,
             "large_cap_yi": 54.34,
             "smid_growth_yi": 113.87,
             "bench_close": 4.24,
@@ -48086,7 +47862,7 @@
           {
             "trade_date": "20261020",
             "net_inflow_yi": 119.06,
-            "cum_inflow_yi": 863.67,
+            "cum_inflow_yi": 500.01,
             "large_cap_yi": 111.84,
             "smid_growth_yi": 7.22,
             "bench_close": 4.22,
@@ -48095,7 +47871,7 @@
           {
             "trade_date": "20261021",
             "net_inflow_yi": 121.54,
-            "cum_inflow_yi": 985.21,
+            "cum_inflow_yi": 621.55,
             "large_cap_yi": 54.54,
             "smid_growth_yi": 67.0,
             "bench_close": 4.185,
@@ -48104,7 +47880,7 @@
           {
             "trade_date": "20261022",
             "net_inflow_yi": 455.31,
-            "cum_inflow_yi": 1440.52,
+            "cum_inflow_yi": 1076.86,
             "large_cap_yi": 281.34,
             "smid_growth_yi": 173.97,
             "bench_close": 4.107,
@@ -48113,7 +47889,7 @@
           {
             "trade_date": "20261023",
             "net_inflow_yi": 432.11,
-            "cum_inflow_yi": 1872.63,
+            "cum_inflow_yi": 1508.97,
             "large_cap_yi": 225.46,
             "smid_growth_yi": 206.65,
             "bench_close": 4.178,
@@ -48122,7 +47898,7 @@
           {
             "trade_date": "20261026",
             "net_inflow_yi": 260.78,
-            "cum_inflow_yi": 2133.41,
+            "cum_inflow_yi": 1769.75,
             "large_cap_yi": 207.47,
             "smid_growth_yi": 53.31,
             "bench_close": 4.179,
@@ -48131,7 +47907,7 @@
           {
             "trade_date": "20261027",
             "net_inflow_yi": 85.57,
-            "cum_inflow_yi": 2218.98,
+            "cum_inflow_yi": 1855.32,
             "large_cap_yi": 59.96,
             "smid_growth_yi": 25.61,
             "bench_close": 4.123,
@@ -48140,7 +47916,7 @@
           {
             "trade_date": "20261028",
             "net_inflow_yi": 30.56,
-            "cum_inflow_yi": 2249.54,
+            "cum_inflow_yi": 1885.88,
             "large_cap_yi": 25.71,
             "smid_growth_yi": 4.85,
             "bench_close": 4.152,
@@ -48149,7 +47925,7 @@
           {
             "trade_date": "20261029",
             "net_inflow_yi": 111.94,
-            "cum_inflow_yi": 2361.48,
+            "cum_inflow_yi": 1997.82,
             "large_cap_yi": 80.6,
             "smid_growth_yi": 31.34,
             "bench_close": 4.111,
@@ -48158,7 +47934,7 @@
           {
             "trade_date": "20261030",
             "net_inflow_yi": 163.12,
-            "cum_inflow_yi": 2524.6,
+            "cum_inflow_yi": 2160.94,
             "large_cap_yi": 85.96,
             "smid_growth_yi": 77.16,
             "bench_close": 4.065,
@@ -48167,7 +47943,7 @@
           {
             "trade_date": "20261102",
             "net_inflow_yi": 403.26,
-            "cum_inflow_yi": 2927.86,
+            "cum_inflow_yi": 2564.2,
             "large_cap_yi": 157.19,
             "smid_growth_yi": 246.07,
             "bench_close": 4.085,
@@ -48176,7 +47952,7 @@
           {
             "trade_date": "20261103",
             "net_inflow_yi": 765.06,
-            "cum_inflow_yi": 3692.92,
+            "cum_inflow_yi": 3329.26,
             "large_cap_yi": 440.3,
             "smid_growth_yi": 324.76,
             "bench_close": 4.092,
@@ -48185,7 +47961,7 @@
           {
             "trade_date": "20261104",
             "net_inflow_yi": 390.97,
-            "cum_inflow_yi": 4083.89,
+            "cum_inflow_yi": 3720.23,
             "large_cap_yi": 128.23,
             "smid_growth_yi": 262.74,
             "bench_close": 4.175,
@@ -48194,7 +47970,7 @@
           {
             "trade_date": "20261105",
             "net_inflow_yi": 2.58,
-            "cum_inflow_yi": 4086.47,
+            "cum_inflow_yi": 3722.81,
             "large_cap_yi": 7.19,
             "smid_growth_yi": -4.61,
             "bench_close": 4.195,
@@ -48203,7 +47979,7 @@
           {
             "trade_date": "20261106",
             "net_inflow_yi": 28.28,
-            "cum_inflow_yi": 4114.75,
+            "cum_inflow_yi": 3751.09,
             "large_cap_yi": 22.4,
             "smid_growth_yi": 5.88,
             "bench_close": 4.124,
@@ -48212,7 +47988,7 @@
           {
             "trade_date": "20261109",
             "net_inflow_yi": 9.12,
-            "cum_inflow_yi": 4123.87,
+            "cum_inflow_yi": 3760.21,
             "large_cap_yi": 8.76,
             "smid_growth_yi": 0.36,
             "bench_close": 4.13,
@@ -48221,7 +47997,7 @@
           {
             "trade_date": "20261110",
             "net_inflow_yi": -36.15,
-            "cum_inflow_yi": 4087.72,
+            "cum_inflow_yi": 3724.06,
             "large_cap_yi": -13.34,
             "smid_growth_yi": -22.81,
             "bench_close": 4.135,
@@ -48673,7 +48449,7 @@
       "briefing": {
         "regime_badge": "低位安全垫 · 宽基-36亿 · 大小盘均衡轮动",
         "headline": "宽基净流出警示：核心宽基估算净赎回 36.1 亿元，注意大资金逢高派发或风格切换。",
-        "risk_summary": "低位安全垫（宽基均价分位 4.3% ≤ 25%，两融 22945.6亿（较20日均 -4.78%））：护盘信号赔率高",
+        "risk_summary": "低位安全垫（宽基均价分位 4.3% ≤ 25%，两融 22945.6亿（较20日均 -4.20%））：护盘信号赔率高",
         "style_summary": "中性观望",
         "holdings_summary_note": "核心宽基年报前十大(20241231→20251231)：匹配到 20 条国家队底牌；A股权重股(20260630→20260930)：不变20/加仓0/减仓1；机构持仓比例最高 ETF：嘉实沪深300ETF(88.7%)、易方达沪深300ETF(88.4%)、华夏中证1000ETF(80.6%)",
         "evidence_cards": [
@@ -48699,7 +48475,7 @@
             "id": "risk_qdii",
             "title": "论据四 · 低位安全垫、两融与 QDII 对照",
             "status": "低位安全垫",
-            "detail": "宽基 1 年均价分位 4.3%，两融余额 22945.6 亿（较 20 日均 -4.78%）。 美股 QDII 对照：国泰纳指ETF(今日 +19.11% vs 10日均 +17.75%)；博时标普500ETF(今日 +11.04% vs 10日均 +9.64%)。港股基准 华夏恒生科技ETF 溢价仅 -0.70%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
+            "detail": "宽基 1 年均价分位 4.3%，两融余额 22945.6 亿（较 20 日均 -4.20%）。 美股 QDII 对照：国泰纳指ETF(今日 +19.11% vs 10日均 +17.75%)；博时标普500ETF(今日 +11.04% vs 10日均 +9.64%)。港股基准 华夏恒生科技ETF 溢价仅 -0.70%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
           }
         ],
         "hard_rules": [
@@ -48709,7 +48485,7 @@
             "status": "danger",
             "status_label": "大额净赎回派发",
             "trigger_condition": "单日≥+100亿强托底 / ≥+30亿温和增持 / ≤-30亿赎回警示",
-            "current_reading": "当日 -36.1亿 | 5日 +394.8亿 (连买0天) | 20日 +4087.7亿 (18/20天净流入)",
+            "current_reading": "当日 -36.1亿 | 5日 +394.8亿 (连买0天) | 20日 +3724.1亿 (17/18天净流入)",
             "action_instruction": "核心宽基单日净赎回 -36.1亿，大资金正在借反弹顺势兑现让渡筹码，切忌盲目追涨加仓。"
           },
           {
@@ -48745,8 +48521,8 @@
             "status": "bullish",
             "status_label": "极低分位高赔率区",
             "trigger_condition": "1年分位≤25%安全垫；分位≥85% 且 两融较20日均≥+3% 拥挤预警",
-            "current_reading": "宽基均分位 4.3% | 两融 22945.6亿 (较20日均 -4.78%)",
-            "action_instruction": "宽基 1 年价格分位仅 4.3%（≤25%底部区），且两融余额 22945.6亿较20日均 -4.78%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
+            "current_reading": "宽基均分位 4.3% | 两融 22945.6亿 (较20日均 -4.20%)",
+            "action_instruction": "宽基 1 年价格分位仅 4.3%（≤25%底部区），且两融余额 22945.6亿较20日均 -4.20%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
           },
           {
             "id": "RULE_QDII_SPREAD",
@@ -48796,7 +48572,7 @@
         "morning_reports": {
           "trading_perspective": {
             "title": "【交易实战晨报】低位安全垫(分位4.3%) + 宽基净申购-36.1亿 · 做多真申购500/1000/300，规避冲高赎回题材",
-            "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 -36.1亿（近5日累计 +394.8亿，连买 0 天；近20日累计 +4087.7亿）。\n② 结构冷热分化：中证500+1000获 -13.5亿领衔，沪深300+50获 -13.3亿压舱；但行业池合计 +3.8亿，0 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 22945.6亿（较20日均 -4.78%），港股恒生科技溢价 -0.70% 证伪资金外逃。",
+            "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 -36.1亿（近5日累计 +394.8亿，连买 0 天；近20日累计 +3724.1亿）。\n② 结构冷热分化：中证500+1000获 -13.5亿领衔，沪深300+50获 -13.3亿压舱；但行业池合计 +3.8亿，0 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 22945.6亿（较20日均 -4.20%），港股恒生科技溢价 -0.70% 证伪资金外逃。",
             "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 4.3% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
             "action_instructions": [
               "① 仓位指令：建议权益总仓位 35%（大盘宽基20% + 中小盘宽基5% + 精选行业/红利10%），保留 65% 机动现金应对短线震荡。",
@@ -48806,7 +48582,7 @@
           },
           "advisory_perspective": {
             "title": "【配置与投顾复盘】从汇金双账户规律看当下：11%分位再现5日+395亿托底，握紧宽基筹码勿被短期洗盘甩下车",
-            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 4.3% 叠加两融较20日均 -4.78%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+19.11%）系QDII外汇额度上限所致，港股ETF折价（-0.70%）证明国内资金面并无外流恐慌。",
+            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 4.3% 叠加两融较20日均 -4.20%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+19.11%）系QDII外汇额度上限所致，港股ETF折价（-0.70%）证明国内资金面并无外流恐慌。",
             "transmission_logic": "① 年报底牌（20241231→20251231）：呈现极其清晰的『汇金双账户分工』——中央汇金投资锁死底仓零变动，中央汇金资管充当救市增持主力；② 中报筹码迁移（20251231→20260630）：10 只核心宽基机构持有份额合计变动 -3190.0 亿份，同时硬科技行业 ETF 机构占比逆势抬升（嘉实科创芯片ETF +15.5pct、国联安半导体ETF +14.4pct、易方达人工智能ETF +6.8pct），印证国家队与大机构『低位托底宽基 — 修复期顺势兑现让渡流动性』的逆周期稳定器属性；③ 当下日频信号：宽基回落至低分位区间后，近 5 日核心宽基再度录得 +394.8 亿元净申购，处于新一轮低位承接窗口。",
             "action_instructions": [
               "① 持仓定心话术：“当前核心宽基处于近1年 4.3% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 +395亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
@@ -49091,7 +48867,7 @@
     },
     "20261109": {
       "trade_date": "20261109",
-      "generated_at": "2026-11-29 18:54:56 CST",
+      "generated_at": "2026-11-29 11:00:50 CST",
       "broad": {
         "trade_date": "20261109",
         "etf_count": 10,
@@ -49104,10 +48880,10 @@
         "share_anomaly_count": 0,
         "intraday_synthesized_count": 0,
         "risk_gate": {
-          "avg_price_percentile": 3.8,
+          "avg_price_percentile": 3.9,
           "latest_margin_yi": 22957.8,
-          "margin_vs_20d_pct": -4.97,
-          "risk_gate_status": "低位安全垫（宽基均价分位 3.8% ≤ 25%，两融 22957.8亿（较20日均 -4.97%））：护盘信号赔率高"
+          "margin_vs_20d_pct": -4.39,
+          "risk_gate_status": "低位安全垫（宽基均价分位 3.9% ≤ 25%，两融 22957.8亿（较20日均 -4.39%））：护盘信号赔率高"
         },
         "trend_5d": {
           "days": 5,
@@ -49174,7 +48950,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 9.19,
             "inflow_5d_yi": 109.0,
-            "inflow_20d_yi": 268.59,
+            "inflow_20d_yi": 259.84,
             "inflow_spark_10d": [
               3.84,
               -6.75,
@@ -49190,7 +48966,7 @@
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": -0.01,
-            "price_percentile": 11.4,
+            "price_percentile": 11.5,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -49237,7 +49013,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 12.13,
             "inflow_5d_yi": 164.86,
-            "inflow_20d_yi": 594.47,
+            "inflow_20d_yi": 523.67,
             "inflow_spark_10d": [
               11.21,
               -6.39,
@@ -49300,7 +49076,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 1.15,
             "inflow_5d_yi": 217.0,
-            "inflow_20d_yi": 902.81,
+            "inflow_20d_yi": 878.02,
             "inflow_spark_10d": [
               32.64,
               5.8,
@@ -49363,7 +49139,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.4,
             "inflow_5d_yi": 131.61,
-            "inflow_20d_yi": 568.9,
+            "inflow_20d_yi": 381.04,
             "inflow_spark_10d": [
               13.03,
               6.26,
@@ -49426,7 +49202,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.12,
             "inflow_5d_yi": 77.39,
-            "inflow_20d_yi": 307.17,
+            "inflow_20d_yi": 304.98,
             "inflow_spark_10d": [
               10.88,
               4.65,
@@ -49489,7 +49265,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -1.86,
             "inflow_5d_yi": 71.9,
-            "inflow_20d_yi": 308.21,
+            "inflow_20d_yi": 308.05,
             "inflow_spark_10d": [
               -0.43,
               15.75,
@@ -49552,7 +49328,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -2.38,
             "inflow_5d_yi": 136.02,
-            "inflow_20d_yi": 295.1,
+            "inflow_20d_yi": 302.72,
             "inflow_spark_10d": [
               6.28,
               11.08,
@@ -49615,7 +49391,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -1.0,
             "inflow_5d_yi": 150.28,
-            "inflow_20d_yi": 581.54,
+            "inflow_20d_yi": 500.74,
             "inflow_spark_10d": [
               7.27,
               -8.7,
@@ -49631,7 +49407,7 @@
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": -0.15,
-            "price_percentile": 3.9,
+            "price_percentile": 4.0,
             "is_intraday_synthesized": false,
             "factor_scores": {
               "volume": 0.0,
@@ -49678,7 +49454,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -7.66,
             "inflow_5d_yi": 121.66,
-            "inflow_20d_yi": 268.42,
+            "inflow_20d_yi": 271.86,
             "inflow_spark_10d": [
               -1.89,
               4.41,
@@ -49741,7 +49517,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -0.73,
             "inflow_5d_yi": 16.31,
-            "inflow_20d_yi": 28.73,
+            "inflow_20d_yi": 29.34,
             "inflow_spark_10d": [
               2.74,
               4.45,
@@ -49785,7 +49561,7 @@
             "pct_chg": 1.08,
             "pct_5d": 2.79,
             "pct_20d": -2.46,
-            "price_percentile": 3.9,
+            "price_percentile": 4.0,
             "drawdown_1y_pct": -38.64,
             "spark_10d": [
               1.012,
@@ -49805,7 +49581,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 1.6,
             "inflow_5d_yi": 2.51,
-            "inflow_20d_yi": 12.03,
+            "inflow_20d_yi": 10.22,
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": 0.19,
@@ -49840,7 +49616,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 1.18,
             "inflow_5d_yi": -1.62,
-            "inflow_20d_yi": -28.6,
+            "inflow_20d_yi": -27.91,
             "flow_quadrant": "Q1_RESONANCE",
             "quadrant_label": "量价申赎共振",
             "premium_pct": -0.12,
@@ -49875,7 +49651,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 1.15,
             "inflow_5d_yi": -0.17,
-            "inflow_20d_yi": 0.72,
+            "inflow_20d_yi": -0.2,
             "flow_quadrant": "Q2_DIP_SUPPORT",
             "quadrant_label": "逆势逢跌托底",
             "premium_pct": 0.14,
@@ -49910,7 +49686,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.49,
             "inflow_5d_yi": -5.27,
-            "inflow_20d_yi": -25.78,
+            "inflow_20d_yi": -25.21,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 0.04,
@@ -49945,7 +49721,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.27,
             "inflow_5d_yi": 0.59,
-            "inflow_20d_yi": -1.0,
+            "inflow_20d_yi": -0.77,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.08,
@@ -49960,7 +49736,7 @@
             "pct_chg": -0.76,
             "pct_5d": 4.28,
             "pct_20d": 2.9,
-            "price_percentile": 86.5,
+            "price_percentile": 87.2,
             "drawdown_1y_pct": -4.88,
             "spark_10d": [
               0.371,
@@ -49980,7 +49756,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.09,
             "inflow_5d_yi": -3.25,
-            "inflow_20d_yi": -5.46,
+            "inflow_20d_yi": -4.63,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.15,
@@ -50015,7 +49791,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.0,
             "inflow_5d_yi": 0.19,
-            "inflow_20d_yi": -1.3,
+            "inflow_20d_yi": -0.65,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.1,
@@ -50030,7 +49806,7 @@
             "pct_chg": 0.92,
             "pct_5d": -1.1,
             "pct_20d": -1.31,
-            "price_percentile": 87.3,
+            "price_percentile": 87.2,
             "drawdown_1y_pct": -2.77,
             "spark_10d": [
               3.397,
@@ -50050,7 +49826,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": -3.04,
             "inflow_5d_yi": -13.06,
-            "inflow_20d_yi": 9.19,
+            "inflow_20d_yi": 6.75,
             "flow_quadrant": "Q4_WEAK_OUTFLOW",
             "quadrant_label": "走弱净流出",
             "premium_pct": 0.09,
@@ -50071,7 +49847,7 @@
             "pct_chg": -0.74,
             "pct_5d": -4.55,
             "pct_20d": -10.75,
-            "price_percentile": 56.8,
+            "price_percentile": 56.4,
             "drawdown_1y_pct": -10.75,
             "spark_10d": [
               2.249,
@@ -50106,7 +49882,7 @@
             "pct_chg": 0.62,
             "pct_5d": -1.88,
             "pct_20d": -4.79,
-            "price_percentile": 73.4,
+            "price_percentile": 73.1,
             "drawdown_1y_pct": -6.26,
             "spark_10d": [
               2.664,
@@ -50126,7 +49902,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.0,
             "inflow_5d_yi": 0.02,
-            "inflow_20d_yi": 7.7,
+            "inflow_20d_yi": 1.05,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 8.56,
@@ -50141,7 +49917,7 @@
             "pct_chg": 0.7,
             "pct_5d": -6.93,
             "pct_20d": -15.12,
-            "price_percentile": 39.7,
+            "price_percentile": 39.2,
             "drawdown_1y_pct": -22.22,
             "spark_10d": [
               2.181,
@@ -50161,7 +49937,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.01,
             "inflow_5d_yi": 0.04,
-            "inflow_20d_yi": 0.18,
+            "inflow_20d_yi": 0.16,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": 4.21,
@@ -50176,7 +49952,7 @@
             "pct_chg": -0.39,
             "pct_5d": 6.05,
             "pct_20d": -2.87,
-            "price_percentile": 5.2,
+            "price_percentile": 5.3,
             "drawdown_1y_pct": -34.96,
             "spark_10d": [
               0.475,
@@ -50196,7 +49972,7 @@
             "share_anomaly": false,
             "est_net_inflow_yi": 0.0,
             "inflow_5d_yi": -0.01,
-            "inflow_20d_yi": 8.11,
+            "inflow_20d_yi": 8.12,
             "flow_quadrant": "NEUTRAL",
             "quadrant_label": "存量博弈平衡",
             "premium_pct": -0.12,
@@ -51186,34 +50962,18 @@
           "rzye_yi": 22670.31,
           "rqye_yi": 287.53,
           "chg_1d_yi": 124.31,
-          "ma20_yi": 24157.56
+          "ma20_yi": 24010.84
         },
-        "ma20_yi": 24157.56,
-        "vs_ma20_pct": -4.97,
+        "ma20_yi": 24010.84,
+        "vs_ma20_pct": -4.39,
         "series": [
-          {
-            "trade_date": "20261013",
-            "rzrqye_yi": 25458.45,
-            "rzye_yi": 25162.78,
-            "rqye_yi": 295.67,
-            "chg_1d_yi": null,
-            "ma20_yi": null
-          },
-          {
-            "trade_date": "20261014",
-            "rzrqye_yi": 25350.92,
-            "rzye_yi": 25055.55,
-            "rqye_yi": 295.36,
-            "chg_1d_yi": -107.53,
-            "ma20_yi": 25458.45
-          },
           {
             "trade_date": "20261015",
             "rzrqye_yi": 25031.92,
             "rzye_yi": 24741.96,
             "rqye_yi": 289.96,
-            "chg_1d_yi": -319.0,
-            "ma20_yi": 25404.68
+            "chg_1d_yi": null,
+            "ma20_yi": null
           },
           {
             "trade_date": "20261016",
@@ -51221,7 +50981,7 @@
             "rzye_yi": 24597.06,
             "rqye_yi": 291.51,
             "chg_1d_yi": -143.35,
-            "ma20_yi": 25280.43
+            "ma20_yi": 25031.92
           },
           {
             "trade_date": "20261019",
@@ -51229,7 +50989,7 @@
             "rzye_yi": 24533.74,
             "rqye_yi": 291.68,
             "chg_1d_yi": -63.15,
-            "ma20_yi": 25182.47
+            "ma20_yi": 24960.24
           },
           {
             "trade_date": "20261020",
@@ -51237,7 +50997,7 @@
             "rzye_yi": 24512.45,
             "rqye_yi": 291.02,
             "chg_1d_yi": -21.95,
-            "ma20_yi": 25111.06
+            "ma20_yi": 24915.3
           },
           {
             "trade_date": "20261021",
@@ -51245,7 +51005,7 @@
             "rzye_yi": 24502.77,
             "rqye_yi": 288.54,
             "chg_1d_yi": -12.16,
-            "ma20_yi": 25059.79
+            "ma20_yi": 24887.35
           },
           {
             "trade_date": "20261022",
@@ -51253,7 +51013,7 @@
             "rzye_yi": 24269.14,
             "rqye_yi": 287.77,
             "chg_1d_yi": -234.39,
-            "ma20_yi": 25021.44
+            "ma20_yi": 24868.14
           },
           {
             "trade_date": "20261023",
@@ -51261,7 +51021,7 @@
             "rzye_yi": 24026.63,
             "rqye_yi": 290.96,
             "chg_1d_yi": -239.33,
-            "ma20_yi": 24963.37
+            "ma20_yi": 24816.27
           },
           {
             "trade_date": "20261026",
@@ -51269,7 +51029,7 @@
             "rzye_yi": 23970.69,
             "rqye_yi": 291.1,
             "chg_1d_yi": -55.8,
-            "ma20_yi": 24891.62
+            "ma20_yi": 24745.03
           },
           {
             "trade_date": "20261027",
@@ -51277,7 +51037,7 @@
             "rzye_yi": 23809.87,
             "rqye_yi": 287.67,
             "chg_1d_yi": -164.25,
-            "ma20_yi": 24828.64
+            "ma20_yi": 24684.62
           },
           {
             "trade_date": "20261028",
@@ -51285,7 +51045,7 @@
             "rzye_yi": 23830.19,
             "rqye_yi": 290.23,
             "chg_1d_yi": 22.87,
-            "ma20_yi": 24762.17
+            "ma20_yi": 24619.39
           },
           {
             "trade_date": "20261029",
@@ -51293,7 +51053,7 @@
             "rzye_yi": 23567.38,
             "rqye_yi": 282.23,
             "chg_1d_yi": -270.8,
-            "ma20_yi": 24708.69
+            "ma20_yi": 24569.49
           },
           {
             "trade_date": "20261030",
@@ -51301,7 +51061,7 @@
             "rzye_yi": 23152.93,
             "rqye_yi": 278.38,
             "chg_1d_yi": -418.29,
-            "ma20_yi": 24642.61
+            "ma20_yi": 24504.05
           },
           {
             "trade_date": "20261102",
@@ -51309,7 +51069,7 @@
             "rzye_yi": 23026.56,
             "rqye_yi": 281.88,
             "chg_1d_yi": -122.87,
-            "ma20_yi": 24556.09
+            "ma20_yi": 24414.66
           },
           {
             "trade_date": "20261103",
@@ -51317,7 +51077,7 @@
             "rzye_yi": 22705.01,
             "rqye_yi": 283.6,
             "chg_1d_yi": -319.84,
-            "ma20_yi": 24472.91
+            "ma20_yi": 24329.56
           },
           {
             "trade_date": "20261104",
@@ -51325,7 +51085,7 @@
             "rzye_yi": 22718.19,
             "rqye_yi": 286.26,
             "chg_1d_yi": 15.84,
-            "ma20_yi": 24380.14
+            "ma20_yi": 24233.78
           },
           {
             "trade_date": "20261105",
@@ -51333,7 +51093,7 @@
             "rzye_yi": 22785.23,
             "rqye_yi": 288.11,
             "chg_1d_yi": 68.89,
-            "ma20_yi": 24299.22
+            "ma20_yi": 24151.83
           },
           {
             "trade_date": "20261106",
@@ -51341,7 +51101,7 @@
             "rzye_yi": 22549.39,
             "rqye_yi": 284.14,
             "chg_1d_yi": -239.81,
-            "ma20_yi": 24231.12
+            "ma20_yi": 24084.42
           },
           {
             "trade_date": "20261109",
@@ -51349,7 +51109,7 @@
             "rzye_yi": 22670.31,
             "rqye_yi": 287.53,
             "chg_1d_yi": 124.31,
-            "ma20_yi": 24157.56
+            "ma20_yi": 24010.84
           }
         ]
       },
@@ -51487,9 +51247,9 @@
       },
       "trend_20d": {
         "days": 20,
-        "cum_20d_inflow_yi": 4123.87,
-        "positive_days_20d": 18,
-        "total_valid_days_20d": 19,
+        "cum_20d_inflow_yi": 3760.21,
+        "positive_days_20d": 17,
+        "total_valid_days_20d": 17,
         "large_cap_5d_yi": 606.88,
         "smid_growth_5d_yi": 589.13,
         "series": [
@@ -51504,26 +51264,26 @@
           },
           {
             "trade_date": "20261014",
-            "net_inflow_yi": -6.56,
-            "cum_inflow_yi": -6.56,
-            "large_cap_yi": -8.98,
-            "smid_growth_yi": 2.42,
+            "net_inflow_yi": null,
+            "cum_inflow_yi": null,
+            "large_cap_yi": null,
+            "smid_growth_yi": null,
             "bench_close": 4.294,
             "bench_pct": -1.17
           },
           {
             "trade_date": "20261015",
-            "net_inflow_yi": 370.22,
-            "cum_inflow_yi": 363.66,
-            "large_cap_yi": 232.72,
-            "smid_growth_yi": 137.5,
+            "net_inflow_yi": null,
+            "cum_inflow_yi": null,
+            "large_cap_yi": null,
+            "smid_growth_yi": null,
             "bench_close": 4.242,
             "bench_pct": -2.37
           },
           {
             "trade_date": "20261016",
             "net_inflow_yi": 212.74,
-            "cum_inflow_yi": 576.4,
+            "cum_inflow_yi": 212.74,
             "large_cap_yi": 180.58,
             "smid_growth_yi": 32.16,
             "bench_close": 4.236,
@@ -51532,7 +51292,7 @@
           {
             "trade_date": "20261019",
             "net_inflow_yi": 168.21,
-            "cum_inflow_yi": 744.61,
+            "cum_inflow_yi": 380.95,
             "large_cap_yi": 54.34,
             "smid_growth_yi": 113.87,
             "bench_close": 4.24,
@@ -51541,7 +51301,7 @@
           {
             "trade_date": "20261020",
             "net_inflow_yi": 119.06,
-            "cum_inflow_yi": 863.67,
+            "cum_inflow_yi": 500.01,
             "large_cap_yi": 111.84,
             "smid_growth_yi": 7.22,
             "bench_close": 4.22,
@@ -51550,7 +51310,7 @@
           {
             "trade_date": "20261021",
             "net_inflow_yi": 121.54,
-            "cum_inflow_yi": 985.21,
+            "cum_inflow_yi": 621.55,
             "large_cap_yi": 54.54,
             "smid_growth_yi": 67.0,
             "bench_close": 4.185,
@@ -51559,7 +51319,7 @@
           {
             "trade_date": "20261022",
             "net_inflow_yi": 455.31,
-            "cum_inflow_yi": 1440.52,
+            "cum_inflow_yi": 1076.86,
             "large_cap_yi": 281.34,
             "smid_growth_yi": 173.97,
             "bench_close": 4.107,
@@ -51568,7 +51328,7 @@
           {
             "trade_date": "20261023",
             "net_inflow_yi": 432.11,
-            "cum_inflow_yi": 1872.63,
+            "cum_inflow_yi": 1508.97,
             "large_cap_yi": 225.46,
             "smid_growth_yi": 206.65,
             "bench_close": 4.178,
@@ -51577,7 +51337,7 @@
           {
             "trade_date": "20261026",
             "net_inflow_yi": 260.78,
-            "cum_inflow_yi": 2133.41,
+            "cum_inflow_yi": 1769.75,
             "large_cap_yi": 207.47,
             "smid_growth_yi": 53.31,
             "bench_close": 4.179,
@@ -51586,7 +51346,7 @@
           {
             "trade_date": "20261027",
             "net_inflow_yi": 85.57,
-            "cum_inflow_yi": 2218.98,
+            "cum_inflow_yi": 1855.32,
             "large_cap_yi": 59.96,
             "smid_growth_yi": 25.61,
             "bench_close": 4.123,
@@ -51595,7 +51355,7 @@
           {
             "trade_date": "20261028",
             "net_inflow_yi": 30.56,
-            "cum_inflow_yi": 2249.54,
+            "cum_inflow_yi": 1885.88,
             "large_cap_yi": 25.71,
             "smid_growth_yi": 4.85,
             "bench_close": 4.152,
@@ -51604,7 +51364,7 @@
           {
             "trade_date": "20261029",
             "net_inflow_yi": 111.94,
-            "cum_inflow_yi": 2361.48,
+            "cum_inflow_yi": 1997.82,
             "large_cap_yi": 80.6,
             "smid_growth_yi": 31.34,
             "bench_close": 4.111,
@@ -51613,7 +51373,7 @@
           {
             "trade_date": "20261030",
             "net_inflow_yi": 163.12,
-            "cum_inflow_yi": 2524.6,
+            "cum_inflow_yi": 2160.94,
             "large_cap_yi": 85.96,
             "smid_growth_yi": 77.16,
             "bench_close": 4.065,
@@ -51622,7 +51382,7 @@
           {
             "trade_date": "20261102",
             "net_inflow_yi": 403.26,
-            "cum_inflow_yi": 2927.86,
+            "cum_inflow_yi": 2564.2,
             "large_cap_yi": 157.19,
             "smid_growth_yi": 246.07,
             "bench_close": 4.085,
@@ -51631,7 +51391,7 @@
           {
             "trade_date": "20261103",
             "net_inflow_yi": 765.06,
-            "cum_inflow_yi": 3692.92,
+            "cum_inflow_yi": 3329.26,
             "large_cap_yi": 440.3,
             "smid_growth_yi": 324.76,
             "bench_close": 4.092,
@@ -51640,7 +51400,7 @@
           {
             "trade_date": "20261104",
             "net_inflow_yi": 390.97,
-            "cum_inflow_yi": 4083.89,
+            "cum_inflow_yi": 3720.23,
             "large_cap_yi": 128.23,
             "smid_growth_yi": 262.74,
             "bench_close": 4.175,
@@ -51649,7 +51409,7 @@
           {
             "trade_date": "20261105",
             "net_inflow_yi": 2.58,
-            "cum_inflow_yi": 4086.47,
+            "cum_inflow_yi": 3722.81,
             "large_cap_yi": 7.19,
             "smid_growth_yi": -4.61,
             "bench_close": 4.195,
@@ -51658,7 +51418,7 @@
           {
             "trade_date": "20261106",
             "net_inflow_yi": 28.28,
-            "cum_inflow_yi": 4114.75,
+            "cum_inflow_yi": 3751.09,
             "large_cap_yi": 22.4,
             "smid_growth_yi": 5.88,
             "bench_close": 4.124,
@@ -51667,7 +51427,7 @@
           {
             "trade_date": "20261109",
             "net_inflow_yi": 9.12,
-            "cum_inflow_yi": 4123.87,
+            "cum_inflow_yi": 3760.21,
             "large_cap_yi": 8.76,
             "smid_growth_yi": 0.36,
             "bench_close": 4.13,
@@ -52119,7 +51879,7 @@
       "briefing": {
         "regime_badge": "低位安全垫 · 宽基+9亿 · 大小盘均衡轮动",
         "headline": "宽基资金整体平稳，未见系统性异常护盘或大规模撤退。",
-        "risk_summary": "低位安全垫（宽基均价分位 3.8% ≤ 25%，两融 22957.8亿（较20日均 -4.97%））：护盘信号赔率高",
+        "risk_summary": "低位安全垫（宽基均价分位 3.9% ≤ 25%，两融 22957.8亿（较20日均 -4.39%））：护盘信号赔率高",
         "style_summary": "中性观望",
         "holdings_summary_note": "核心宽基年报前十大(20241231→20251231)：匹配到 20 条国家队底牌；A股权重股(20260630→20260930)：不变20/加仓0/减仓1；机构持仓比例最高 ETF：嘉实沪深300ETF(88.7%)、易方达沪深300ETF(88.4%)、华夏中证1000ETF(80.6%)",
         "evidence_cards": [
@@ -52145,7 +51905,7 @@
             "id": "risk_qdii",
             "title": "论据四 · 低位安全垫、两融与 QDII 对照",
             "status": "低位安全垫",
-            "detail": "宽基 1 年均价分位 3.8%，两融余额 22957.8 亿（较 20 日均 -4.97%）。 美股 QDII 对照：国泰纳指ETF(今日 +14.72% vs 10日均 +17.70%)；博时标普500ETF(今日 +8.56% vs 10日均 +9.46%)。港股基准 华夏恒生科技ETF 溢价仅 -0.12%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
+            "detail": "宽基 1 年均价分位 3.9%，两融余额 22957.8 亿（较 20 日均 -4.39%）。 美股 QDII 对照：国泰纳指ETF(今日 +14.72% vs 10日均 +17.70%)；博时标普500ETF(今日 +8.56% vs 10日均 +9.46%)。港股基准 华夏恒生科技ETF 溢价仅 -0.12%（外汇额度充裕），证伪『A股资金恐慌外逃』误判，美股高溢价实为 QDII 额度封顶所致。"
           }
         ],
         "hard_rules": [
@@ -52155,7 +51915,7 @@
             "status": "neutral",
             "status_label": "申赎存量平衡",
             "trigger_condition": "单日≥+100亿强托底 / ≥+30亿温和增持 / ≤-30亿赎回警示",
-            "current_reading": "当日 +9.1亿 | 5日 +1196.0亿 (连买5天) | 20日 +4123.9亿 (18/19天净流入)",
+            "current_reading": "当日 +9.1亿 | 5日 +1196.0亿 (连买5天) | 20日 +3760.2亿 (17/17天净流入)",
             "action_instruction": "当日宽基申赎 +9.1亿（5日 +1196.0亿），未现极端护盘或集中赎回，按结构性行情应对。"
           },
           {
@@ -52191,8 +51951,8 @@
             "status": "bullish",
             "status_label": "极低分位高赔率区",
             "trigger_condition": "1年分位≤25%安全垫；分位≥85% 且 两融较20日均≥+3% 拥挤预警",
-            "current_reading": "宽基均分位 3.8% | 两融 22957.8亿 (较20日均 -4.97%)",
-            "action_instruction": "宽基 1 年价格分位仅 3.8%（≤25%底部区），且两融余额 22957.8亿较20日均 -4.97%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
+            "current_reading": "宽基均分位 3.9% | 两融 22957.8亿 (较20日均 -4.39%)",
+            "action_instruction": "宽基 1 年价格分位仅 3.9%（≤25%底部区），且两融余额 22957.8亿较20日均 -4.39%，杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
           },
           {
             "id": "RULE_QDII_SPREAD",
@@ -52241,9 +52001,9 @@
         },
         "morning_reports": {
           "trading_perspective": {
-            "title": "【交易实战晨报】低位安全垫(分位3.8%) + 宽基净申购+9.1亿 · 做多真申购500/1000/300，规避冲高赎回题材",
-            "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 +9.1亿（近5日累计 +1196.0亿，连买 5 天；近20日累计 +4123.9亿）。\n② 结构冷热分化：中证500+1000获 -10.8亿领衔，沪深300+50获 +8.8亿压舱；但行业池合计 +1.7亿，0 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 22957.8亿（较20日均 -4.97%），港股恒生科技溢价 -0.12% 证伪资金外逃。",
-            "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 3.8% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
+            "title": "【交易实战晨报】低位安全垫(分位3.9%) + 宽基净申购+9.1亿 · 做多真申购500/1000/300，规避冲高赎回题材",
+            "core_marginal_change": "① 一级申赎确权：核心宽基当日净申购 +9.1亿（近5日累计 +1196.0亿，连买 5 天；近20日累计 +3760.2亿）。\n② 结构冷热分化：中证500+1000获 -10.8亿领衔，沪深300+50获 +8.8亿压舱；但行业池合计 +1.7亿，0 只大涨ETF出现净赎回背离。\n③ 杠杆与跨境校准：两融余额 22957.8亿（较20日均 -4.39%），港股恒生科技溢价 -0.12% 证伪资金外逃。",
+            "transmission_logic": "① 为什么看多宽基而非追涨题材：当1年价格分位处在 3.9% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。\n② 为什么要排雷『大涨+净赎回』：高溢价题材 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。\n③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
             "action_instructions": [
               "① 仓位指令：建议权益总仓位 55%（大盘宽基25% + 中小盘宽基20% + 精选行业/红利10%），保留 45% 机动现金应对短线震荡。",
               "② 重点盯盘首选：华夏上证50ETF(510050.SH 净申购+9.2亿)、易方达创业板ETF(159915.SZ 净申购+12.1亿)、华泰柏瑞沪深300ETF(510300.SH 净申购+1.1亿)；严禁追高名单：高溢价题材 及溢价≥10%的美股QDII。",
@@ -52252,10 +52012,10 @@
           },
           "advisory_perspective": {
             "title": "【配置与投顾复盘】从汇金双账户规律看当下：11%分位再现5日+1196亿托底，握紧宽基筹码勿被短期洗盘甩下车",
-            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 3.8% 叠加两融较20日均 -4.97%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+14.72%）系QDII外汇额度上限所致，港股ETF折价（-0.12%）证明国内资金面并无外流恐慌。",
+            "core_marginal_change": "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。\n② 风险收益比极佳：宽基1年均分位 3.9% 叠加两融较20日均 -4.39%，处于典型『低估值+低拥挤+强托底』三击区间。\n③ 海外溢价误区澄清：美股纳指ETF高溢价（+14.72%）系QDII外汇额度上限所致，港股ETF折价（-0.12%）证明国内资金面并无外流恐慌。",
             "transmission_logic": "① 年报底牌（20241231→20251231）：呈现极其清晰的『汇金双账户分工』——中央汇金投资锁死底仓零变动，中央汇金资管充当救市增持主力；② 中报筹码迁移（20251231→20260630）：10 只核心宽基机构持有份额合计变动 -3190.0 亿份，同时硬科技行业 ETF 机构占比逆势抬升（嘉实科创芯片ETF +15.5pct、国联安半导体ETF +14.4pct、易方达人工智能ETF +6.8pct），印证国家队与大机构『低位托底宽基 — 修复期顺势兑现让渡流动性』的逆周期稳定器属性；③ 当下日频信号：宽基回落至低分位区间后，近 5 日核心宽基再度录得 +1196.0 亿元净申购，处于新一轮低位承接窗口。",
             "action_instructions": [
-              "① 持仓定心话术：“当前核心宽基处于近1年 3.8% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 +1196亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
+              "① 持仓定心话术：“当前核心宽基处于近1年 3.9% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 +1196亿，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
               "② 调仓优化建议：“短期暴涨的科创/芯片/半导体ETF盘后数据显示机构正在趁冲高净赎回，建议把追高单一行业的仓位切换至真金净流入的沪深300与中证500/1000宽基。”",
               "③ 中期止盈纪律：“国家队是逆周期稳定器而非永远不卖——未来当宽基分位回升至80%~85%以上且两融大幅过热时，跟随机构节奏分批兑现收益。”"
             ]
