@@ -53,6 +53,13 @@ class TestV31Pipeline(unittest.TestCase):
             self.assertAlmostEqual(snapshot["macro_anchors"]["cap_m2_ratio"], 0.27, delta=0.03)
             self.assertGreaterEqual(len(snapshot["policy_radar"]["items"]), 3)
             self.assertTrue(snapshot["policy_radar"]["has_top_state_policy"])
+            self.assertGreaterEqual(len(snapshot["briefing"]["gate_panel"]), 3)
+            self.assertIn("rows", snapshot["briefing"]["divergence_table"])
+            self.assertIn("rows", snapshot["briefing"]["tail_check"])
+            self.assertNotIn("资金底", json.dumps(snapshot["briefing"], ensure_ascii=False))
+            from src.scoring import classify_flow_quadrant
+            self.assertEqual(classify_flow_quadrant(10.0, -34.8, 186.0)["code"], "Q3_DIVERGENCE_TRAP")
+            self.assertEqual(classify_flow_quadrant(19.6, -2.7, 63.6)["code"], "Q3_MILD")
             self.assertIn("allocation_plan", snapshot["briefing"])
             self.assertEqual(len(snapshot["briefing"]["allocation_plan"]["buckets"]), 4)
             self.assertIn("trading_perspective", snapshot["briefing"]["morning_reports"])

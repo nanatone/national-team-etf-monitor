@@ -212,7 +212,7 @@ GUIDE_HTML = r"""<!DOCTYPE html>
       <div class="sidebar-title">📖 手册目录导航</div>
       <ul class="toc-list">
         <li><a href="#sec-chain">一、 核心分析框架与五环逻辑链</a></li>
-        <li><a href="#sec-bottom">二、 宏观测底四大标尺(市值/M2·ERP)</a></li>
+        <li><a href="#sec-bottom">二、 “底”的通用说法与估值尺子</a></li>
         <li><a href="#sec-ap">三、 ETF 一二级申赎微观传导原理</a></li>
         <li><a href="#sec-dict">四、 一手指标字典与百分位口径全表</a></li>
         <li><a href="#sec-formula">五、 三因子打分与拆分异常过滤算法</a></li>
@@ -256,31 +256,27 @@ GUIDE_HTML = r"""<!DOCTYPE html>
         </div>
       </section>
 
-      <!-- 新增宏观测底与三底共振章节 -->
+      <!-- 估值位置与"底"的通用说法（修订版：去掉夸大表述） -->
       <section id="sec-bottom" class="section-card">
         <div class="section-header">
-          <div class="section-eyebrow">Section 02 · Macro Bottom Anchors & Policy-Fund-Market Triple Bottom</div>
-          <h2 class="section-title">二、 宏观测底四大硬标尺：A股总市值/M2 铁底定律、ERP 与“三底共振”</h2>
+          <div class="section-eyebrow">Section 02 · Valuation Anchors & What "Bottom" Means</div>
+          <h2 class="section-title">二、 “底”到底指什么？本系统用的几把尺子（含局限）</h2>
         </div>
-        <p>单看日频 ETF 申赎只能解决“今天国家队买没买”，必须叠加<strong>十年维度的货币购买力标尺与跨资产赔率标尺</strong>，才能回答“当下是不是历史大底、为什么底部总是反复磨底墨迹、以及反弹到哪里该止盈”：</p>
-        <div class="signal-grid">
-          <div class="card-green">
-            <h4 class="t-green">① 货币存量铁底尺：沪深总市值 / M2（12年滚动窗口）</h4>
-            <p style="margin-top:8px;">M2 是全社会居民与企业存款的总购买力池子。复盘过去 12 年一手数据：<strong>2015.08 救市B反底（0.278 / 流通比0.206）、2019.01 2440大底（0.226）、2022.04 2863大底（0.255 / 流通比0.202）、2024.02 汇金救市底（0.224）</strong>，每当比值压缩至 <code>0.22 ~ 0.28</code>（流通市值/M2 跌至 <code>~0.205</code>）时，意味着股票总筹码相对货币池已缩水至物理极限，向下空间被封死；反之升破 <code>0.42 ~ 0.45</code> 进入泡沫警戒带。</p>
-          </div>
-          <div class="card-red">
-            <h4 class="t-red">② 跨资产赔率尺：沪深300 ERP = 1/PE(TTM) - 10Y国债（3年窗口）</h4>
-            <p style="margin-top:8px;">险资 OCI 账户与中央汇金配置宽基的核心财务算盘。当 10 年期国债收益率处于 <code>1.6%</code> 低位而沪深300 PE 仅 <code>13~14倍</code> 时，隐含股权风险溢价 ERP 达 <code>5.7% ~ 6.2%</code> 高赔率区，长线资金具备极强锁仓动力。</p>
-          </div>
-          <div class="card-amber">
-            <h4 class="t-amber">③ 为什么大底总是“真够墨迹”？MACD 二次磨底机制</h4>
-            <p style="margin-top:8px;">历史铁律遵循<strong>“政策底 ➔ 资金底(汇金托底) ➔ 市场底(缩量二次回踩 + MACD绿柱缩短翻红/底背离)”</strong>。磨底期之所以墨迹，是因为套牢盘与融资盘需在缩量震荡中完成最后换手出清，待两融负乖离且 MACD 柱翻红时即进入右侧主升。</p>
-          </div>
-          <div class="card-purple">
-            <h4 class="t-purple">④ 国家顶层政策信号 × 盘后 ETF 一级申赎交叉核验</h4>
-            <p style="margin-top:8px;">例如 <strong>11月27日国常会首次写入“加力发挥国家队稳市作用、优化中央汇金类平准基金功能”+ 央行建立特定情景向非银机构提供流动性机制</strong>。本系统将每条重大政策直接与关联 ETF 盘后净申购对照：<strong>政策定调 + 百亿净申购 = 真主升共振；借利好暴涨却净赎回 = 机构派发禁追高！</strong></p>
-          </div>
-        </div>
+        <h3>1. 市场通用说法：政策底 ➔ 市场底 ➔ 经济底</h3>
+        <p>A股常见的说法是“<strong>政策底</strong>（官方开始明确托底）→ <strong>市场底</strong>（股价真正止跌）→ <strong>经济底</strong>（基本面企稳）”。<strong>“资金底”不是通用术语</strong>，本站不再使用这个词，而是直接写“ETF有没有净流入”这个可核对的事实。</p>
+        <h3>2. 本系统用到的尺子，以及各自能说明什么、不能说明什么</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>尺子</th><th>怎么算</th><th>能说明</th><th>不能说明 / 局限</th></tr></thead>
+          <tbody>
+            <tr><td><strong>价格分位</strong></td><td>今天收盘价在过去约250个交易日里排第几</td><td>现在在一年里是高位还是低位</td><td>只看自身一年，不代表便宜；行情单边时分位会长期很低或很高</td></tr>
+            <tr><td><strong>沪深总市值 ÷ M2</strong></td><td>上证指数+深证成指总市值 ÷ 央行M2（月度，取最近一期）</td><td>股市相对货币总量大不大；2015年8月≈0.278、2022年4月≈0.255，2019年1月≈0.226、2024年≈0.22</td><td><strong>不是“越过0.28就见底”</strong>：2019、2024年更低；本口径是近似全A，和别家的数字可能不同；M2是月度数据，当月会滞后</td></tr>
+            <tr><td><strong>ERP（股债性价比）</strong></td><td>沪深300：1÷PE − 10年期国债收益率</td><td>买股票相对买国债划不划算</td><td>PE会随盈利波动；“多少算高”没有通用标准，本站只给分位，不设买卖线</td></tr>
+            <tr><td><strong>两融余额分位</strong></td><td>沪深融资融券余额在近250日的位置</td><td>借钱炒股的人多不多</td><td>只反映杠杆，不反映方向</td></tr>
+            <tr><td><strong>ETF净申购</strong></td><td>基金份额变化 × 净值（交易所公布）</td><td>宽基ETF整体是净流入还是净流出</td><td><strong>是所有买家合计，分不清谁是国家队</strong>；单日数据波动大，要看5日、20日</td></tr>
+            <tr><td><strong>MACD</strong></td><td>12/26日均线差与9日平滑</td><td>近期涨跌动能方向</td><td>滞后指标，单日翻红不等于趋势反转</td></tr>
+          </tbody>
+        </table></div>
+        <p><strong>怎么把它们串起来用：</strong>先用价格分位、市值/M2、ERP、两融回答“<strong>现在贵不贵、拥不拥挤</strong>”；再用ETF净申购回答“<strong>有没有新钱进来</strong>”；最后用核验表排除“大涨但有人赎回”“尾盘放量但没有新钱”这两类假信号。前两步给方向，第三步防被骗。</p>
       </section>
 
       <!-- 原第二章顺延 -->
@@ -433,7 +429,7 @@ GUIDE_HTML = r"""<!DOCTYPE html>
       <section id="sec-traps" class="section-card">
         <div class="section-header">
           <div class="section-eyebrow">Section 07 · Anti-Misjudgment Playbook & Automation Schedule</div>
-          <h2 class="section-title">七、 六大实战高频误判纠偏手册与自动更新时刻表</h2>
+          <h2 class="section-title">七、 实战高频误判纠偏手册与自动更新时刻表</h2>
         </div>
         <div class="table-wrap">
           <table>
@@ -451,7 +447,7 @@ GUIDE_HTML = r"""<!DOCTYPE html>
                 <td>14:30 后某宽基尾盘突然放量</td>
                 <td>必是国家队进场，收盘前无脑抢</td>
                 <td>次日/当晚 20:30 核对份额：若尾盘放量但全天净赎回，实为套利盘尾盘平仓</td>
-                <td>只重仓跟随<strong>“尾盘脉冲 + 盘后份额净增”</strong>双确权品种</td>
+                <td>尾盘放量只当线索；晚上看到<strong>当天份额增加</strong>才算有新钱，份额减少则不算</td>
               </tr>
               <tr>
                 <td>某 ETF 次日份额突然暴增 +100%</td>

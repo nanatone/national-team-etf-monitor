@@ -369,144 +369,173 @@ function renderSparkSVG(arr, width=82, height=24) {
   </svg>`;
 }
 
-// ==================== TAB 1: 核心判断与四环逻辑链 ====================
+// ==================== TAB 1: 逻辑主线（结论 → 证据 → 核验 → 行动） ====================
 function renderDecision(snap) {
   const br = snap.briefing || {};
   const chain = br.logic_chain || [];
   const alloc = br.allocation_plan || {buckets: []};
   const mr = br.morning_reports || {};
-  const rules = br.hard_rules || [];
+  const gate = br.gate_panel || [];
+  const div = br.divergence_table || {rows: [], rising_confirmed: []};
+  const tail = br.tail_check || {rows: [], normal_count: 0};
+  const rules = (br.hard_rules || []).filter(r => ['RULE_PRIMARY_FLOW', 'RULE_SIZE_ROTATION', 'RULE_QDII_SPREAD'].includes(r.id));
+  const pr = snap.policy_radar || {items: []};
 
   const chainHtml = chain.map(c => `
     <div class="chain-node">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span class="chain-step-lbl">${esc(c.step)}</span>
-        <span class="badge ${badgeByStatus(c.status)}">${esc(c.conclusion)}</span>
-      </div>
+      <div class="chain-step-lbl">${esc(c.step)}</div>
       <div class="chain-q">${esc(c.question)}</div>
+      <div style="margin:5px 0;"><span class="badge ${badgeByStatus(c.status)}">${esc(c.conclusion)}</span></div>
       <div class="chain-read">${esc(c.reading)}</div>
-    </div>
-  `).join('');
+      <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);line-height:1.5;">${esc(c.plain || '')}</div>
+    </div>`).join('');
 
   const segColors = ['#1D4ED8', '#DC2626', '#059669', '#64748B'];
   const allocSegs = (alloc.buckets || []).map((bk, i) =>
-    `<div class="alloc-seg" style="width:${bk.weight}%;background:${segColors[i % segColors.length]}" title="${esc(bk.bucket)} ${bk.weight}%"></div>`
-  ).join('');
-
+    `<div class="alloc-seg" style="width:${bk.weight}%;background:${segColors[i % segColors.length]}" title="${esc(bk.bucket)} ${bk.weight}%"></div>`).join('');
   const bucketCards = (alloc.buckets || []).map((bk, i) => `
     <div class="sub-card" style="border-top:3px solid ${segColors[i % segColors.length]}">
       <div class="sub-head">
-        <span style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);font-weight:800;">${esc(bk.tag)}</span>
-        <span style="font-weight:900;font-family:monospace;font-size:calc(15px * var(--font-scale));color:var(--accent);">${bk.weight}%</span>
+        <span style="font-weight:900;">${esc(bk.bucket)}</span>
+        <span style="font-weight:900;font-family:monospace;color:var(--accent);">${bk.weight}%</span>
       </div>
-      <div style="font-weight:900;margin-bottom:3px;">${esc(bk.bucket)}</div>
-      <div style="font-size:calc(12px * var(--font-scale));font-weight:700;margin-bottom:3px;">标的：${esc(bk.candidates)}</div>
+      <div style="font-size:calc(12px * var(--font-scale));font-weight:700;margin-bottom:3px;">${esc(bk.candidates)}</div>
       <div style="font-size:calc(12px * var(--font-scale));color:var(--muted);">${esc(bk.rationale)}</div>
-    </div>
-  `).join('');
+    </div>`).join('');
 
-  const activeRep = UI.reportView === 'trading' ? (mr.trading_perspective || {}) : (mr.advisory_perspective || {});
-  const copyPayload = encodeURIComponent(
-    `${activeRep.title || ''}\n\n【今日一手边际增量】\n${activeRep.core_marginal_change || ''}\n\n【逻辑链推导与表态】\n${activeRep.transmission_logic || ''}\n\n【落地纪律】\n${(activeRep.action_instructions || []).join('\n')}`
-  );
+  const pctlBar = (p, st) => {
+    if (p === null || p === undefined) return '<span style="color:var(--muted)">—</span>';
+    const col = st === 'bullish' ? 'var(--green)' : (st === 'danger' ? 'var(--red)' : 'var(--accent)');
+    return `<span class="pctl-bar" style="width:90px;"><span class="pctl-fill" style="width:${Math.min(100, p)}%;background:${col}"></span></span><strong>${Number(p).toFixed(0)}%</strong>`;
+  };
+  const gateRows = gate.map(g => `<tr>
+      <td style="min-width:190px;"><strong>${esc(g.name)}</strong><div style="font-size:11.5px;color:var(--muted);white-space:normal;line-height:1.45;margin-top:2px;">${esc(g.plain)}</div></td>
+      <td><strong style="font-size:calc(14px * var(--font-scale));">${esc(g.value)}</strong></td>
+      <td>${pctlBar(g.pctl, g.status)}<div style="font-size:11px;color:var(--muted);">${esc(g.window)}</div></td>
+      <td class="wrap-cell"><span class="badge ${badgeByStatus(g.status)}" style="margin-bottom:3px;">${g.status === 'bullish' ? '偏有利' : (g.status === 'danger' ? '偏不利' : '中性')}</span><div>${esc(g.verdict)}</div></td>
+    </tr>`).join('');
+
+  const pCards = (pr.items || []).slice(0, 3).map(p => `
+    <div class="sub-card" style="border-left:4px solid ${p.tier === 'TOP_STATE' ? 'var(--red)' : 'var(--accent)'}">
+      <div class="sub-head"><span class="badge ${p.tier === 'TOP_STATE' ? 'b-bull' : 'b-info'}">${esc(p.authority)}</span>
+        <span style="font-size:11.5px;color:var(--muted);font-family:monospace;">${esc(p.pub_date)} ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">原文↗</a>` : ''}</span></div>
+      <div style="font-weight:900;margin:4px 0;line-height:1.45;">${esc(p.title)}</div>
+      <div style="font-size:calc(12.5px * var(--font-scale));color:var(--text-sec);line-height:1.55;">${esc(p.core_signal)}</div>
+      <div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--border);font-size:12px;color:var(--muted);">同期相关ETF净申购（仅作对照，不证明因果）：<strong>${esc(p.flow_verification || '')}</strong></div>
+    </div>`).join('');
+
+  const lvlCls = (l) => (l === '显著' || l === '不可信') ? 'b-warn' : (l === '较可信' ? 'b-bull' : 'b-low');
+  const divRows = (div.rows || []).map(r => `<tr>
+      <td><strong>${esc(r.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(r.group)}</div></td>
+      <td class="num pos">${esc(fmt(r.pct_chg, '%', true))}</td>
+      <td class="num neg">${esc(fmt(r.share_change_yi, '亿份', true))}</td>
+      <td class="num neg"><strong>${esc(fmt(r.inflow_yi, '亿元', true))}</strong></td>
+      <td class="num">${esc(fmt(r.amount_yi, '亿'))}（占${esc(fmt(Math.abs(r.inflow_over_amount_pct), '%', false, 1))}）</td>
+      <td class="num ${clsNum(r.inflow_5d_yi)}">${esc(fmt(r.inflow_5d_yi, '亿元', true))}</td>
+      <td class="wrap-cell"><span class="badge ${lvlCls(r.level)}" style="margin-bottom:3px;">${esc(r.level)}</span><div>${esc(r.verdict)}</div></td>
+    </tr>`).join('');
+
+  const tailRows = (tail.rows || []).map(r => `<tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td class="num">${esc(fmt(r.tail_share_pct, '%', false, 1))}</td>
+      <td class="num">${esc(fmt(r.tail_volume_ratio, '倍', false, 1))}<div style="font-size:11px;color:var(--muted);">（对比此前${r.baseline_days}天）</div></td>
+      <td class="num ${clsNum(r.tail_price_chg_pct)}">${esc(fmt(r.tail_price_chg_pct, '%', true))}</td>
+      <td class="num ${clsNum(r.inflow_yi)}"><strong>${esc(fmt(r.inflow_yi, '亿元', true, 1))}</strong></td>
+      <td class="wrap-cell"><span class="badge ${lvlCls(r.level)}" style="margin-bottom:3px;">${esc(r.level)}</span><div>${esc(r.verdict)}</div></td>
+    </tr>`).join('');
 
   const rulesHtml = rules.map(r => `
     <div class="rule-card rule-${esc(r.status)}">
       <div>
-        <div class="sub-head">
-          <span style="font-weight:900;font-size:calc(14px * var(--font-scale));">${esc(r.dimension)}</span>
-          <span class="badge ${badgeByStatus(r.status)}">${esc(r.status_label)}</span>
-        </div>
-        <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);">触发阈值：<code>${esc(r.trigger_condition)}</code></div>
-        <div class="rule-reading">当前读数：${esc(r.current_reading)}</div>
+        <div class="sub-head"><span style="font-weight:900;">${esc(r.dimension)}</span><span class="badge ${badgeByStatus(r.status)}">${esc(r.status_label)}</span></div>
+        <div class="rule-reading">${esc(r.current_reading)}</div>
+        <div style="margin:5px 0;">${esc(r.action_instruction)}</div>
       </div>
-      <div style="font-size:calc(12.5px * var(--font-scale));color:var(--text-sec);border-top:1px solid var(--border);padding-top:6px;">
-        ${esc(r.action_instruction)}
-      </div>
-    </div>
-  `).join('');
+      <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);border-top:1px solid var(--border);padding-top:5px;">这是什么：${esc(r.plain || '')}</div>
+    </div>`).join('');
 
-  const pr = snap.policy_radar || {items: []};
-  const policyCards = (pr.items || []).slice(0, 4).map(p => {
-    const tCls = p.tier === 'TOP_STATE' ? 'b-bull' : (p.tier === 'MINISTRY_TOOL' ? 'b-info' : 'b-ok');
-    const fCls = badgeByStatus(p.flow_status);
-    return `<div class="sub-card" style="display:flex;flex-direction:column;justify-content:space-between;border-left:4px solid ${p.tier === 'TOP_STATE' ? 'var(--red)' : 'var(--accent)'}">
-      <div>
-        <div class="sub-head">
-          <span class="badge ${tCls}">${esc(p.tier_label || p.authority)}</span>
-          <span style="font-size:11.5px;color:var(--muted);font-family:monospace;">${esc(p.pub_date)} ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">原文↗</a>` : ''}</span>
-        </div>
-        <div style="font-weight:900;font-size:calc(14px * var(--font-scale));margin:4px 0 5px;line-height:1.45;">${esc(p.title)}</div>
-        <div style="font-size:calc(12.5px * var(--font-scale));color:var(--text-sec);line-height:1.55;">${esc(p.core_signal)}</div>
-      </div>
-      <div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span style="font-size:11.5px;color:var(--muted);font-weight:700;">盘后ETF一级份额实锤核验：</span>
-        <span class="badge ${fCls}">${esc(p.flow_verification || '')}</span>
-      </div>
-    </div>`;
-  }).join('');
+  const activeRep = UI.reportView === 'trading' ? (mr.trading_perspective || {}) : (mr.advisory_perspective || {});
+  const copyPayload = encodeURIComponent(`${activeRep.title || ''}\n\n${activeRep.core_marginal_change || ''}\n\n${activeRep.transmission_logic || ''}\n\n${(activeRep.action_instructions || []).join('\n')}`);
 
   document.getElementById('tab-decision').innerHTML = `
     <div class="section-box" style="border-left:5px solid var(--accent);">
       <div class="section-head">
         <div>
-          <div class="eyebrow">Five-Link First-Hand Logic Chain ➔ Position Sizing</div>
-          <h2 class="section-title">五环一手证据推导链 · 最终仓位判定：<span style="color:var(--red)">权益 ${alloc.equity_target_pct ?? 55}%</span> : <span style="color:var(--muted)">机动现金 ${alloc.cash_reserve_pct ?? 45}%</span>（${esc(alloc.stance_label || '')}）</h2>
+          <div class="eyebrow">结论先行 · 五步推导</div>
+          <h2 class="section-title">${esc(activeRep.title || '今日结论')}</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="btn-group">
+            <button class="${UI.reportView === 'trading' ? 'btn-active' : ''}" onclick="setReportView('trading')">交易视角</button>
+            <button class="${UI.reportView === 'advisory' ? 'btn-active' : ''}" onclick="setReportView('advisory')">给客户的白话版</button>
+          </div>
+          <button class="tool-btn" onclick="copyText(decodeURIComponent('${copyPayload}'), '今日结论')">复制</button>
         </div>
       </div>
       <div class="chain-grid">${chainHtml}</div>
-      <div class="alloc-bar">${allocSegs}</div>
+      <div class="grid-3">
+        <div class="sub-card"><div style="font-weight:900;color:var(--accent);margin-bottom:6px;">看到了什么</div>${renderSegmentedPoints(activeRep.core_marginal_change)}</div>
+        <div class="sub-card"><div style="font-weight:900;color:var(--amber);margin-bottom:6px;">为什么这样判断</div>${renderSegmentedPoints(activeRep.transmission_logic)}</div>
+        <div class="sub-card"><div style="font-weight:900;color:var(--green);margin-bottom:6px;">怎么做 / 何时认错</div>${renderSegmentedPoints(activeRep.action_instructions)}</div>
+      </div>
+      <div class="alloc-bar" style="margin-top:12px;">${allocSegs}</div>
       <div class="grid-4">${bucketCards}</div>
     </div>
 
     <div class="section-box">
       <div class="section-head">
         <div>
-          <div class="eyebrow">Major State Policy & Regulatory Signal Radar × ETF Creation Verification</div>
-          <h2 class="section-title">国家重大政策与高层定调雷达（交叉核验：政策出炉后真金去哪了？）</h2>
+          <div class="eyebrow">第一步证据 · 现在便宜吗</div>
+          <h2 class="section-title">估值与杠杆总表（每一行：数字 + 位置 + 结论）</h2>
+          <div class="section-sub">${esc(br.gate_verdict || '')}</div>
         </div>
-        <span class="section-sub">${esc(pr.summary || '')}</span>
       </div>
-      <div class="grid-2">${policyCards || '<div style="color:var(--muted)">暂无近期重大政策记录</div>'}</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>指标（是什么）</th><th>现在的数字</th><th>所处位置（分位与统计窗口）</th><th>结论</th></tr></thead>
+        <tbody>${gateRows || '<tr><td colspan="4">暂无数据</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-head">
+        <div><div class="eyebrow">第二步证据 · 政策态度</div><h2 class="section-title">近期重大政策原文要点</h2></div>
+        <span class="section-sub">政策只提供背景；是否有资金响应，看下方ETF份额数据</span>
+      </div>
+      <div class="grid-3">${pCards || '<div style="color:var(--muted)">暂无记录</div>'}</div>
     </div>
 
     <div class="section-box">
       <div class="section-head">
         <div>
-          <div class="eyebrow">Dynamic First-Hand Morning Synthesis</div>
-          <h2 class="section-title">${esc(activeRep.title || '今日一手数据核心判断')}</h2>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <div class="btn-group">
-            <button class="${UI.reportView === 'trading' ? 'btn-active' : ''}" onclick="setReportView('trading')">📈 交易实战视角</button>
-            <button class="${UI.reportView === 'advisory' ? 'btn-active' : ''}" onclick="setReportView('advisory')">🏛️ 周期与投顾视角</button>
-          </div>
-          <button class="tool-btn" onclick="copyText(decodeURIComponent('${copyPayload}'), '今日核心判断全文')">📋 复制全文</button>
+          <div class="eyebrow">第四步核验 · 大涨是不是被人趁机赎回</div>
+          <h2 class="section-title">大涨却份额减少核验表（显著 ${div.n_significant || 0} 只 · 轻微 ${div.n_mild || 0} 只）</h2>
+          <div class="section-sub">怎么看：ETF份额减少＝有人把份额还给基金公司换回现金。表中同时给出金额占当天成交额的比例，占比很小的不下结论。同期涨且份额增加的：${esc((div.rising_confirmed || []).join('、') || '无')}</div>
         </div>
       </div>
-      <div class="grid-3">
-        <div class="sub-card">
-          <div style="font-weight:900;color:var(--accent);margin-bottom:8px;">📌 1. 三大一手边际增量（只看实锤变化）</div>
-          ${renderSegmentedPoints(activeRep.core_marginal_change)}
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900;color:var(--amber);margin-bottom:8px;">🧭 2. 因果传导链与鲜明多空表态</div>
-          ${renderSegmentedPoints(activeRep.transmission_logic)}
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900;color:var(--green);margin-bottom:8px;">⚡ 3. 三步落地纪律（买谁·避谁·何时取消）</div>
-          ${renderSegmentedPoints(activeRep.action_instructions)}
+      <div class="table-wrap"><table>
+        <thead><tr><th>ETF</th><th class="num">今日涨幅</th><th class="num">份额变化</th><th class="num">折合金额</th><th class="num">当天成交额（占比）</th><th class="num">近5日净申购</th><th>判断</th></tr></thead>
+        <tbody>${divRows || '<tr><td colspan="7">今日没有“大涨且份额减少”的品种</td></tr>'}</tbody>
+      </table></div>
+      <div class="section-sub" style="margin-top:6px;">局限：这只能看出“钱出去了”，看不出是谁赎回、为什么赎回（可能是套利、获利了结或调仓）。</div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">第四步核验 · 尾盘成交放大可信吗</div>
+          <h2 class="section-title">尾盘30分钟核验表（其余${tail.normal_count || 0}只尾盘正常）</h2>
+          <div class="section-sub">怎么看：收盘前最后30分钟（14:30-14:55）成交突然比平时多，只说明“有人在买卖”，不一定是买。要再看两点：① 这段时间价格是涨还是跌；② 当天晚上公布的基金份额是增加还是减少。份额增加才算有新钱申购。</div>
         </div>
       </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ETF</th><th class="num">尾盘成交占全天</th><th class="num">比平时多（倍）</th><th class="num">尾盘价格变化</th><th class="num">当天净申购</th><th>判断</th></tr></thead>
+        <tbody>${tailRows || '<tr><td colspan="6">今日没有尾盘异常放量的品种</td></tr>'}</tbody>
+      </table></div>
     </div>
 
     <div class="section-box" style="margin-bottom:0;">
       <div class="section-head">
-        <div>
-          <div class="eyebrow">6-Dimension Quantitative Trigger Engine</div>
-          <h2 class="section-title">六维硬逻辑量化触发器（明确统计窗口与百分位标尺）</h2>
-        </div>
-        <span class="section-sub">注：总市值/M2、ERP、三因子公式与微观套利原理见右上角《📖 框架手册》</span>
+        <div><div class="eyebrow">补充：资金偏好与跨境</div><h2 class="section-title">资金流向、大小盘偏好与美股ETF溢价</h2></div>
       </div>
       <div class="grid-3">${rulesHtml}</div>
     </div>
@@ -604,9 +633,9 @@ function renderCapM2HistorySVG(ma) {
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;">
     <rect x="${padL}" y="${y028}" width="${w - padL - padR}" height="${Math.max(4, h - padB - Number(y028)).toFixed(1)}" fill="rgba(5,150,105,0.10)"/>
     <line x1="${padL}" y1="${y028}" x2="${w - padR}" y2="${y028}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="${padL + 6}" y="${Number(y028) - 4}" fill="var(--green)" font-size="10.5" font-weight="800">0.28 历史铁底带（2015救市B反0.278 / 2022.04底0.255 / 2024汇金底0.224）</text>
+    <text x="${padL + 6}" y="${Number(y028) - 4}" fill="var(--green)" font-size="10.5" font-weight="800">0.28 参考线（2015.08≈0.278、2022.04≈0.255；2019、2024曾低至≈0.22）</text>
     <line x1="${padL}" y1="${y042}" x2="${w - padR}" y2="${y042}" stroke="var(--red)" stroke-width="1.3" stroke-dasharray="4,3"/>
-    <text x="${padL + 6}" y="${Number(y042) - 4}" fill="var(--red)" font-size="10.5" font-weight="700">0.42 货币估值过热警戒线</text>
+    <text x="${padL + 6}" y="${Number(y042) - 4}" fill="var(--red)" font-size="10.5" font-weight="700">0.42 参考线（本系统自设，非通用标准）</text>
     <text x="${padL - 5}" y="${y028}" fill="var(--muted)" font-size="10" text-anchor="end">0.28</text>
     <text x="${padL - 5}" y="${y042}" fill="var(--muted)" font-size="10" text-anchor="end">0.42</text>
     ${xTicks}
@@ -705,66 +734,6 @@ function renderBroad(snap) {
       <span>🔬 <strong>一级确权公式：</strong><code>净申购(亿) = Δ交易所份额 × 单位净值NAV</code></span>
     </div>
 
-    <div class="grid-4" style="margin-bottom:15px;">
-      <div class="sub-card" style="border-top:3px solid var(--green);">
-        <div class="sub-head">
-          <span style="font-weight:900;">① 沪深总市值 / M2（货币铁底尺）</span>
-          <span class="badge b-ok">12Y分位 ${ma.cap_m2_percentile_12y ?? '-'}%</span>
-        </div>
-        <div style="font-size:calc(21px * var(--font-scale));font-weight:900;font-family:monospace;margin:3px 0;">
-          ${ma.cap_m2_ratio ?? '-'} <span style="font-size:12px;color:var(--muted);font-weight:700;">(近5日低 ${ma.min_5d_cap_m2_ratio ?? '-'} ｜ 流通/M2 ${ma.float_m2_ratio ?? '-'})</span>
-        </div>
-        <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);line-height:1.5;">
-          沪深主指市值 ${ma.mkt_cap_trillion ?? '-'}万亿 ÷ 央行M2 ${ma.m2_trillion ?? '-'}万亿。<br/>
-          <strong>历史大底坐标：</strong>${esc(landmarksStr || '2015.08:0.278 ｜ 2022.04:0.255')}
-        </div>
-      </div>
-
-      <div class="sub-card" style="border-top:3px solid var(--red);">
-        <div class="sub-head">
-          <span style="font-weight:900;">② 沪深300 股债风险溢价 ERP</span>
-          <span class="badge b-bull">3Y分位 ${ma.erp_percentile_3y ?? '-'}%</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:3px 0;">
-          <span style="font-size:calc(21px * var(--font-scale));font-weight:900;font-family:monospace;">${ma.csi300_erp !== null && ma.csi300_erp !== undefined ? ma.csi300_erp.toFixed(2)+'%' : '-'}</span>
-          ${renderSparkSVG(ma.erp_spark_10d, 78, 24)}
-        </div>
-        <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);line-height:1.5;">
-          公式：<code>1/PE(${ma.csi300_pe_ttm ?? '-'}x) - 10Y国债(${ma.cn10y_yield ?? '-'}%)</code>（PB ${ma.csi300_pb ?? '-'}x）。<br/>
-          含义：<code>≥5.7%</code> 为险资与汇金大举锁仓赔率线，<code>≤3.8%</code> 止盈。
-        </div>
-      </div>
-
-      <div class="sub-card" style="border-top:3px solid var(--amber);">
-        <div class="sub-head">
-          <span style="font-weight:900;">③ 沪深300 磨底技术结构 (MACD)</span>
-          <span class="badge ${Number(macd.hist || 0) > 0 ? 'b-bull' : 'b-info'}">${esc((macd.status_label || '').split('·')[0])}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
-          <span style="font-family:monospace;font-weight:900;font-size:calc(14px * var(--font-scale));">MACD柱: <span class="${clsNum(macd.hist)}">${macd.hist ?? '-'}</span></span>
-          ${renderMacdMiniSVG(macd.hist_spark_15d)}
-        </div>
-        <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);line-height:1.5;">
-          <code>DIFF:${macd.diff ?? '-'} / DEA:${macd.dea ?? '-'}</code> ｜ 自由换手 ${ma.csi300_turnover_f ?? '-'}% (3Y分位 ${ma.turnover_percentile_3y ?? '-'}%)。<br/>
-          解答“磨底墨迹”：大底必经缩量二次回踩+绿柱缩短翻红确认市场底。
-        </div>
-      </div>
-
-      <div class="sub-card" style="border-top:3px solid var(--accent);">
-        <div class="sub-head">
-          <span style="font-weight:900;">④ 两融杠杆 & M1-M2 活化锚</span>
-          <span class="badge ${mPctl !== null && mPctl <= 35 ? 'b-ok' : 'b-info'}">两融1Y分位 ${mPctl !== null && mPctl !== undefined ? mPctl.toFixed(0)+'%' : '-'}</span>
-        </div>
-        <div style="font-size:calc(19px * var(--font-scale));font-weight:900;font-family:monospace;margin:3px 0;">
-          ${esc(fmt(mLatest.rzrqye_yi, '亿', false, 0))} <span style="font-size:12px;" class="${clsNum(mh.vs_ma20_pct)}">(较20日均 ${esc(fmt(mh.vs_ma20_pct, '%', true))})</span>
-        </div>
-        <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);line-height:1.5;">
-          1Y区间 ${mh.min_1y_yi ?? '-'}~${mh.max_1y_yi ?? '-'}亿 ｜ 央行 <code>M1-M2剪刀差 ${ma.m1_m2_scissors ?? '-'}%</code>。<br/>
-          含义：两融负乖离=杠杆浮筹已清洗；M1-M2收窄=定期存款向活期活化。
-        </div>
-      </div>
-    </div>
-
     <div class="grid-2" style="margin-bottom:15px;">
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
@@ -857,7 +826,7 @@ function renderQuadrantSVG(points, horizon) {
     const yv = horizon === '5d' ? p.inflow_5d_yi : p.inflow_1d_yi;
     const px = xAt(xv), py = yAt(yv);
     const r = Math.max(4.5, Math.min(12, Math.sqrt(p.amount_yi || 5) * 1.05));
-    const col = (yv >= 1 && xv >= 0.3) ? '#DC2626' : ((yv <= -1 && xv >= 2) ? '#D97706' : (yv >= 1 ? '#059669' : '#64748B'));
+    const col = (yv >= 1 && xv >= 0.3) ? '#DC2626' : ((yv <= -1 && xv >= 2) ? ((horizon === '1d' && p.quadrant === 'Q3_MILD') ? '#94A3B8' : '#D97706') : (yv >= 1 ? '#059669' : '#64748B'));
     const shortName = p.name.replace(/华泰柏瑞|易方达|华夏|南方|嘉实|国泰|国联安|博时|ETF/g, '');
     const dy = (idx % 2 === 0) ? -r - 4 : r + 11;
     return `<g>
@@ -876,7 +845,7 @@ function renderQuadrantSVG(points, horizon) {
     <line x1="${cx}" y1="${pad/2}" x2="${cx}" y2="${h - pad/2}" stroke="var(--border-strong)" stroke-width="1.4"/>
     <text x="${w - pad}" y="${pad - 4}" fill="var(--red)" font-size="11" font-weight="800" text-anchor="end">右上 Q1：量价申赎共振（真主升）</text>
     <text x="${pad}" y="${pad - 4}" fill="var(--green)" font-size="11" font-weight="800">左上 Q2：逆势逢跌托底（护盘吸筹）</text>
-    <text x="${w - pad}" y="${h - 12}" fill="var(--amber)" font-size="11" font-weight="800" text-anchor="end">右下 Q3：大涨却净赎回（诱多派发陷阱！）</text>
+    <text x="${w - pad}" y="${h - 12}" fill="var(--amber)" font-size="11" font-weight="800" text-anchor="end">右下 Q3：大涨但份额减少（橙=明显，灰=金额很小）</text>
     <text x="${pad}" y="${h - 12}" fill="var(--muted)" font-size="11" font-weight="700">左下 Q4：价跌份额流出（观望）</text>
     ${dots}
   </svg>`;
@@ -949,8 +918,9 @@ function renderRegime(snap) {
             <div style="font-size:calc(12.5px * var(--font-scale));">${esc((g.Q1_RESONANCE || []).join('、') || '今日暂无')}</div>
           </div>
           <div class="sub-card" style="border-left:4px solid var(--amber);">
-            <div style="font-weight:900;color:var(--amber);margin-bottom:3px;">右下 Q3 · 大涨却净赎回（场内抢筹、机构派发，严禁追高！）</div>
-            <div style="font-size:calc(12.5px * var(--font-scale));">${esc((g.Q3_DIVERGENCE_TRAP || []).join('、') || '今日无背离陷阱')}</div>
+            <div style="font-weight:900;color:var(--amber);margin-bottom:3px;">右下 · 大涨但份额明显减少（有人在高位赎回，不宜追高）</div>
+            <div style="font-size:calc(12.5px * var(--font-scale));">${esc((g.Q3_DIVERGENCE_TRAP || []).join('、') || '今日无明显背离')}</div>
+            <div style="font-size:calc(11.5px * var(--font-scale));color:var(--muted);margin-top:4px;">金额很小、仅供参考：${esc((g.Q3_MILD || []).join('、') || '无')}</div>
           </div>
           <div class="sub-card" style="border-left:4px solid var(--green);">
             <div style="font-weight:900;color:var(--green);margin-bottom:3px;">左上 Q2 · 逆势逢跌托底（下跌获净申购，左侧低吸）</div>

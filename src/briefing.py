@@ -153,6 +153,7 @@ def build_briefing(
         "Q1_RESONANCE": [],
         "Q2_DIP_SUPPORT": [],
         "Q3_DIVERGENCE_TRAP": [],
+        "Q3_MILD": [],
         "Q4_WEAK_OUTFLOW": [],
         "NEUTRAL": [],
     }

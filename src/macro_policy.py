@@ -402,14 +402,20 @@ def evaluate_macro_bottom_anchors(storage: ETFStorage, trade_date: str) -> Dict[
         (r["cap_m2_ratio"] for r in rows[-5:] if r.get("cap_m2_ratio") is not None),
         default=curr_cap_m2,
     )
-    if min_recent_5d is not None and min_recent_5d <= 0.285:
-        m2_verdict = f"触及历史大底极值带（近5日最低 {min_recent_5d:.3f} 落入 0.22~0.28 铁底区，12年分位 {cap_m2_pctl}%）"
+    if curr_cap_m2 is not None and cap_m2_pctl is not None and cap_m2_pctl <= 20:
+        m2_verdict = f"处于12年偏低区（总市值/M2={curr_cap_m2:.3f}，约{cap_m2_pctl}%的交易日比现在更低）"
         m2_status = "bullish"
-    elif curr_cap_m2 is not None and curr_cap_m2 >= 0.42:
-        m2_verdict = f"货币估值偏热（总市值/M2={curr_cap_m2:.3f} ≥ 0.42 警戒带，12年分位 {cap_m2_pctl}%）"
+    elif curr_cap_m2 is not None and cap_m2_pctl is not None and cap_m2_pctl <= 50:
+        m2_verdict = (
+            f"相对货币总量不算贵（总市值/M2={curr_cap_m2:.3f}，12年分位{cap_m2_pctl}%）；"
+            "接近2015、2022年大底水位，但不是12年最低"
+        )
+        m2_status = "bullish"
+    elif curr_cap_m2 is not None and cap_m2_pctl is not None and cap_m2_pctl >= 85:
+        m2_verdict = f"相对货币总量偏高（总市值/M2={curr_cap_m2:.3f}，12年分位{cap_m2_pctl}%）"
         m2_status = "danger"
     else:
-        m2_verdict = f"货币市值比温和区间（总市值/M2={curr_cap_m2:.3f}，12年分位 {cap_m2_pctl}%）"
+        m2_verdict = f"处于12年中间区间（总市值/M2={curr_cap_m2}，12年分位{cap_m2_pctl}%）"
         m2_status = "neutral"
 
     return {

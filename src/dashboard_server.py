@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
 from .briefing import build_briefing
+from .briefing_plain import build_plain_layers
 from .config import CORE_ETF_POOL, DOCS_DIR
 from .guide_template import render_guide_html
 from .holdings import (
@@ -90,6 +91,19 @@ def build_full_snapshot(
         holdings_landscape=holdings_landscape,
         macro_anchors=macro_anchors,
         policy_radar=policy_radar,
+    )
+    briefing.update(
+        build_plain_layers(
+            broad=broad,
+            regime=regime,
+            margin_history=margin_history,
+            macro_anchors=macro_anchors,
+            policy_radar=policy_radar,
+            trend_20d=trend_20d,
+            base_rules=briefing.get("hard_rules", []),
+            allocation_plan=briefing.get("allocation_plan", {}),
+            category_matrix=category_matrix,
+        )
     )
     cst_tz = timezone(timedelta(hours=8))
     return {

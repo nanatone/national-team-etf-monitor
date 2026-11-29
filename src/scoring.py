@@ -222,11 +222,17 @@ def _calc_tail_30m_metrics(
         (tail_share_pct is not None and tail_share_pct >= TAIL_SHARE_ALERT_PCT)
         or (tail_vol_ratio is not None and tail_vol_ratio >= TAIL_VOLUME_RATIO_ALERT)
     )
+    p0, p1 = pre_tail.get("price"), end_snap.get("price")
+    tail_price_chg_pct = (
+        round((float(p1) - float(p0)) / float(p0) * 100.0, 2) if (p0 and p1 and float(p0) > 0) else None
+    )
     return {
         "tail_amount_yi": tail_amount_yi,
         "tail_share_pct": tail_share_pct,
         "tail_volume_ratio": tail_vol_ratio,
         "tail_pulse": tail_pulse,
+        "tail_price_chg_pct": tail_price_chg_pct,
+        "baseline_days": len(prior_tails),
     }
 
 
@@ -355,7 +361,9 @@ def _calc_broad_day_inflows_by_category(
 
 
 def classify_flow_quadrant(
-    pct_chg: Optional[float], est_net_inflow_yi: Optional[float]
+    pct_chg: Optional[float],
+    est_net_inflow_yi: Optional[float],
+    amount_yi: Optional[float] = None,
 ) -> Dict[str, str]:
     """Classifies (price return, primary net creation) into 4 institutional truth quadrants."""
     if pct_chg is None or est_net_inflow_yi is None:
@@ -365,7 +373,12 @@ def classify_flow_quadrant(
     if est_net_inflow_yi >= 1.0 and pct_chg < 0.3:
         return {"code": "Q2_DIP_SUPPORT", "label": "逆势逢跌托底", "tone": "ok"}
     if est_net_inflow_yi <= -1.0 and pct_chg >= 2.0:
-        return {"code": "Q3_DIVERGENCE_TRAP", "label": "大涨赎回派发", "tone": "med"}
+        ratio_pct = (est_net_inflow_yi / amount_yi * 100.0) if amount_yi else None
+        # Materiality guard: only call it a real divergence when redemption is large in absolute size
+        # (<= -10亿) or large relative to the day's turnover (<= -8%); otherwise it is noise-level.
+        if est_net_inflow_yi <= -10.0 or (ratio_pct is not None and ratio_pct <= -8.0):
+            return {"code": "Q3_DIVERGENCE_TRAP", "label": "大涨但份额明显减少", "tone": "med"}
+        return {"code": "Q3_MILD", "label": "大涨但份额小幅减少(金额小)", "tone": "low"}
     if est_net_inflow_yi <= -1.0:
         return {"code": "Q4_WEAK_OUTFLOW", "label": "走弱净流出", "tone": "low"}
     return {"code": "NEUTRAL", "label": "存量博弈平衡", "tone": "low"}
@@ -809,7 +822,7 @@ def evaluate_date(
             volume_ratio, est_net_inflow_yi, premium_pct, tail["tail_pulse"], share_anomaly
         )
         trailing = compute_etf_trailing_profile(storage, inst.ts_code, trade_date, daily_hist=daily_hist)
-        quadrant = classify_flow_quadrant(today.get("pct_chg"), est_net_inflow_yi)
+        quadrant = classify_flow_quadrant(today.get("pct_chg"), est_net_inflow_yi, today_amt_yi)
 
         results.append({
             "ts_code": inst.ts_code,
@@ -831,6 +844,8 @@ def evaluate_date(
             "tail_share_pct": tail["tail_share_pct"],
             "tail_volume_ratio": tail["tail_volume_ratio"],
             "tail_pulse": tail["tail_pulse"],
+            "tail_price_chg_pct": tail.get("tail_price_chg_pct"),
+            "tail_baseline_days": tail.get("baseline_days"),
             "share_change_wan": share_change_wan,
             "share_change_pct": share_change_pct,
             "share_anomaly": share_anomaly,

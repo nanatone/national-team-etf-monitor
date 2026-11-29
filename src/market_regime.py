@@ -74,7 +74,7 @@ def _calc_etf_metrics(storage: ETFStorage, ts_code: str, trade_date: str) -> Opt
     ]
     avg_10d_premium_pct = round(mean(hist_prems), 2) if hist_prems else None
     trailing = compute_etf_trailing_profile(storage, ts_code, trade_date, daily_hist=daily_hist)
-    quadrant = classify_flow_quadrant(today.get("pct_chg"), est_net_inflow_yi)
+    quadrant = classify_flow_quadrant(today.get("pct_chg"), est_net_inflow_yi, amount_yi)
 
     return {
         "close": today.get("close"),
