@@ -107,6 +107,32 @@ CREATE TABLE IF NOT EXISTS etf_top10_holdings (
     mkv_yi REAL,
     PRIMARY KEY (report_period, ts_code, holder_name)
 );
+
+CREATE TABLE IF NOT EXISTS macro_daily_anchors (
+    trade_date TEXT PRIMARY KEY,
+    mkt_cap_trillion REAL,
+    float_cap_trillion REAL,
+    m2_trillion REAL,
+    m1_m2_scissors REAL,
+    cap_m2_ratio REAL,
+    float_m2_ratio REAL,
+    csi300_pe_ttm REAL,
+    csi300_pb REAL,
+    cn10y_yield REAL,
+    csi300_erp REAL,
+    csi300_turnover_f REAL
+);
+
+CREATE TABLE IF NOT EXISTS policy_signals (
+    event_id TEXT PRIMARY KEY,
+    pub_date TEXT NOT NULL,
+    authority TEXT NOT NULL,
+    tier TEXT NOT NULL,
+    title TEXT NOT NULL,
+    core_signal TEXT NOT NULL,
+    mapped_etfs TEXT,
+    source_url TEXT
+);
 """
 
 
@@ -578,6 +604,109 @@ class ETFStorage:
         dates = self.get_recent_signal_dates(limit=1)
         return dates[0] if dates else None
 
+    def upsert_macro_anchors(self, rows: List[Dict[str, Any]]) -> int:
+        if not rows:
+            return 0
+        sql = """
+        INSERT INTO macro_daily_anchors (
+            trade_date, mkt_cap_trillion, float_cap_trillion, m2_trillion, m1_m2_scissors,
+            cap_m2_ratio, float_m2_ratio, csi300_pe_ttm, csi300_pb, cn10y_yield, csi300_erp, csi300_turnover_f
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(trade_date) DO UPDATE SET
+            mkt_cap_trillion = COALESCE(excluded.mkt_cap_trillion, macro_daily_anchors.mkt_cap_trillion),
+            float_cap_trillion = COALESCE(excluded.float_cap_trillion, macro_daily_anchors.float_cap_trillion),
+            m2_trillion = COALESCE(excluded.m2_trillion, macro_daily_anchors.m2_trillion),
+            m1_m2_scissors = COALESCE(excluded.m1_m2_scissors, macro_daily_anchors.m1_m2_scissors),
+            cap_m2_ratio = COALESCE(excluded.cap_m2_ratio, macro_daily_anchors.cap_m2_ratio),
+            float_m2_ratio = COALESCE(excluded.float_m2_ratio, macro_daily_anchors.float_m2_ratio),
+            csi300_pe_ttm = COALESCE(excluded.csi300_pe_ttm, macro_daily_anchors.csi300_pe_ttm),
+            csi300_pb = COALESCE(excluded.csi300_pb, macro_daily_anchors.csi300_pb),
+            cn10y_yield = COALESCE(excluded.cn10y_yield, macro_daily_anchors.cn10y_yield),
+            csi300_erp = COALESCE(excluded.csi300_erp, macro_daily_anchors.csi300_erp),
+            csi300_turnover_f = COALESCE(excluded.csi300_turnover_f, macro_daily_anchors.csi300_turnover_f)
+        """
+        payload = [
+            (
+                str(r["trade_date"]).replace("-", ""),
+                r.get("mkt_cap_trillion"),
+                r.get("float_cap_trillion"),
+                r.get("m2_trillion"),
+                r.get("m1_m2_scissors"),
+                r.get("cap_m2_ratio"),
+                r.get("float_m2_ratio"),
+                r.get("csi300_pe_ttm"),
+                r.get("csi300_pb"),
+                r.get("cn10y_yield"),
+                r.get("csi300_erp"),
+                r.get("csi300_turnover_f"),
+            )
+            for r in rows
+            if r.get("trade_date")
+        ]
+        with self._connect() as conn:
+            conn.executemany(sql, payload)
+        return len(payload)
+
+    def get_macro_anchors(self, end_date: str, limit: int = 3200) -> List[Dict[str, Any]]:
+        clean_end = end_date.replace("-", "")
+        sql = """
+        SELECT * FROM macro_daily_anchors
+        WHERE trade_date <= ?
+        ORDER BY trade_date DESC
+        LIMIT ?
+        """
+        with self._connect() as conn:
+            rows = conn.execute(sql, (clean_end, limit)).fetchall()
+        return [dict(r) for r in reversed(rows)]
+
+    def upsert_policy_signals(self, rows: List[Dict[str, Any]]) -> int:
+        if not rows:
+            return 0
+        sql = """
+        INSERT INTO policy_signals (
+            event_id, pub_date, authority, tier, title, core_signal, mapped_etfs, source_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(event_id) DO UPDATE SET
+            pub_date = excluded.pub_date,
+            authority = excluded.authority,
+            tier = excluded.tier,
+            title = excluded.title,
+            core_signal = excluded.core_signal,
+            mapped_etfs = excluded.mapped_etfs,
+            source_url = COALESCE(excluded.source_url, policy_signals.source_url)
+        """
+        payload = [
+            (
+                str(r["event_id"]),
+                str(r["pub_date"]),
+                str(r.get("authority") or "宏观政策"),
+                str(r.get("tier") or "MINISTRY_TOOL"),
+                str(r["title"]),
+                str(r.get("core_signal") or r["title"]),
+                str(r.get("mapped_etfs") or "510300.SH,512100.SH"),
+                r.get("source_url"),
+            )
+            for r in rows
+            if r.get("event_id") and r.get("title")
+        ]
+        with self._connect() as conn:
+            conn.executemany(sql, payload)
+        return len(payload)
+
+    def get_recent_policy_signals(self, end_date: str, limit: int = 8) -> List[Dict[str, Any]]:
+        # Match YYYY-MM-DD <= end_date formatted
+        fmt_end = f"{end_date[:4]}-{end_date[4:6]}-{end_date[6:8]} 23:59:99" if len(end_date) == 8 else f"{end_date} 23:59:99"
+        # Include weekend follow-up policy announcements within +3 days of Friday trade_date when viewing latest
+        sql = """
+        SELECT * FROM policy_signals
+        WHERE pub_date <= ?
+        ORDER BY CASE tier WHEN 'TOP_STATE' THEN 0 WHEN 'MINISTRY_TOOL' THEN 1 ELSE 2 END, pub_date DESC
+        LIMIT ?
+        """
+        with self._connect() as conn:
+            rows = conn.execute(sql, (fmt_end, limit)).fetchall()
+        return [dict(r) for r in rows]
+
     def get_stats(self) -> Dict[str, Any]:
         with self._connect() as conn:
             daily_cnt = conn.execute("SELECT COUNT(*) FROM etf_daily").fetchone()[0]
@@ -588,6 +717,8 @@ class ETFStorage:
             hold_cnt = conn.execute("SELECT COUNT(*) FROM institutional_holdings").fetchone()[0]
             etf_top10_cnt = conn.execute("SELECT COUNT(*) FROM etf_top10_holdings").fetchone()[0]
             struct_cnt = conn.execute("SELECT COUNT(*) FROM etf_holder_structure").fetchone()[0]
+            macro_cnt = conn.execute("SELECT COUNT(*) FROM macro_daily_anchors").fetchone()[0]
+            policy_cnt = conn.execute("SELECT COUNT(*) FROM policy_signals").fetchone()[0]
             alert_cnt = conn.execute("SELECT COUNT(*) FROM alert_history").fetchone()[0]
             min_dt, max_dt = conn.execute(
                 "SELECT MIN(trade_date), MAX(trade_date) FROM etf_daily"
@@ -602,6 +733,8 @@ class ETFStorage:
             "holding_rows": hold_cnt,
             "etf_top10_rows": etf_top10_cnt,
             "etf_structure_rows": struct_cnt,
+            "macro_anchor_rows": macro_cnt,
+            "policy_signal_rows": policy_cnt,
             "alert_rows": alert_cnt,
             "date_range": f"{min_dt or 'N/A'} ~ {max_dt or 'N/A'}",
         }

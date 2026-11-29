@@ -269,20 +269,25 @@ def _classify_diagnosis(
 def _evaluate_risk_gate(
     storage: ETFStorage, trade_date: str, avg_price_pctl: Optional[float]
 ) -> Dict[str, Any]:
-    """Resonance-inspired position percentile + margin leverage risk gate."""
-    margins = storage.get_recent_margin(trade_date, limit=21)
+    """Resonance-inspired position percentile + 1-year margin leverage risk gate."""
+    margins = storage.get_recent_margin(trade_date, limit=250)
     latest_margin_yi: Optional[float] = None
     margin_vs_20d_pct: Optional[float] = None
+    margin_pctl_1y: Optional[float] = None
+    margin_window_days = len(margins)
     if margins:
-        latest_margin_yi = round(margins[-1]["rzrqye_yi"], 1)
-        prev_vals = [m["rzrqye_yi"] for m in margins[:-1]]
+        all_m_vals = [m["rzrqye_yi"] for m in margins]
+        latest_margin_yi = round(all_m_vals[-1], 1)
+        margin_pctl_1y = _calc_price_percentile(all_m_vals, all_m_vals[-1])
+        prev_vals = all_m_vals[:-1][-20:]
         if prev_vals:
             avg20 = mean(prev_vals)
             if avg20 > 0:
                 margin_vs_20d_pct = round((latest_margin_yi - avg20) / avg20 * 100.0, 2)
 
+    pctl_tag = f"，1Y分位 {margin_pctl_1y:.0f}%" if margin_pctl_1y is not None else ""
     margin_desc = (
-        f"两融 {latest_margin_yi:.1f}亿（较20日均 {margin_vs_20d_pct:+.2f}%）"
+        f"两融 {latest_margin_yi:.1f}亿（较20日均 {margin_vs_20d_pct:+.2f}%{pctl_tag}）"
         if latest_margin_yi is not None and margin_vs_20d_pct is not None
         else (f"两融 {latest_margin_yi:.1f}亿" if latest_margin_yi is not None else "两融暂无")
     )
@@ -304,6 +309,8 @@ def _evaluate_risk_gate(
         "avg_price_percentile": avg_price_pctl,
         "latest_margin_yi": latest_margin_yi,
         "margin_vs_20d_pct": margin_vs_20d_pct,
+        "margin_percentile_1y": margin_pctl_1y,
+        "margin_window_days": margin_window_days,
         "risk_gate_status": gate_status,
     }
 
@@ -381,6 +388,8 @@ def compute_etf_trailing_profile(
             "low_1y": None,
             "drawdown_1y_pct": None,
             "price_percentile": None,
+            "amount_percentile": None,
+            "window_days": 0,
             "spark_10d": [],
             "inflow_5d_yi": None,
             "inflow_20d_yi": None,
@@ -388,7 +397,9 @@ def compute_etf_trailing_profile(
         }
 
     closes = [float(d["close"]) for d in hist if d.get("close")]
+    amts = [float(d["amount"]) for d in hist if d.get("amount")]
     curr_close = closes[-1] if closes else None
+    curr_amt = amts[-1] if amts else None
     pct_5d = round((curr_close - closes[-6]) / closes[-6] * 100.0, 2) if curr_close and len(closes) >= 6 and closes[-6] > 0 else None
     pct_20d = round((curr_close - closes[-21]) / closes[-21] * 100.0, 2) if curr_close and len(closes) >= 21 and closes[-21] > 0 else None
     high_1y = round(max(closes), 3) if closes else None
@@ -399,6 +410,7 @@ def compute_etf_trailing_profile(
         else None
     )
     price_pctl = _calc_price_percentile(closes, curr_close)
+    amt_pctl = _calc_price_percentile(amts, curr_amt)
     spark_10d = [round(c, 3) for c in closes[-10:]]
 
     # Compute anomaly-filtered daily net inflows across recent share history (up to 22 share dates)
@@ -439,6 +451,8 @@ def compute_etf_trailing_profile(
         "low_1y": low_1y,
         "drawdown_1y_pct": drawdown_1y_pct,
         "price_percentile": price_pctl,
+        "amount_percentile": amt_pctl,
+        "window_days": len(closes),
         "spark_10d": spark_10d,
         "inflow_5d_yi": inflow_5d,
         "inflow_20d_yi": inflow_20d,
@@ -617,18 +631,33 @@ def evaluate_category_flow_matrix(
 def evaluate_margin_history(
     storage: ETFStorage, end_date: str, limit: int = 35
 ) -> Dict[str, Any]:
-    """Builds the market-wide margin balance time series & 20-day baseline for the web margin zone."""
-    margins = storage.get_recent_margin(end_date, limit=limit)
-    if not margins:
-        return {"latest": None, "ma20_yi": None, "vs_ma20_pct": None, "series": []}
+    """Builds 1-year percentile & trailing series of market-wide SSE+SZSE margin balance."""
+    margins_1y = storage.get_recent_margin(end_date, limit=250)
+    if not margins_1y:
+        return {
+            "latest": None,
+            "ma20_yi": None,
+            "vs_ma20_pct": None,
+            "percentile_1y": None,
+            "window_days": 0,
+            "min_1y_yi": None,
+            "max_1y_yi": None,
+            "chg_5d_yi": None,
+            "spark_10d": [],
+            "series": [],
+        }
 
-    series: List[Dict[str, Any]] = []
-    for i, m in enumerate(margins):
-        prev_val = margins[i - 1]["rzrqye_yi"] if i > 0 else None
+    all_vals = [m["rzrqye_yi"] for m in margins_1y]
+    pctl_1y = _calc_price_percentile(all_vals, all_vals[-1])
+    chg_5d = round(all_vals[-1] - all_vals[-6], 2) if len(all_vals) >= 6 else None
+
+    full_series: List[Dict[str, Any]] = []
+    for i, m in enumerate(margins_1y):
+        prev_val = margins_1y[i - 1]["rzrqye_yi"] if i > 0 else None
         chg_1d = round(m["rzrqye_yi"] - prev_val, 2) if prev_val is not None else None
-        window = [x["rzrqye_yi"] for x in margins[max(0, i - 20):i]]
+        window = [x["rzrqye_yi"] for x in margins_1y[max(0, i - 20):i]]
         ma20 = round(mean(window), 2) if window else None
-        series.append({
+        full_series.append({
             "trade_date": m["trade_date"],
             "rzrqye_yi": round(m["rzrqye_yi"], 2),
             "rzye_yi": round(m["rzye_yi"], 2) if m.get("rzye_yi") is not None else None,
@@ -637,8 +666,9 @@ def evaluate_margin_history(
             "ma20_yi": ma20,
         })
 
-    latest = series[-1]
-    prev20 = [x["rzrqye_yi"] for x in series[:-1][-20:]]
+    series = full_series[-limit:]
+    latest = full_series[-1]
+    prev20 = [x["rzrqye_yi"] for x in full_series[:-1][-20:]]
     ma20_latest = round(mean(prev20), 2) if prev20 else None
     vs_ma20 = (
         round((latest["rzrqye_yi"] - ma20_latest) / ma20_latest * 100.0, 2)
@@ -649,6 +679,12 @@ def evaluate_margin_history(
         "latest": latest,
         "ma20_yi": ma20_latest,
         "vs_ma20_pct": vs_ma20,
+        "percentile_1y": pctl_1y,
+        "window_days": len(margins_1y),
+        "min_1y_yi": round(min(all_vals), 1),
+        "max_1y_yi": round(max(all_vals), 1),
+        "chg_5d_yi": chg_5d,
+        "spark_10d": [round(v, 1) for v in all_vals[-10:]],
         "series": series,
     }
 
@@ -806,6 +842,8 @@ def evaluate_date(
             "quadrant_label": quadrant["label"],
             "premium_pct": premium_pct,
             "price_percentile": price_pctl,
+            "amount_percentile": trailing["amount_percentile"],
+            "window_days": trailing["window_days"],
             "is_intraday_synthesized": is_synthesized,
             "factor_scores": {
                 "volume": round(vol_score, 1),

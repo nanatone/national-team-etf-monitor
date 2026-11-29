@@ -82,6 +82,7 @@ def main() -> int:
             return 2
         bundle = load_from_mcp_json(args.input)
     elif args.mode == "sdk-eod":
+        need_full_macro = storage.get_stats().get("macro_anchor_rows", 0) < 1000
         bundle = fetch_from_tushare_sdk(
             target_date,
             lookback_days=args.lookback,
@@ -89,6 +90,7 @@ def main() -> int:
             include_etf_structure=True,
             include_intraday_backfill=args.with_intraday,
             include_etf_pdf=args.with_etf_pdf,
+            full_macro_history=need_full_macro,
         )
     elif args.mode == "sdk-intraday":
         bundle = fetch_intraday_from_tushare_sdk(
@@ -139,6 +141,8 @@ def main() -> int:
         "holding_rows": storage.upsert_holding_rows(bundle.get("holdings", [])),
         "etf_structure_rows": storage.upsert_etf_holder_structure(bundle.get("etf_holder_structure", [])),
         "etf_top10_rows": storage.upsert_etf_top10_holdings(bundle.get("etf_top10_holdings", [])),
+        "macro_anchor_rows": storage.upsert_macro_anchors(bundle.get("macro_anchors", [])),
+        "policy_signal_rows": storage.upsert_policy_signals(bundle.get("policy_signals", [])),
     }
 
     eval_date = target_date

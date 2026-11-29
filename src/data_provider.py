@@ -361,7 +361,7 @@ def _fetch_nav_from_eastmoney(ts_code: str, page_size: int = 15) -> Dict[str, fl
     return out
 
 
-def _fetch_margin_from_eastmoney(limit: int = 35) -> List[Dict[str, Any]]:
+def _fetch_margin_from_eastmoney(limit: int = 250) -> List[Dict[str, Any]]:
     """Zero-dependency free market-wide SSE+SZSE margin balance fallback via Eastmoney DataCenter."""
     url = (
         "https://datacenter-web.eastmoney.com/api/data/v1/get"
@@ -501,6 +501,7 @@ def fetch_from_tushare_sdk(
     include_etf_structure: bool = True,
     include_intraday_backfill: bool = False,
     include_etf_pdf: bool = False,
+    full_macro_history: bool = False,
 ) -> Dict[str, Any]:
     """Fetches daily OHLCV, ETF shares, NAV fallback, margin, and optional holdings via Tushare + free fallbacks."""
     token = _require_tushare_token()
@@ -674,16 +675,18 @@ def fetch_from_tushare_sdk(
 
     if not margin_rows:
         try:
-            margin_rows = [r for r in _fetch_margin_from_eastmoney(limit=40) if r["trade_date"] <= end_str]
+            margin_rows = [r for r in _fetch_margin_from_eastmoney(limit=250) if r["trade_date"] <= end_str]
         except Exception as exc:
             warnings.append(f"东财两融兜底失败: {exc}")
     else:
         existing_margin_dates = {r["trade_date"] for r in margin_rows}
-        if end_str not in existing_margin_dates:
+        if len(margin_rows) < 200 or end_str not in existing_margin_dates:
             try:
-                for r in _fetch_margin_from_eastmoney(limit=10):
+                em_lim = 250 if len(margin_rows) < 200 else 15
+                for r in _fetch_margin_from_eastmoney(limit=em_lim):
                     if r["trade_date"] <= end_str and r["trade_date"] not in existing_margin_dates:
                         margin_rows.append(r)
+                margin_rows.sort(key=lambda x: x["trade_date"])
             except Exception:
                 pass
 
@@ -760,6 +763,19 @@ def fetch_from_tushare_sdk(
         intraday_rows, intra_warns = fetch_recent_intraday_from_tencent()
         warnings.extend(intra_warns)
 
+    # 8. Macro-bottom anchors (12Y MktCap/M2, 3Y CSI300 ERP) & State Policy Radar
+    print("[sdk-eod] 同步宏观测底标尺（总市值/M2、沪深300 ERP）与国家重大政策信号...", file=sys.stderr, flush=True)
+    macro_rows: List[Dict[str, Any]] = []
+    policy_rows: List[Dict[str, Any]] = []
+    try:
+        from .macro_policy import fetch_macro_and_policy_bundle
+        macro_rows, policy_rows, mp_warns = fetch_macro_and_policy_bundle(
+            end_str, query_fn=query_fn, full_history=full_macro_history
+        )
+        warnings.extend(mp_warns)
+    except Exception as exc:
+        warnings.append(f"宏观测底与政策雷达同步失败: {exc}")
+
     return {
         "backend": backend,
         "daily": sorted(daily_map.values(), key=lambda x: (x["ts_code"], x["trade_date"])),
@@ -769,6 +785,8 @@ def fetch_from_tushare_sdk(
         "holdings": holding_rows,
         "etf_holder_structure": etf_structure_rows,
         "etf_top10_holdings": etf_top10_rows,
+        "macro_anchors": macro_rows,
+        "policy_signals": policy_rows,
         "warnings": warnings,
     }
 
@@ -1165,6 +1183,9 @@ def generate_demo_dataset(target_date: str = "20261127") -> Dict[str, Any]:
         {"report_period": "20251231", "ts_code": "159845.SZ", "target_name": "华夏中证1000ETF", "holder_name": "中央汇金资产管理有限责任公司", "hold_amount": 892810.87, "hold_ratio": 56.04, "mkv_yi": 214.27},
     ])
 
+    from .macro_policy import generate_demo_macro_policy
+    demo_macro, demo_policies = generate_demo_macro_policy(target_date)
+
     return {
         "backend": "offline-demo",
         "daily": daily_rows,
@@ -1174,5 +1195,7 @@ def generate_demo_dataset(target_date: str = "20261127") -> Dict[str, Any]:
         "holdings": demo_holdings,
         "etf_holder_structure": demo_etf_structure,
         "etf_top10_holdings": demo_etf_top10,
+        "macro_anchors": demo_macro,
+        "policy_signals": demo_policies,
         "warnings": [],
     }

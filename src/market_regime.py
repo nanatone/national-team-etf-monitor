@@ -82,6 +82,8 @@ def _calc_etf_metrics(storage: ETFStorage, ts_code: str, trade_date: str) -> Opt
         "pct_5d": trailing["pct_5d"],
         "pct_20d": trailing["pct_20d"],
         "price_percentile": trailing["price_percentile"],
+        "amount_percentile": trailing["amount_percentile"],
+        "window_days": trailing["window_days"],
         "drawdown_1y_pct": trailing["drawdown_1y_pct"],
         "spark_10d": trailing["spark_10d"],
         "amount_yi": amount_yi,

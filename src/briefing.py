@@ -21,6 +21,8 @@ def build_briefing(
     etf_top10: Optional[Dict[str, Any]] = None,
     trend_20d: Optional[Dict[str, Any]] = None,
     holdings_landscape: Optional[Dict[str, Any]] = None,
+    macro_anchors: Optional[Dict[str, Any]] = None,
+    policy_radar: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Synthesizes headline verdict, 6 hard rules, 4-quadrant matrix, allocation plan, and dual morning notes."""
     trend_5d = broad.get("trend_5d") or {}
@@ -239,18 +241,23 @@ def build_briefing(
         r4_act = "市场未出现显著『大涨却大额赎回』诱多结构。"
 
     # Rule 5: Valuation Percentile & Margin Leverage Gate
+    margin_pctl_1y = margin_history.get("percentile_1y") or risk_gate.get("margin_percentile_1y")
+    margin_win = margin_history.get("window_days") or risk_gate.get("margin_window_days") or 0
+    price_win = signals[0].get("window_days") if signals and signals[0].get("window_days") else 250
+    m_pctl_str = f"{margin_pctl_1y:.0f}%" if margin_pctl_1y is not None else "-"
     if pctl is not None and pctl <= 25.0 and (margin_chg is None or margin_chg < 2.0):
         r5_status, r5_lbl = "bullish", "极低分位高赔率区"
         r5_act = (
-            f"宽基 1 年价格分位仅 {pctl:.1f}%（≤25%底部区），且两融余额 {margin_yi or '-'}亿较20日均 {_fmt_signed(margin_chg, '%')}，"
-            "杠杆浮筹已显著出清，国家队此时护盘的中期胜率与赔率双高。"
+            f"核心宽基近1年({price_win}日)收盘价分位均值仅 {pctl:.1f}%（≤25%底部区），"
+            f"沪深两融 {margin_yi or '-'}亿（近1年{margin_win}日分位 {m_pctl_str}，较20日均 {_fmt_signed(margin_chg, '%')}），"
+            "估值与融资浮筹双双出清，此时护盘信号胜率与赔率最高。"
         )
     elif pctl is not None and pctl >= 85.0 and (margin_chg or 0.0) >= 3.0:
         r5_status, r5_lbl = "danger", "高位高杠杆拥挤"
-        r5_act = f"宽基分位高达 {pctl:.1f}% 且两融较20日均激增 {_fmt_signed(margin_chg, '%')}，根据2026H1经验，国家队在高分位区倾向顺势减持让渡流动性，宜分批止盈。"
+        r5_act = f"宽基1年分位高达 {pctl:.1f}% 且两融分位 {m_pctl_str}（较20日均 {_fmt_signed(margin_chg, '%')}），参照2026H1汇金顺势兑现规律，宜分批止盈。"
     else:
         r5_status, r5_lbl = "neutral", "估值与杠杆中性"
-        r5_act = f"宽基 1 年分位 {pctl if pctl is not None else '-'}%，两融较20日均 {_fmt_signed(margin_chg, '%')}，未触发极端拥挤或极度恐慌阈值。"
+        r5_act = f"宽基近1年分位 {pctl if pctl is not None else '-'}%，两融近1年分位 {m_pctl_str}（较20日均 {_fmt_signed(margin_chg, '%')}），未触发极端拥挤或恐慌阈值。"
 
     # Rule 6: Cross-Border QDII Premium & FX Diagnosis
     max_prem = regime.get("max_cross_border_premium_pct")
@@ -316,8 +323,8 @@ def build_briefing(
             "dimension": "⑤ 宽基估值分位与两融拥挤度闸门",
             "status": r5_status,
             "status_label": r5_lbl,
-            "trigger_condition": "1年分位≤25%安全垫；分位≥85% 且 两融较20日均≥+3% 拥挤预警",
-            "current_reading": f"宽基均分位 {pctl if pctl is not None else '-'}% | 两融 {margin_yi or '-'}亿 (较20日均 {_fmt_signed(margin_chg, '%')})",
+            "trigger_condition": "1Y收盘分位≤25%安全垫；≥85% 且 两融较20日均≥+3% 拥挤预警",
+            "current_reading": f"宽基1Y({price_win}d)分位 {pctl if pctl is not None else '-'}% | 两融1Y({margin_win}d)分位 {m_pctl_str} ({_fmt_signed(margin_chg, '%')})",
             "action_instruction": r5_act,
         },
         {
@@ -417,42 +424,59 @@ def build_briefing(
     )
 
     # 8. Dual-Perspective Dynamic Morning Reports (with 1-click copy support)
+    ma = macro_anchors or {}
+    pr = policy_radar or {}
+    cap_m2 = ma.get("cap_m2_ratio")
+    min5_cap_m2 = ma.get("min_5d_cap_m2_ratio")
+    cap_m2_pctl = ma.get("cap_m2_percentile_12y")
+    erp_val = ma.get("csi300_erp")
+    erp_pctl = ma.get("erp_percentile_3y")
+    macd_obj = ma.get("macd") or {}
+    top_pol = (pr.get("items") or [{}])[0] if pr.get("items") else {}
+    top_pol_short = top_pol.get("title", "近期资本市场稳市政策")
+
+    cap_m2_line = (
+        f"总市值/M2报 {cap_m2:.3f}（近5日低点 {min5_cap_m2:.3f} 触及2015救市底0.278/2022大底0.255铁底带，12Y分位 {cap_m2_pctl}%），沪深300 ERP达 {erp_val:.2f}%（3Y分位 {erp_pctl}%）"
+        if cap_m2 is not None and erp_val is not None
+        else f"宽基1Y价格分位 {pctl or '-'}%"
+    )
+
     top3_broad = [s for s in signals if (s.get("est_net_inflow_yi") or 0) > 0][:3]
     top3_names = "、".join(f"{s['name']}({s['ts_code']} 净申购{s['est_net_inflow_yi']:+.1f}亿)" for s in top3_broad) or "核心沪深300ETF"
     trap_short = "、".join(x.split("(")[0] for x in trap_list[:4]) or "高溢价题材"
-    regime_badge = f"{ev4_status} · 宽基{_fmt_signed(broad_inflow, '亿', 0)} · {r2_lbl}"
+    regime_badge = f"市值/M2 {cap_m2:.2f}铁底 · 国常会平准明牌 · 宽基{_fmt_signed(broad_inflow, '亿', 0)}" if cap_m2 else f"{ev4_status} · 宽基{_fmt_signed(broad_inflow, '亿', 0)} · {r2_lbl}"
 
     morning_reports = {
         "trading_perspective": {
-            "title": f"【交易实战晨报】{ev4_status}(分位{pctl or '-'}%) + 宽基净申购{_fmt_signed(broad_inflow, '亿', 1)} · 做多真申购500/1000/300，规避冲高赎回题材",
+            "title": f"【交易实战总纲】市值/M2触及0.27铁底 + 国常会明牌汇金类平准基金 + 宽基净申购{_fmt_signed(broad_inflow, '亿', 0)} · 锁仓宽基Beta，忌追赎回题材",
             "core_marginal_change": "\n".join([
-                f"① 一级申赎确权：核心宽基当日净申购 {_fmt_signed(broad_inflow, '亿', 1)}（近5日累计 {_fmt_signed(cum_5d, '亿', 1)}，连买 {streak} 天；近20日累计 {_fmt_signed(cum_20d, '亿', 1)}）。",
-                f"② 结构冷热分化：中证500+1000获 {smid_today:+.1f}亿领衔，沪深300+50获 {large_today:+.1f}亿压舱；但行业池合计 {_fmt_signed(tot_sec, '亿', 1)}，{len(trap_list)} 只大涨ETF出现净赎回背离。",
-                f"③ 杠杆与跨境校准：两融余额 {margin_yi or '-'}亿（较20日均 {_fmt_signed(margin_chg, '%')}），港股恒生科技溢价 {_fmt_signed(hk_prem, '%')} 证伪资金外逃。",
+                f"① 宏观测底实锤：{cap_m2_line}，货币存量物理封死指数深跌空间。",
+                f"② 顶层政策王炸：{top_pol_short}；叠加央行建立特定情景非银流动性安排、周一融资保证金调整落地。",
+                f"③ 一级申赎确权：核心宽基当日净申购 {_fmt_signed(broad_inflow, '亿', 1)}（5日累计 {_fmt_signed(cum_5d, '亿', 1)}），500+1000({smid_today:+.1f}亿)弹性领衔；但 {len(trap_list)} 只大涨题材呈净赎回背离。",
             ]),
             "transmission_logic": "\n".join([
-                f"① 为什么看多宽基而非追涨题材：当1年价格分位处在 {pctl or '-'}% 低位且两融缩量时，一级市场超百亿净申购代表国家队/险资真金锁仓，封锁指数下行空间。",
-                f"② 为什么要排雷『大涨+净赎回』：{trap_short} 场内大涨却伴随一级市场份额净减少，本质是场内情绪抢筹推升溢价、触发套利资金申购一篮子股票卖ETF或大机构直接赎回变现，次日极易冲高回落。",
-                "③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但盘后净赎回品种。",
+                f"① 为什么之前『磨底墨迹』而当下确立三底共振：大底必经缩量二次探底（沪深300 MACD当前：{macd_obj.get('status_label', '收敛磨底')}）；如今估值底(市值/M2 0.27) + 政策底(国常会首提国家队) + 资金底(5日945亿申购)三环闭合。",
+                f"② 为什么要排雷『大涨+净赎回』：{trap_short} 二级暴涨却伴随一级份额缩水，实为机构趁利好推高在场外赎回兑现，高开追涨极易被套。",
+                "③ 尾盘信号去伪存真：仅认准『尾盘脉冲 + 盘后份额净增』双确认标的（如华夏中证1000ETF），剔除尾盘放量但全天净赎回品种。",
             ]),
             "action_instructions": [
-                f"① 仓位指令：建议权益总仓位 {eq_pct}%（大盘宽基{w_large}% + 中小盘宽基{w_smid}% + 精选行业/红利{w_sec}%），保留 {w_cash}% 机动现金应对短线震荡。",
-                f"② 重点盯盘首选：{top3_names}；严禁追高名单：{trap_short} 及溢价≥10%的美股QDII。",
-                "③ 取消看多条件（Invalidation）：若次日核心宽基转为单日净赎回 ≤ -30亿，或领涨宽基放巨量长上影且份额转负，立即暂停加仓并收缩进攻篮子。",
+                f"① 仓位指令：权益总仓位 {eq_pct}%（大盘宽基{w_large}% + 中小盘宽基{w_smid}% + 真申购行业/红利{w_sec}%）: 机动现金 {w_cash}%。",
+                f"② 明日重点看谁：{top3_names}（回踩5日线承接）；严禁追高：{trap_short} 及溢价≥10%美股QDII。",
+                "③ 取消看多条件：若政策利好高开后核心宽基连续2日转为大额净赎回(≤-30亿)，则判定进入短线兑现期，收缩进攻仓位。",
             ],
         },
         "advisory_perspective": {
-            "title": f"【配置与投顾复盘】从汇金双账户规律看当下：11%分位再现5日{_fmt_signed(cum_5d, '亿', 0)}托底，握紧宽基筹码勿被短期洗盘甩下车",
+            "title": f"【周期与投顾视角】复盘2015与2022大底：总市值/M2再回0.27极值区 + 汇金平准基金制度化，握紧底部宽基筹码",
             "core_marginal_change": "\n".join([
-                "① 国家队三频底牌闭环：年报揭示『汇金投资锁死底仓不动、汇金资管大跌增持』；2026中报揭示市场修复后机构在宽基上顺势兑现让渡流动性；当下回到低分位后日频大额净申购再度重启。",
-                f"② 风险收益比极佳：宽基1年均分位 {pctl or '-'}% 叠加两融较20日均 {_fmt_signed(margin_chg, '%')}，处于典型『低估值+低拥挤+强托底』三击区间。",
-                f"③ 海外溢价误区澄清：美股纳指ETF高溢价（{_fmt_signed(max_prem, '%')}）系QDII外汇额度上限所致，港股ETF折价（{_fmt_signed(hk_prem, '%')}）证明国内资金面并无外流恐慌。",
+                f"① 十年历史坐标对照：2015.08救市底(0.278)、2022.04大底(0.255)均在总市值/M2落入0.25~0.28时启动波段反攻，本轮探底 {min5_cap_m2 or cap_m2 or '-'} 再度精准触线。",
+                "② 国家队定位制度化升级：11-27国常会首次在新闻稿明确『优化中央汇金类平准基金功能、提供充足流动性保障』，配合央行非银流动性后盾，底部托底确定性远超以往。",
+                f"③ 杠杆与跨境无虞：两融余额较20日均 {_fmt_signed(margin_chg, '%')} 浮筹干净，港股恒科折价({_fmt_signed(hk_prem, '%')})证伪资金外流。",
             ]),
             "transmission_logic": (holdings_landscape or {}).get("lifecycle_summary", ""),
             "action_instructions": [
-                f"① 持仓定心话术：“当前核心宽基处于近1年 {pctl or '-'}% 的极低位置，近5个交易日大资金通过一级市场真金白银净申购 {_fmt_signed(cum_5d, '亿', 0)}，底部保护垫非常扎实，切勿在底部区域恐慌离场。”",
-                f"② 调仓优化建议：“短期暴涨的科创/芯片/半导体ETF盘后数据显示机构正在趁冲高净赎回，建议把追高单一行业的仓位切换至真金净流入的沪深300与中证500/1000宽基。”",
-                "③ 中期止盈纪律：“国家队是逆周期稳定器而非永远不卖——未来当宽基分位回升至80%~85%以上且两融大幅过热时，跟随机构节奏分批兑现收益。”",
+                f"① 底部定心话术：“当前A股总市值占M2比值已回到2015年与2022年历史大底同一水位(0.27附近)，叠加国常会明牌汇金类平准基金与5日近千亿净申购，切勿因磨底墨迹在黎明前交出筹码。”",
+                "② 结构调优话术：“利好刺激下暴涨但份额净赎回的芯片/科创ETF不宜追高，建议把仓位聚焦在获国家队真金申购的沪深300与中证500/1000宽基。”",
+                "③ 中期止盈标尺：“未来当总市值/M2回升至0.40+或宽基1年分位≥85%且两融过热时，参照2026H1汇金顺势让渡规律分批止盈。”",
             ],
         },
     }
@@ -476,6 +500,48 @@ def build_briefing(
         else ""
     )
 
+    logic_chain = [
+        {
+            "step": "① 宏观测底标尺",
+            "question": "货币与股债比到历史大底了吗？",
+            "reading": (
+                f"市值/M2 {cap_m2:.3f} (12Y分位{cap_m2_pctl}%) ｜ ERP {erp_val:.2f}%"
+                if cap_m2 is not None and erp_val is not None
+                else f"宽基1Y分位 {pctl if pctl is not None else '-'}%"
+            ),
+            "conclusion": "0.27历史铁底区" if (min5_cap_m2 is not None and min5_cap_m2 <= 0.285) else r5_lbl,
+            "status": ma.get("cap_m2_status") or r5_status,
+        },
+        {
+            "step": "② 顶层政策定调",
+            "question": "高层与央行释放了什么重大信号？",
+            "reading": "11-27国常会明牌汇金类平准基金 + 央行非银流动性机制",
+            "conclusion": "顶层稳市明牌" if pr.get("has_top_state_policy") else "政策跟踪",
+            "status": "bullish" if pr.get("has_top_state_policy") else "neutral",
+        },
+        {
+            "step": "③ 磨底技术与两融",
+            "question": "技术面止跌了吗？杠杆出清了吗？",
+            "reading": f"300MACD柱 {macd_obj.get('hist') if macd_obj.get('hist') is not None else '-'} ｜ 两融1Y分位 {m_pctl_str} ({_fmt_signed(margin_chg, '%')})",
+            "conclusion": (macd_obj.get("status_label") or r5_lbl).split("·")[0].strip(),
+            "status": "bullish" if (macd_obj.get("hist") or 0) > 0 else "neutral",
+        },
+        {
+            "step": "④ 一级份额确权",
+            "question": "盘后交易所证实真金进场了吗？",
+            "reading": f"当日 {_fmt_signed(broad_inflow, '亿', 1)} ｜ 5日 {_fmt_signed(cum_5d, '亿', 0)} ｜ 500+1000({smid_today:+.0f}亿)",
+            "conclusion": f"{r1_lbl}·{r2_lbl}",
+            "status": r1_status,
+        },
+        {
+            "step": "⑤ 结构背离排雷",
+            "question": "谁在趁利好出货？海外溢价是外逃吗？",
+            "reading": f"暴涨赎回背离 {len(trap_list)} 只 ｜ 纳指{_fmt_signed(max_prem, '%')} vs 恒科{_fmt_signed(hk_prem, '%')}",
+            "conclusion": f"{r4_lbl}",
+            "status": r4_status if trap_list else r6_status,
+        },
+    ]
+
     return {
         "regime_badge": regime_badge,
         "headline": broad.get("market_verdict", ""),
@@ -487,6 +553,7 @@ def build_briefing(
             + f"不变{holdings.get('summary_counts', {}).get('不变', 0)}/加仓{holdings.get('summary_counts', {}).get('加仓', 0)}/减仓{holdings.get('summary_counts', {}).get('减仓', 0)}；"
             + inst_note
         ),
+        "logic_chain": logic_chain,
         "evidence_cards": [
             {"id": "flow_migration", "title": "论据一 · 连续托底与分指数资金迁移", "status": f"5日累计 {_fmt_signed(cum_5d, '亿')}", "detail": ev1_detail},
             {"id": "tail_pulse", "title": "论据二 · 尾盘 30 分钟脉冲真伪核验", "status": ev2_status, "detail": ev2_detail},

@@ -39,13 +39,20 @@ class TestV31Pipeline(unittest.TestCase):
             storage.upsert_holding_rows(bundle["holdings"])
             storage.upsert_etf_holder_structure(bundle["etf_holder_structure"])
             storage.upsert_etf_top10_holdings(bundle["etf_top10_holdings"])
+            storage.upsert_macro_anchors(bundle["macro_anchors"])
+            storage.upsert_policy_signals(bundle["policy_signals"])
 
             snapshot = build_full_snapshot(storage, "20261127")
             broad = snapshot["broad"]
 
-            # Verify new v3.2/v4.0 briefing, 6 hard rules, 4-quadrant, 20d resonance, tail matrix, and holdings zones
+            # Verify v4.2 5-link chain, macro anchors (MktCap/M2 & ERP), policy radar, and standalone guide.html
+            self.assertEqual(len(snapshot["briefing"]["logic_chain"]), 5)
             self.assertEqual(len(snapshot["briefing"]["evidence_cards"]), 4)
             self.assertEqual(len(snapshot["briefing"]["hard_rules"]), 6)
+            self.assertTrue(snapshot["macro_anchors"]["available"])
+            self.assertAlmostEqual(snapshot["macro_anchors"]["cap_m2_ratio"], 0.27, delta=0.03)
+            self.assertGreaterEqual(len(snapshot["policy_radar"]["items"]), 3)
+            self.assertTrue(snapshot["policy_radar"]["has_top_state_policy"])
             self.assertIn("allocation_plan", snapshot["briefing"])
             self.assertEqual(len(snapshot["briefing"]["allocation_plan"]["buckets"]), 4)
             self.assertIn("trading_perspective", snapshot["briefing"]["morning_reports"])
@@ -66,6 +73,7 @@ class TestV31Pipeline(unittest.TestCase):
 
             web_files = export_static_site(storage, docs_dir=tmp / "docs", history_days=5)
             self.assertTrue(web_files["html"].exists())
+            self.assertTrue(web_files["guide"].exists())
             self.assertTrue(web_files["json"].exists())
             dash_json = json.loads(web_files["json"].read_text(encoding="utf-8"))
             self.assertEqual(dash_json["latest_date"], "20261127")

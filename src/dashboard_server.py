@@ -9,12 +9,14 @@ from urllib.parse import parse_qs, urlparse
 
 from .briefing import build_briefing
 from .config import CORE_ETF_POOL, DOCS_DIR
+from .guide_template import render_guide_html
 from .holdings import (
     compare_etf_holder_structure,
     compare_etf_top10_holdings,
     compare_latest_holdings,
     synthesize_holdings_landscape,
 )
+from .macro_policy import evaluate_macro_bottom_anchors, evaluate_policy_radar
 from .market_regime import evaluate_market_regime
 from .scoring import (
     _calc_tail_30m_metrics,
@@ -70,6 +72,10 @@ def build_full_snapshot(
         etf_top10=etf_top10,
         broad_inflow_5d_yi=(broad.get("trend_5d") or {}).get("cum_net_inflow_yi"),
     )
+    macro_anchors = evaluate_macro_bottom_anchors(storage, eval_dt)
+    policy_radar = evaluate_policy_radar(
+        storage, eval_dt, broad_signals=broad.get("signals", []), sector_items=regime.get("sector_items", [])
+    )
     recent_tail = _collect_recent_tail_events(storage, eval_dt, days=5)
     briefing = build_briefing(
         broad=broad,
@@ -82,6 +88,8 @@ def build_full_snapshot(
         etf_top10=etf_top10,
         trend_20d=trend_20d,
         holdings_landscape=holdings_landscape,
+        macro_anchors=macro_anchors,
+        policy_radar=policy_radar,
     )
     cst_tz = timezone(timedelta(hours=8))
     return {
@@ -93,6 +101,8 @@ def build_full_snapshot(
         "etf_structure": etf_structure,
         "etf_top10": etf_top10,
         "holdings_landscape": holdings_landscape,
+        "macro_anchors": macro_anchors,
+        "policy_radar": policy_radar,
         "margin_history": margin_history,
         "category_matrix": category_matrix,
         "trend_20d": trend_20d,
@@ -137,7 +147,9 @@ def export_static_site(
     }
     html_path = docs_dir / "index.html"
     html_path.write_text(render_dashboard_html(fallback_bundle), encoding="utf-8")
-    return {"html": html_path, "json": json_path}
+    guide_path = docs_dir / "guide.html"
+    guide_path.write_text(render_guide_html(), encoding="utf-8")
+    return {"html": html_path, "guide": guide_path, "json": json_path}
 
 
 def start_dashboard_server(db_path: Path, host: str = "127.0.0.1", port: int = 8765) -> None:
@@ -156,6 +168,15 @@ def start_dashboard_server(db_path: Path, host: str = "127.0.0.1", port: int = 8
             parsed = urlparse(self.path)
             if parsed.path in ("/", "/index.html"):
                 raw = render_dashboard_html().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
+
+            if parsed.path == "/guide.html":
+                raw = render_guide_html().encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
