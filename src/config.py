@@ -37,16 +37,30 @@ CORE_ETF_POOL: List[ETFInstrument] = [
     ETFInstrument("588000.SH", "华夏科创50ETF", "科创50", "broad", "硬科技/国产替代风向标", 1.0),
 ]
 
-# 2. Representative sector/theme ETFs for style rotation & concentration (etf-quant-dao)
+# 2. Representative sector/theme ETFs (2-3 peer fund houses per theme for cross-verification)
 SECTOR_ETF_POOL: List[ETFInstrument] = [
-    ETFInstrument("512480.SH", "国联安半导体ETF", "半导体", "sector", "科技算力主线风向标"),
-    ETFInstrument("588200.SH", "嘉实科创芯片ETF", "科创芯片", "sector", "国产芯片替代高弹性主线"),
-    ETFInstrument("512880.SH", "国泰证券ETF", "券商", "sector", "牛市旗手与风险偏好指标"),
-    ETFInstrument("159819.SZ", "易方达人工智能ETF", "人工智能", "sector", "AI应用与算力情绪核心"),
-    ETFInstrument("515030.SH", "华夏新能源车ETF", "新能源", "sector", "电新制造主线"),
-    ETFInstrument("512010.SH", "易方达医药ETF", "医药", "sector", "防御与超跌医药方向"),
-    ETFInstrument("512660.SH", "国泰军工ETF", "军工", "sector", "地缘与高端制造主线"),
-    ETFInstrument("510880.SH", "华泰柏瑞红利ETF", "高股息红利", "sector", "防御避险风格代表"),
+    # 半导体/芯片（3家头部跨公司核验）
+    ETFInstrument("512480.SH", "国联安半导体ETF", "半导体/芯片", "sector", "全A半导体龙头风向标"),
+    ETFInstrument("159995.SZ", "华夏芯片ETF", "半导体/芯片", "sector", "全市场头部芯片同行核验"),
+    ETFInstrument("588200.SH", "嘉实科创芯片ETF", "半导体/芯片", "sector", "科创板高弹性芯片核验"),
+    # 券商（2家头部跨公司核验）
+    ETFInstrument("512880.SH", "国泰证券ETF", "券商", "sector", "最大规模券商风向标"),
+    ETFInstrument("512000.SH", "华宝券商ETF", "券商", "sector", "第二大券商同行核验"),
+    # 医药/医疗（2家头部跨公司核验）
+    ETFInstrument("512010.SH", "易方达医药ETF", "医药/医疗", "sector", "全指医药龙头代表"),
+    ETFInstrument("512170.SH", "华宝医疗ETF", "医药/医疗", "sector", "最大医疗赛道同行核验"),
+    # 军工（2家头部跨公司核验）
+    ETFInstrument("512660.SH", "国泰军工ETF", "军工", "sector", "中证军工龙头代表"),
+    ETFInstrument("512710.SH", "富国军工龙头ETF", "军工", "sector", "军工龙头同行核验"),
+    # 人工智能（2家头部跨公司核验）
+    ETFInstrument("159819.SZ", "易方达人工智能ETF", "人工智能", "sector", "深市最大AI主题ETF"),
+    ETFInstrument("515070.SH", "华夏人工智能AIETF", "人工智能", "sector", "沪市AI同行核验"),
+    # 新能源（2家头部跨公司核验）
+    ETFInstrument("515030.SH", "华夏新能源车ETF", "新能源", "sector", "电新整车与锂电代表"),
+    ETFInstrument("516160.SH", "南方新能源ETF", "新能源", "sector", "全产业链新能源同行核验"),
+    # 高股息红利（2家头部跨公司核验）
+    ETFInstrument("510880.SH", "华泰柏瑞红利ETF", "高股息红利", "sector", "上证红利防御代表"),
+    ETFInstrument("515180.SH", "易方达红利ETF", "高股息红利", "sector", "中证红利同行核验"),
 ]
 
 # 3. Cross-border ETFs for overseas sentiment / capital outflow thermometer (etf-quant-dao)

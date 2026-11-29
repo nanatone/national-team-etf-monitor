@@ -753,19 +753,23 @@ def evaluate_date(
         if tail["tail_pulse"]:
             tail_pulse_cnt += 1
 
-        # Share delta + split/dividend anomaly filter
+        # Share delta + AUM + split/dividend anomaly filter
         shares = storage.get_recent_shares(inst.ts_code, trade_date, limit=2)
         share_change_wan: Optional[float] = None
         share_change_pct: Optional[float] = None
         est_net_inflow_yi: Optional[float] = None
+        aum_yi: Optional[float] = None
         share_anomaly = False
+
+        ref_price = today.get("nav") or today.get("close") or 0.0
+        if shares and ref_price > 0:
+            aum_yi = round(shares[-1]["fd_share"] * ref_price / 1e4, 1)
 
         if len(shares) >= 2 and shares[-1]["trade_date"] == trade_date:
             prev_s = shares[-2]["fd_share"]
             curr_s = shares[-1]["fd_share"]
             raw_delta_wan = round(curr_s - prev_s, 2)
             raw_pct = round((curr_s - prev_s) / prev_s * 100.0, 2) if prev_s > 0 else 0.0
-            ref_price = today.get("nav") or today.get("close") or 0.0
             cand_inflow_yi = round(raw_delta_wan * ref_price / 1e4, 2)
             prev_nav = daily_hist[-2].get("nav") or daily_hist[-2].get("close") if len(daily_hist) >= 2 else None
             curr_nav = today.get("nav") or today.get("close")
@@ -848,6 +852,7 @@ def evaluate_date(
             "tail_baseline_days": tail.get("baseline_days"),
             "share_change_wan": share_change_wan,
             "share_change_pct": share_change_pct,
+            "aum_yi": aum_yi,
             "share_anomaly": share_anomaly,
             "est_net_inflow_yi": est_net_inflow_yi,
             "inflow_5d_yi": trailing["inflow_5d_yi"],

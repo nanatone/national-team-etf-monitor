@@ -426,12 +426,13 @@ function renderDecision(snap) {
 
   const lvlCls = (l) => (l === '显著' || l === '不可信') ? 'b-warn' : (l === '较可信' ? 'b-bull' : 'b-low');
   const divRows = (div.rows || []).map(r => `<tr>
-      <td><strong>${esc(r.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(r.group)}</div></td>
+      <td><strong>${esc(r.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(r.group)} · ${esc(r.category || '')}</div></td>
+      <td class="num">${esc(fmt(r.aum_yi, '亿', false, 0))}</td>
       <td class="num pos">${esc(fmt(r.pct_chg, '%', true))}</td>
-      <td class="num neg">${esc(fmt(r.share_change_yi, '亿份', true))}</td>
-      <td class="num neg"><strong>${esc(fmt(r.inflow_yi, '亿元', true))}</strong></td>
-      <td class="num">${esc(fmt(r.amount_yi, '亿'))}（占${esc(fmt(Math.abs(r.inflow_over_amount_pct), '%', false, 1))}）</td>
+      <td class="num neg">${esc(fmt(r.share_change_yi, '亿份', true))}<div style="font-size:11px;color:var(--muted);">占规模 ${esc(fmt(r.share_change_pct, '%', true))}</div></td>
+      <td class="num neg"><strong>${esc(fmt(r.inflow_yi, '亿元', true))}</strong><div style="font-size:11px;color:var(--muted);">占成交 ${esc(fmt(Math.abs(r.inflow_over_amount_pct), '%', false, 1))}</div></td>
       <td class="num ${clsNum(r.inflow_5d_yi)}">${esc(fmt(r.inflow_5d_yi, '亿元', true))}</td>
+      <td class="wrap-cell"><span class="badge ${badgeByStatus(r.peer_tone || 'neutral')}" style="margin-bottom:2px;">同赛道核验</span><div style="font-size:11.5px;color:var(--text-sec);">${esc(r.peer_note || '-')}</div></td>
       <td class="wrap-cell"><span class="badge ${lvlCls(r.level)}" style="margin-bottom:3px;">${esc(r.level)}</span><div>${esc(r.verdict)}</div></td>
     </tr>`).join('');
 
@@ -507,24 +508,24 @@ function renderDecision(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <div class="eyebrow">第四步核验 · 大涨是不是被人趁机赎回</div>
+          <div class="eyebrow">第四步核验 · 大涨是不是被人趁机赎回（含规模与同赛道多家对照）</div>
           <h2 class="section-title">大涨却份额减少核验表（显著 ${div.n_significant || 0} 只 · 轻微 ${div.n_mild || 0} 只）</h2>
-          <div class="section-sub">怎么看：ETF份额减少＝有人把份额还给基金公司换回现金。表中同时给出金额占当天成交额的比例，占比很小的不下结论。同期涨且份额增加的：${esc((div.rising_confirmed || []).join('、') || '无')}</div>
+          <div class="section-sub">防小体量误导：每行同时展示<strong>基金总规模、占自身规模%、以及同赛道不同基金公司是否一致</strong>（完整7大赛道汇总表见 Tab 3）。同期涨且份额增加的：${esc((div.rising_confirmed || []).join('、') || '无')}</div>
         </div>
       </div>
       <div class="table-wrap"><table>
-        <thead><tr><th>ETF</th><th class="num">今日涨幅</th><th class="num">份额变化</th><th class="num">折合金额</th><th class="num">当天成交额（占比）</th><th class="num">近5日净申购</th><th>判断</th></tr></thead>
-        <tbody>${divRows || '<tr><td colspan="7">今日没有“大涨且份额减少”的品种</td></tr>'}</tbody>
+        <thead><tr><th>ETF / 赛道</th><th class="num">总规模</th><th class="num">今日涨幅</th><th class="num">份额变化(占规模)</th><th class="num">折合金额(占成交)</th><th class="num">近5日净申购</th><th>同赛道多家一致性</th><th>判断</th></tr></thead>
+        <tbody>${divRows || '<tr><td colspan="8">今日没有“大涨且份额减少”的品种</td></tr>'}</tbody>
       </table></div>
-      <div class="section-sub" style="margin-top:6px;">局限：这只能看出“钱出去了”，看不出是谁赎回、为什么赎回（可能是套利、获利了结或调仓）。</div>
+      <div class="section-sub" style="margin-top:6px;">局限：只能看出“钱出去了”，看不出具体是谁赎回；金额小于 1 亿或占成交/规模比例很小的只标“轻微”。</div>
     </div>
 
     <div class="section-box">
       <div class="section-head">
         <div>
-          <div class="eyebrow">第四步核验 · 尾盘成交放大可信吗</div>
+          <div class="eyebrow">第四步核验 · 尾盘成交放大可信吗（系统已自动对账）</div>
           <h2 class="section-title">尾盘30分钟核验表（其余${tail.normal_count || 0}只尾盘正常）</h2>
-          <div class="section-sub">怎么看：收盘前最后30分钟（14:30-14:55）成交突然比平时多，只说明“有人在买卖”，不一定是买。要再看两点：① 这段时间价格是涨还是跌；② 当天晚上公布的基金份额是增加还是减少。份额增加才算有新钱申购。</div>
+          <div class="section-sub">系统已自动将 14:30–14:55 尾盘成交与盘后交易所份额对账，直接看最右列判断结果即可（盘中 14:55 快照会标“待确认”，今晚 20:00 自动更新，无需手动查）。</div>
         </div>
       </div>
       <div class="table-wrap"><table>
@@ -592,6 +593,35 @@ function renderResonance20dSVG(t20, mode) {
     ${barsSvg}
     ${linePts ? `<polyline fill="none" stroke="#D97706" stroke-width="2.3" points="${linePts}"/>` : ''}
   </svg>`;
+}
+
+function renderMarginFullSVG(mh) {
+  const series = (mh && mh.series) || [];
+  if (series.length < 2) return '<div style="color:var(--muted)">两融历史样本不足</div>';
+  const vals = series.flatMap(x => [x.rzrqye_yi, x.ma20_yi]).filter(v => v !== null && v !== undefined);
+  const minV = Math.min(...vals) * 0.994, maxV = Math.max(...vals) * 1.006, span = Math.max(1, maxV - minV);
+  const w = 680, h = 235, padL = 62, padR = 18, padT = 18, padB = 28;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const xAt = (i) => padL + (i / (series.length - 1)) * plotW;
+  const yAt = (v) => padT + (1 - (v - minV) / span) * plotH;
+  const pts = series.map((s, i) => `${xAt(i).toFixed(1)},${yAt(s.rzrqye_yi).toFixed(1)}`).join(' ');
+  const maPts = series.map((s, i) => s.ma20_yi ? `${xAt(i).toFixed(1)},${yAt(s.ma20_yi).toFixed(1)}` : null).filter(Boolean).join(' ');
+  const yTicks = [minV, (minV + maxV) / 2, maxV].map(v => {
+    const y = yAt(v).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/><text x="${padL-6}" y="${Number(y)+4}" fill="var(--muted)" font-size="10.5" text-anchor="end">${v.toFixed(0)}亿</text>`;
+  }).join('');
+  const step = Math.max(1, Math.floor(series.length / 6));
+  const xTicks = series.map((s, i) => (i % step === 0 || i === series.length - 1) ? `<text x="${xAt(i).toFixed(1)}" y="${h-7}" fill="var(--muted)" font-size="10.5" text-anchor="middle">${esc(s.trade_date.slice(4))}</text>` : '').join('');
+  const last = series[series.length - 1];
+  const lx = xAt(series.length - 1).toFixed(1), ly = yAt(last.rzrqye_yi).toFixed(1);
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;">
+    ${yTicks}${xTicks}
+    ${maPts ? `<polyline fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" points="${maPts}"/>` : ''}
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${pts}"/>
+    <circle cx="${lx}" cy="${ly}" r="3.8" fill="var(--accent)"/>
+    <text x="${Number(lx) - 6}" y="${Number(ly) - 7}" fill="var(--accent)" font-size="11" font-weight="800" text-anchor="end">${last.rzrqye_yi.toFixed(0)}亿</text>
+  </svg>
+  <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">蓝实线：沪深两融余额合计（亿元） ｜ 橙虚线：20日均线（余额在均线下方代表杠杆正在出清，上方+3%且高位代表拥挤）</div>`;
 }
 
 function renderMarginCompactSVG(mh) {
@@ -680,7 +710,7 @@ function renderBroad(snap) {
     const pCol = (pPctl !== null && pPctl <= 25) ? 'var(--green)' : ((pPctl !== null && pPctl >= 85) ? 'var(--red)' : 'var(--accent)');
     return `<tr>
       <td><code>${esc(s.ts_code)}</code><br/><span style="font-size:11px;color:var(--muted)">${esc(s.category)}</span></td>
-      <td><strong>${esc(s.name)}</strong></td>
+      <td><strong>${esc(s.name)}</strong><div style="font-size:11px;color:var(--muted);">规模 ${esc(fmt(s.aum_yi, '亿', false, 0))}</div></td>
       <td class="num ${clsNum(s.pct_chg)}"><strong>${esc(fmt(s.pct_chg, '%', true))}</strong><br/><span style="font-size:11px;color:var(--muted)">${esc(fmt(s.close, '', false, 3))}</span></td>
       <td>${renderSparkSVG(s.spark_10d)}</td>
       <td class="num"><strong>${esc(fmt(s.amount_yi, '亿'))}</strong> (${esc(fmt(s.volume_ratio, 'x'))})<br/><span style="font-size:11px;color:var(--muted)">1Y成交分位 ${aPctl !== null && aPctl !== undefined ? aPctl.toFixed(0)+'%' : '-'}</span></td>
@@ -725,6 +755,17 @@ function renderBroad(snap) {
     }).join('');
     subMatrixHtml = `<table><thead><tr><th>代码</th><th>名称</th><th>指数</th><th class="num">5日脉冲次数</th>${tDates.map(d => `<th class="num">${esc(d.slice(4))}</th>`).join('')}</tr></thead><tbody>${tRows}</tbody></table>`;
   }
+
+  const marginSeriesRev = [...(mh.series || [])].reverse();
+  const mCapPct = (mLatest.rzrqye_yi && ma.mkt_cap_trillion) ? (mLatest.rzrqye_yi / (ma.mkt_cap_trillion * 10000) * 100) : null;
+  const marginLedgerRows = marginSeriesRev.map(m => `<tr>
+    <td><code>${esc(m.trade_date)}</code></td>
+    <td class="num"><strong>${esc(fmt(m.rzrqye_yi, '亿', false, 1))}</strong></td>
+    <td class="num">${esc(fmt(m.rzye_yi, '亿', false, 1))}</td>
+    <td class="num">${esc(fmt(m.rqye_yi, '亿', false, 1))}</td>
+    <td class="num ${clsNum(m.chg_1d_yi)}">${esc(fmt(m.chg_1d_yi, '亿', true, 1))}</td>
+    <td class="num">${esc(fmt(m.ma20_yi, '亿', false, 1))}</td>
+  </tr>`).join('');
 
   const landmarksStr = (ma.landmarks || []).map(l => `${l.label}:${l.cap_m2_ratio}`).join(' ｜ ');
 
@@ -786,6 +827,30 @@ function renderBroad(snap) {
       </div>
     </div>
 
+    <div class="section-box">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">全市场沪深两融余额走势 × 20日均线 &amp; 每日明细流水（近 ${marginSeriesRev.length} 个交易日）</h2>
+          <div class="section-sub">
+            最新 <strong>${esc(fmt(mLatest.rzrqye_yi, '亿元', false, 1))}</strong>（截至 ${esc(mLatest.trade_date || '-')}，晚行情1天公布）
+            ｜ 占沪深总市值约 <strong>${mCapPct !== null ? mCapPct.toFixed(2)+'%' : '-'}</strong>
+            ｜ 较20日均 <strong class="${clsNum(mh.vs_ma20_pct)}">${esc(fmt(mh.vs_ma20_pct, '%', true))}</strong>
+            ｜ 近5日 <strong class="${clsNum(mh.chg_5d_yi)}">${esc(fmt(mh.chg_5d_yi, '亿', true, 1))}</strong>
+            ｜ 近1年区间 <strong>${esc(fmt(mh.min_1y_yi, '亿', false, 0))} ~ ${esc(fmt(mh.max_1y_yi, '亿', false, 0))}</strong>（近1年分位 ${mPctl !== null && mPctl !== undefined ? mPctl.toFixed(1)+'%' : '-'}，注意仅与近1年对比）
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" style="align-items:start;">
+        <div>${renderMarginFullSVG(mh)}</div>
+        <div class="table-wrap" style="max-height:275px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;">
+          <table>
+            <thead><tr><th>交易日</th><th class="num">两融余额</th><th class="num">融资余额</th><th class="num">融券余额</th><th class="num">单日增减</th><th class="num">20日均线</th></tr></thead>
+            <tbody>${marginLedgerRows || '<tr><td colspan="6">暂无两融明细</td></tr>'}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div class="section-box" style="margin-bottom:0;">
       <div class="section-head">
         <div>
@@ -827,7 +892,7 @@ function renderQuadrantSVG(points, horizon) {
     const px = xAt(xv), py = yAt(yv);
     const r = Math.max(4.5, Math.min(12, Math.sqrt(p.amount_yi || 5) * 1.05));
     const col = (yv >= 1 && xv >= 0.3) ? '#DC2626' : ((yv <= -1 && xv >= 2) ? ((horizon === '1d' && p.quadrant === 'Q3_MILD') ? '#94A3B8' : '#D97706') : (yv >= 1 ? '#059669' : '#64748B'));
-    const shortName = p.name.replace(/华泰柏瑞|易方达|华夏|南方|嘉实|国泰|国联安|博时|ETF/g, '');
+    const shortName = p.name.replace(/华泰柏瑞|易方达|华夏|南方|嘉实|国泰|国联安|博时|华宝|富国|鹏华|银华|ETF/g, '');
     const dy = (idx % 2 === 0) ? -r - 4 : r + 11;
     return `<g>
       <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.8" stroke="#fff" stroke-width="1.2">
@@ -856,17 +921,35 @@ function renderRegime(snap) {
   const qs = ((snap.briefing || {}).quadrant_summary) || {groups: {}, points: []};
   const g = qs.groups || {};
 
+  const themeRows = (r.theme_summary || []).map(t => {
+    const peerHtml = (t.peers || []).map(p =>
+      `<span style="display:inline-block;margin-right:8px;font-size:11.5px;">${esc(p.name.replace(/ETF/g,''))}(${esc(fmt(p.aum_yi,'亿',false,0))})：<strong class="${clsNum(p.est_net_inflow_yi)}">${esc(fmt(p.est_net_inflow_yi,'亿',true,1))}</strong></span>`
+    ).join('');
+    return `<tr>
+      <td><strong>${esc(t.theme)}</strong></td>
+      <td class="num">${t.etf_count} 家</td>
+      <td class="num"><strong>${esc(fmt(t.total_aum_yi, '亿', false, 0))}</strong></td>
+      <td class="num ${clsNum(t.avg_pct_chg)}">${esc(fmt(t.avg_pct_chg, '%', true))}</td>
+      <td class="num ${clsNum(t.total_inflow_yi)}"><strong>${esc(fmt(t.total_inflow_yi, '亿', true, 2))}</strong></td>
+      <td class="num ${clsNum(t.inflow_pct_aum)}">${esc(fmt(t.inflow_pct_aum, '%', true, 2))}</td>
+      <td class="num ${clsNum(t.total_inflow_5d_yi)}">${esc(fmt(t.total_inflow_5d_yi, '亿', true, 1))}</td>
+      <td><span class="badge ${badgeByStatus(t.tone || 'neutral')}">${esc(t.consistency || '-')}</span></td>
+      <td class="wrap-cell">${peerHtml}</td>
+    </tr>`;
+  }).join('');
+
   const sRows = (r.sector_items || []).map(s => {
     const qCol = s.flow_quadrant === 'Q1_RESONANCE' ? 'b-bull' : (s.flow_quadrant === 'Q3_DIVERGENCE_TRAP' ? 'b-warn' : (s.flow_quadrant === 'Q2_DIP_SUPPORT' ? 'b-ok' : 'b-low'));
     const inflow = s.share_anomaly ? '拆分剔除' : fmt(s.est_net_inflow_yi, '亿', true, 2);
     const pPctl = s.price_percentile, aPctl = s.amount_percentile;
     return `<tr>
       <td><code>${esc(s.ts_code)}</code></td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.category)}</td>
+      <td class="num">${esc(fmt(s.aum_yi, '亿', false, 0))}</td>
       <td class="num ${clsNum(s.pct_chg)}"><strong>${esc(fmt(s.pct_chg, '%', true))}</strong></td>
       <td class="num ${clsNum(s.pct_5d)}">${esc(fmt(s.pct_5d, '%', true))}</td>
       <td>${renderSparkSVG(s.spark_10d)}</td>
       <td class="num">${esc(fmt(s.amount_yi, '亿'))} (${esc(fmt(s.volume_ratio, 'x'))})<br/><span style="font-size:11px;color:var(--muted)">1Y成交分位 ${aPctl !== null && aPctl !== undefined ? aPctl.toFixed(0)+'%' : '-'}</span></td>
-      <td class="num ${s.share_anomaly ? '' : clsNum(s.est_net_inflow_yi)}"><strong>${esc(inflow)}</strong></td>
+      <td class="num ${s.share_anomaly ? '' : clsNum(s.est_net_inflow_yi)}"><strong>${esc(inflow)}</strong><br/><span style="font-size:11px;color:var(--muted)">占规模 ${esc(fmt(s.share_change_pct, '%', true))}</span></td>
       <td class="num ${clsNum(s.inflow_5d_yi)}">${esc(fmt(s.inflow_5d_yi, '亿', true, 2))}</td>
       <td class="num ${clsNum(s.inflow_20d_yi)}">${esc(fmt(s.inflow_20d_yi, '亿', true, 2))}</td>
       <td class="num">${pPctl !== null && pPctl !== undefined ? pPctl.toFixed(0)+'%' : '-'}</td>
@@ -902,7 +985,7 @@ function renderRegime(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">18 只境内宽基+行业 ETF“涨跌幅 × 一级净申购”四象限真伪检验</h2>
+          <h2 class="section-title">${(qs.points || []).length} 只境内宽基+行业 ETF“涨跌幅 × 一级净申购”四象限真伪检验</h2>
           <div class="section-sub">${esc(r.style_signal || '')}（圆圈面积代表当日成交额）</div>
         </div>
         <div class="btn-group">
@@ -931,10 +1014,25 @@ function renderRegime(snap) {
     </div>
 
     <div class="section-box">
-      <div class="section-head"><h2 class="section-title">8 大行业主题 ETF 多周期申赎与 1 年分位核验表</h2></div>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">${(r.theme_summary || []).length} 大行业赛道 · 不同基金公司合并交叉核验表</h2>
+          <div class="section-sub">避免单只小体量 ETF 误导：每个行业同时跟踪 2–3 家头部基金公司，合计总规模、合计净申购及占总规模比例，看是否一致</div>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>代码</th><th>名称</th><th>行业</th><th class="num">当日涨跌</th><th class="num">5日涨跌</th><th>10日走势</th><th class="num">成交额(20日量比)</th><th class="num">当日净申购</th><th class="num">5日累计</th><th class="num">20日累计</th><th class="num">价格1Y分位</th><th>真伪象限判定</th></tr></thead>
+          <thead><tr><th>赛道</th><th class="num">跟踪家数</th><th class="num">合计规模</th><th class="num">均涨跌幅</th><th class="num">合计今日净申购</th><th class="num">占总规模%</th><th class="num">合计近5日</th><th>多家一致性</th><th>各家明细（规模：今日净申购）</th></tr></thead>
+          <tbody>${themeRows || '<tr><td colspan="9">暂无赛道汇总</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-head"><h2 class="section-title">${(r.sector_items || []).length} 只行业主题 ETF 明细（含总规模、占规模% 与 1 年分位）</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>代码</th><th>名称</th><th>赛道</th><th class="num">总规模</th><th class="num">当日涨跌</th><th class="num">5日涨跌</th><th>10日走势</th><th class="num">成交额(20日量比)</th><th class="num">当日净申购(占规模)</th><th class="num">5日累计</th><th class="num">20日累计</th><th class="num">价格1Y分位</th><th>真伪象限判定</th></tr></thead>
           <tbody>${sRows}</tbody>
         </table>
       </div>

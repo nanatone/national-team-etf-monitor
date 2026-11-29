@@ -38,14 +38,19 @@ def _calc_etf_metrics(storage: ETFStorage, ts_code: str, trade_date: str) -> Opt
 
     shares = storage.get_recent_shares(ts_code, trade_date, limit=2)
     share_change_wan: Optional[float] = None
+    share_change_pct: Optional[float] = None
     est_net_inflow_yi: Optional[float] = None
+    aum_yi: Optional[float] = None
     share_anomaly = False
+    ref_price = today.get("nav") or today.get("close") or 0.0
+    if shares and ref_price > 0:
+        aum_yi = round(shares[-1]["fd_share"] * ref_price / 1e4, 1)
     if len(shares) >= 2 and shares[-1]["trade_date"] == trade_date:
         prev_s = shares[-2]["fd_share"]
         curr_s = shares[-1]["fd_share"]
         share_change_wan = round(curr_s - prev_s, 2)
         raw_pct = round((curr_s - prev_s) / prev_s * 100.0, 2) if prev_s > 0 else 0.0
-        ref_price = today.get("nav") or today.get("close") or 0.0
+        share_change_pct = raw_pct
         cand_inflow_yi = round(share_change_wan * ref_price / 1e4, 2)
         prev_nav = daily_hist[-2].get("nav") or daily_hist[-2].get("close") if len(daily_hist) >= 2 else None
         curr_nav = today.get("nav") or today.get("close")
@@ -89,6 +94,8 @@ def _calc_etf_metrics(storage: ETFStorage, ts_code: str, trade_date: str) -> Opt
         "amount_yi": amount_yi,
         "volume_ratio": volume_ratio,
         "share_change_wan": share_change_wan,
+        "share_change_pct": share_change_pct,
+        "aum_yi": aum_yi,
         "share_anomaly": share_anomaly,
         "est_net_inflow_yi": est_net_inflow_yi,
         "inflow_5d_yi": trailing["inflow_5d_yi"],
@@ -134,9 +141,70 @@ def evaluate_market_regime(
 
     # Aggregate inflows by category to support multiple ETFs per sector cleanly
     cat_inflow: Dict[str, float] = defaultdict(float)
+    by_theme: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for item in sector_items:
+        by_theme[item["category"]].append(item)
         if item["est_net_inflow_yi"] is not None:
             cat_inflow[item["category"]] += item["est_net_inflow_yi"]
+
+    theme_summary: List[Dict[str, Any]] = []
+    for theme, members in by_theme.items():
+        valid_flow = [m for m in members if m.get("est_net_inflow_yi") is not None and not m.get("share_anomaly")]
+        total_aum = round(sum(m.get("aum_yi") or 0.0 for m in members), 1)
+        total_amt = round(sum(m.get("amount_yi") or 0.0 for m in members), 2)
+        total_inflow = round(sum(m["est_net_inflow_yi"] for m in valid_flow), 2) if valid_flow else None
+        inflow_5d_vals = [m["inflow_5d_yi"] for m in members if m.get("inflow_5d_yi") is not None]
+        total_inflow_5d = round(sum(inflow_5d_vals), 2) if inflow_5d_vals else None
+        pct_vals = [m["pct_chg"] for m in members if m.get("pct_chg") is not None]
+        avg_pct = round(mean(pct_vals), 2) if pct_vals else None
+        inflow_pct_aum = round(total_inflow / total_aum * 100.0, 2) if (total_inflow is not None and total_aum > 0) else None
+        pos_cnt = sum(1 for m in valid_flow if m["est_net_inflow_yi"] > 0)
+        neg_cnt = sum(1 for m in valid_flow if m["est_net_inflow_yi"] < 0)
+        n_valid = len(valid_flow)
+        if n_valid >= 2:
+            if neg_cnt == n_valid and (total_inflow is not None and total_inflow <= -1.5) and (inflow_pct_aum is not None and inflow_pct_aum <= -0.8):
+                cons, tone = f"{neg_cnt}/{n_valid}家一致净流出", "warning"
+            elif neg_cnt == n_valid and (inflow_pct_aum is not None and inflow_pct_aum <= -0.8):
+                cons, tone = f"{neg_cnt}/{n_valid}家一致流出(金额较小)", "neutral"
+            elif neg_cnt == n_valid:
+                cons, tone = f"{neg_cnt}/{n_valid}家流出(占规模小)", "neutral"
+            elif pos_cnt == n_valid and (total_inflow is not None and total_inflow >= 2.0):
+                cons, tone = f"{pos_cnt}/{n_valid}家一致净流入", "bullish"
+            elif pos_cnt == n_valid:
+                cons, tone = f"{pos_cnt}/{n_valid}家小幅流入", "bullish"
+            else:
+                cons, tone = f"同赛道分化({pos_cnt}进/{neg_cnt}出)", "neutral"
+        elif n_valid == 1:
+            cons, tone = "仅1只样本(缺同行对照)", "neutral"
+        else:
+            cons, tone = "份额待公布", "neutral"
+        theme_summary.append({
+            "theme": theme,
+            "etf_count": len(members),
+            "valid_count": n_valid,
+            "total_aum_yi": total_aum,
+            "total_amount_yi": total_amt,
+            "avg_pct_chg": avg_pct,
+            "total_inflow_yi": total_inflow,
+            "inflow_pct_aum": inflow_pct_aum,
+            "total_inflow_5d_yi": total_inflow_5d,
+            "pos_count": pos_cnt,
+            "neg_count": neg_cnt,
+            "consistency": cons,
+            "tone": tone,
+            "peers": [
+                {
+                    "ts_code": m["ts_code"],
+                    "name": m["name"],
+                    "aum_yi": m.get("aum_yi"),
+                    "pct_chg": m.get("pct_chg"),
+                    "est_net_inflow_yi": m.get("est_net_inflow_yi"),
+                    "share_change_pct": m.get("share_change_pct"),
+                }
+                for m in sorted(members, key=lambda x: x.get("aum_yi") or 0.0, reverse=True)
+            ],
+        })
+    theme_summary.sort(key=lambda x: abs(x["total_inflow_yi"] or 0.0), reverse=True)
 
     positive_cat_inflows = {k: round(v, 2) for k, v in cat_inflow.items() if v > 0}
     positive_sector_sum = sum(positive_cat_inflows.values())
@@ -221,6 +289,7 @@ def evaluate_market_regime(
         "top_sector_category": top_sector_cat,
         "top_sector_concentration_pct": top_sector_share_pct,
         "sector_items": sector_items,
+        "theme_summary": theme_summary,
         "cross_border_count": len(cross_items),
         "avg_cross_border_premium_pct": avg_cross_prem,
         "max_cross_border_premium_pct": max_cross_prem,

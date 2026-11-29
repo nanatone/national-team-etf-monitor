@@ -10,16 +10,26 @@ def _n(v: Optional[float], d: int = 1, sign: bool = False, suf: str = "") -> str
 
 
 def _short(name: str) -> str:
-    for w in ("华泰柏瑞", "易方达", "华夏", "南方", "嘉实", "国泰", "国联安", "博时"):
+    for w in ("华泰柏瑞", "易方达", "华夏", "南方", "嘉实", "国泰", "国联安", "博时", "华宝", "富国", "鹏华", "银华"):
         name = name.replace(w, "")
     return name
 
 
+PLAIN_TITLES: Dict[str, str] = {
+    "RULE_PRIMARY_FLOW": "宽基 ETF 资金进出与连续性",
+    "RULE_SIZE_ROTATION": "大盘股 vs 中小盘，钱流向哪边",
+    "RULE_TAIL_PULSE": "尾盘 30 分钟成交核验",
+    "RULE_DIVERGENCE_TRAP": "大涨但份额减少排雷",
+    "RULE_RISK_GATE": "价格位置与两融杠杆",
+    "RULE_QDII_SPREAD": "美股 ETF 溢价高，是不是资金外逃",
+}
+
+
 PLAIN_DEFS: Dict[str, str] = {
     "RULE_PRIMARY_FLOW": (
-        "ETF每天会增发或回收份额：份额变多＝有人拿钱申购（新钱进来），变少＝有人赎回（钱出去）。"
-        "这里把「份额变化 × 净值」加总成「净申购」。它是所有买家的合计（含机构、做市商、散户通过的申购），"
-        "不能直接等同于“国家队”。"
+        "看 10 只核心宽基 ETF 今天一共净流入/流出多少钱，以及是不是连续多天净流入。"
+        "份额变多＝有人拿钱申购（新钱进来），变少＝有人赎回（钱出去）。"
+        "这是所有买家的合计，不能直接等同于“国家队”。"
     ),
     "RULE_SIZE_ROTATION": "比较大盘股ETF（沪深300+上证50）和中小盘ETF（中证500+中证1000）谁吸到的新钱更多，看资金偏好哪一类。",
     "RULE_QDII_SPREAD": (
@@ -87,18 +97,41 @@ def build_plain_layers(
         })
 
     if m_pctl is not None:
+        m_min = margin_history.get("min_1y_yi")
+        m_max = margin_history.get("max_1y_yi")
+        m_dt = (margin_history.get("latest") or {}).get("trade_date") or ""
+        m_dt_lbl = f"{m_dt[4:6]}-{m_dt[6:]}" if len(m_dt) == 8 else m_dt
+        m_chg5 = margin_history.get("chg_5d_yi")
+        mkt_cap_t = ma.get("mkt_cap_trillion")
+        m_cap_pct = (
+            round(m_latest / (mkt_cap_t * 10000.0) * 100.0, 2)
+            if (m_latest and mkt_cap_t and mkt_cap_t > 0)
+            else None
+        )
+        drop_from_max = (
+            round((m_max - m_latest) / m_max * 100.0, 0)
+            if (m_latest and m_max and m_max > 0)
+            else None
+        )
         if m_pctl <= 40 and (m_vs20 is None or m_vs20 <= 0):
-            v, st = "借钱炒股的资金不多，杠杆低于近期平均（不拥挤）", "bullish"
+            st = "bullish"
             favorable += 1
+            v = (
+                f"排在近1年第{m_pctl:.1f}%位置（比近1年高点{_n(m_max, 0)}亿回落约{_n(drop_from_max, 0)}%、近5日{_n(m_chg5, 0, True, '亿')}），"
+                "杠杆压力不大。注意：这只是“近1年低位”，并非历史零杠杆（完整走势与每日流水见 Tab 2）。"
+            )
         elif m_pctl >= 85:
-            v, st = "借钱炒股的资金很多，杠杆偏拥挤", "danger"
+            st = "danger"
+            v = f"排在近1年第{m_pctl:.1f}%高位（接近1年高点{_n(m_max, 0)}亿），借钱炒股较拥挤（走势与流水见 Tab 2）。"
         else:
-            v, st = "杠杆处于中等水平", "neutral"
+            st = "neutral"
+            v = f"处在近1年中间位置（1年区间{_n(m_min, 0)}~{_n(m_max, 0)}亿，走势与流水见 Tab 2）。"
+        cap_tag = f"、占沪深总市值{m_cap_pct:.2f}%" if m_cap_pct is not None else ""
         gate.append({
             "name": "两融余额（借钱买股票的总额）",
-            "plain": "融资融券余额越高，说明借钱炒股的人越多、市场越拥挤；下跌时容易被迫平仓放大跌幅。",
-            "value": f"{_n(m_latest, 0)}亿元（较20日均{_n(m_vs20, 2, True, '%')}）",
-            "window": f"近{m_win}个交易日(约1年)",
+            "plain": "融资融券余额越高，说明借钱炒股的人越多。注：两融数据比行情晚1天公布，且这里只与过去1年对比。",
+            "value": f"{_n(m_latest, 0)}亿元（较20日均{_n(m_vs20, 2, True, '%')}{cap_tag}）",
+            "window": f"近{m_win}日(1年区间 {_n(m_min, 0)}~{_n(m_max, 0)}亿，截至{m_dt_lbl})",
             "pctl": m_pctl, "verdict": v, "status": st,
         })
 
@@ -157,7 +190,9 @@ def build_plain_layers(
         "这类指标只回答“现在贵不贵、拥不拥挤”，不能预测明天涨跌；偏有利＝下跌风险相对可控，不等于马上上涨。"
     )
 
-    # ---------------- 2. 大涨但份额减少核验表（含金额占比，避免噪音误判） ----------------
+    # ---------------- 2. 大涨但份额减少核验表（含总规模、占规模%、同赛道多家一致性） ----------------
+    theme_summary = regime.get("theme_summary") or []
+    theme_map = {t["theme"]: t for t in theme_summary}
     div_rows: List[Dict[str, Any]] = []
     rising_ok: List[str] = []
     for grp, items in (("宽基", signals), ("行业", sectors)):
@@ -169,23 +204,43 @@ def build_plain_layers(
                 rising_ok.append(f"{_short(it['name'])}({pct:+.1f}%/{inf:+.1f}亿)")
             if pct >= 2.0 and inf < 0:
                 ratio = inf / amt * 100.0 if amt else None
-                big = inf <= -10.0 or (ratio is not None and ratio <= -8.0)
+                aum = it.get("aum_yi")
+                sh_pct = it.get("share_change_pct")
+                cat = it.get("category") or ""
+                # Materiality guard: require >= 1亿 absolute outflow AND (<= -10亿 or <= -8% of daily turnover)
+                big = inf <= -1.0 and (inf <= -10.0 or (ratio is not None and ratio <= -8.0))
                 share_yi = (it.get("share_change_wan") or 0.0) / 1e4
+                peer_obj = theme_map.get(cat) if grp == "行业" else None
+                if peer_obj and peer_obj.get("etf_count", 0) >= 2:
+                    peer_note = (
+                        f"{cat} {peer_obj['consistency']}（合计{_n(peer_obj.get('total_inflow_yi'), 1, True, '亿')}，"
+                        f"占总规模{_n(peer_obj.get('total_aum_yi'), 0, False, '亿')}的{_n(peer_obj.get('inflow_pct_aum'), 2, True, '%')}）"
+                    )
+                    peer_tone = peer_obj.get("tone", "neutral")
+                elif grp == "宽基":
+                    peer_note = f"宽基龙头单只规模{_n(aum, 0, False, '亿')}（份额变化{_n(sh_pct, 2, True, '%')}）"
+                    peer_tone = "warning" if big else "neutral"
+                else:
+                    peer_note = "暂无同行对照"
+                    peer_tone = "neutral"
+
                 if big:
+                    aum_part = f"、占自身总规模约{abs(sh_pct):.1f}%" if sh_pct is not None else ""
                     verdict = (
-                        f"价格大涨，基金份额却明显减少：有人在高位把份额还给基金公司、换回现金。"
-                        f"这笔赎回占当天成交额约{abs(ratio):.0f}%，不算小。不宜追高。"
+                        f"价格大涨但份额明显减少（赎回占成交额约{abs(ratio) if ratio is not None else 0:.0f}%{aum_part}），不宜追高。"
                     )
                 else:
+                    aum_part = f"、仅占自身规模约{abs(sh_pct):.2f}%" if sh_pct is not None else ""
                     verdict = (
-                        f"份额略有减少，但金额只占当天成交额约{abs(ratio) if ratio is not None else 0:.1f}%，量很小，"
-                        "可能只是正常进出，不足以据此下结论。"
+                        f"赎回金额偏小（{inf:+.2f}亿{aum_part}），可能是正常进出，单看这只不足以下结论。"
                     )
                 div_rows.append({
-                    "group": grp, "ts_code": it["ts_code"], "name": it["name"],
-                    "pct_chg": pct, "share_change_yi": round(share_yi, 2), "inflow_yi": inf,
+                    "group": grp, "category": cat, "ts_code": it["ts_code"], "name": it["name"],
+                    "aum_yi": aum, "pct_chg": pct, "share_change_yi": round(share_yi, 2),
+                    "share_change_pct": sh_pct, "inflow_yi": inf,
                     "amount_yi": amt, "inflow_over_amount_pct": round(ratio, 1) if ratio is not None else None,
                     "inflow_5d_yi": it.get("inflow_5d_yi"),
+                    "peer_note": peer_note, "peer_tone": peer_tone,
                     "level": "显著" if big else "轻微", "verdict": verdict,
                 })
     div_rows.sort(key=lambda r: (r["level"] != "显著", r["inflow_yi"]))
@@ -270,15 +325,17 @@ def build_plain_layers(
         },
     ]
 
-    # ---------------- 5. 规则卡片（仅保留不与上面表格重复的三条）+ 白话定义 ----------------
+    # ---------------- 5. 规则卡片（白话标题 + 定义，保持6条结构兼容） ----------------
     rules: List[Dict[str, Any]] = []
     for r in base_rules:
         rr = dict(r)
+        if r["id"] in PLAIN_TITLES:
+            rr["dimension"] = PLAIN_TITLES[r["id"]]
         rr["plain"] = PLAIN_DEFS.get(r["id"], "")
         rr["headline"] = f"{r.get('current_reading', '')} → {r.get('status_label', '')}"
         rules.append(rr)
 
-    # ---------------- 6. 白话晨报（无硬编码数字、不下绝对结论） ----------------
+    # ---------------- 6. 白话晨报（直接报盘后核对结果，不写教程、不下绝对结论） ----------------
     big_names = "、".join(_short(r["name"]) for r in div_rows if r["level"] == "显著") or "暂无"
     smid = None
     rows_cat = [r for r in (category_matrix.get("rows") or []) if r.get("total_yi") is not None]
@@ -290,24 +347,43 @@ def build_plain_layers(
         large = None
     aligned = favorable >= 3 and (inflow_5d or 0) > 0
     why = (
-        "位置偏低、杠杆不高、近5日ETF有净流入，三者方向一致，所以倾向参与；但这是概率判断，不是保证。"
+        "位置偏低、杠杆低于近1年均值、近5日宽基ETF有净流入，三者方向一致，所以倾向参与；但这是概率判断，不是保证。"
         if aligned
         else "几项信号方向不一致，所以不重仓、不追涨，等信号更清晰。"
     )
+
+    # Direct post-close tail verification result (no manual checking needed)
+    if not tail_rows:
+        tail_result_line = f"尾盘自动核对结果：全部 {normal_cnt} 只核心宽基尾盘成交正常，无异常异动。"
+    elif any(r["level"] == "待确认" for r in tail_rows):
+        names_t = "、".join(_short(r["name"]) for r in tail_rows)
+        tail_result_line = f"尾盘盘中快照：{names_t} 尾盘放量，系统将在今晚 20:00 自动拉取份额对账，无需手动查。"
+    else:
+        parts_t = []
+        for r in tail_rows:
+            nm = _short(r["name"])
+            if r["level"] == "不可信":
+                parts_t.append(f"{nm}尾盘放量{_n(r['tail_volume_ratio'], 1)}倍但全天净流出{_n(abs(r['inflow_yi'] or 0), 1)}亿（已判不可信）")
+            elif r["level"] == "待观察":
+                parts_t.append(f"{nm}尾盘放量且净申购{_n(r['inflow_yi'], 1, True, '亿')}（仅对比了{r['baseline_days']}天基线，暂待观察）")
+            else:
+                parts_t.append(f"{nm}尾盘放量且净申购{_n(r['inflow_yi'], 1, True, '亿')}（较可信）")
+        tail_result_line = f"尾盘自动核对结果（已对账）：{'；'.join(parts_t)}；其余{normal_cnt}只尾盘正常。"
+
     top_buy = [s for s in signals if (s.get("est_net_inflow_yi") or 0) > 0][:3]
     buy_names = "、".join(f"{_short(s['name'])}({s['est_net_inflow_yi']:+.0f}亿)" for s in top_buy) or "暂无"
     morning = {
         "trading_perspective": {
             "title": f"【今日结论】{stance.split('（')[0] or '均衡'}：权益约{eq}%，现金约{cash}%",
             "core_marginal_change": "\n".join([
-                f"估值位置：宽基价格处于近1年{_n(pctl, 0, False, '%')}分位；沪深总市值÷M2＝{_n(cap_m2, 3)}（12年分位{_n(cap_pctl, 0, False, '%')}）；两融近1年分位{_n(m_pctl, 0, False, '%')}。",
+                f"估值位置：宽基价格处于近1年{_n(pctl, 0, False, '%')}分位；沪深总市值÷M2＝{_n(cap_m2, 3)}（12年分位{_n(cap_pctl, 0, False, '%')}）；两融{_n(m_latest, 0)}亿（近1年分位{_n(m_pctl, 1, False, '%')}，较20日均{_n(m_vs20, 1, True, '%')}）。",
                 f"政策态度：{(top_pol.get('title') or '暂无')[:40]}。",
                 f"ETF资金：核心宽基近5日净申购{_n(inflow_5d, 0, True, '亿')}，其中中证500+1000今日{_n(smid, 0, True, '亿')}、沪深300+50今日{_n(large, 0, True, '亿')}。",
             ]),
             "transmission_logic": "\n".join([
                 f"为什么这样判断：{why}",
-                f"要避开什么：{big_names}（价格大涨但份额明显减少）。金额小的不算。",
-                "尾盘信号怎么看：尾盘成交多只说明“有人在买卖”，不一定是买入。必须晚上看份额：增加才算新钱，减少不算。",
+                f"要避开什么：{big_names}（大涨且份额明显减少，同赛道多家交叉核验见下表）；金额小的不算。",
+                tail_result_line,
             ]),
             "action_instructions": [
                 f"仓位：权益约{eq}%、现金约{cash}%（按规则算出的参考）。",
@@ -355,7 +431,13 @@ def build_plain_layers(
         "logic_chain": logic_chain,
         "gate_panel": gate,
         "gate_verdict": gate_verdict,
-        "divergence_table": {"rows": div_rows, "rising_confirmed": rising_ok, "n_significant": n_big, "n_mild": n_mild},
+        "divergence_table": {
+            "rows": div_rows,
+            "theme_cards": theme_summary,
+            "rising_confirmed": rising_ok,
+            "n_significant": n_big,
+            "n_mild": n_mild,
+        },
         "tail_check": {"rows": tail_rows, "normal_count": normal_cnt},
         "hard_rules": rules,
         "morning_reports": morning,
