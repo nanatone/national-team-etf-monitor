@@ -68,15 +68,19 @@ jobs:
           SMTP_TO: ${{ secrets.SMTP_TO }}
         run: |
           TODAY=$(TZ='Asia/Shanghai' date +%Y%m%d)
+          DB_INFO=$(python -c "from pathlib import Path; from src.storage import ETFStorage; p=Path('data/etf_monitor.db'); s=ETFStorage(p).get_stats() if p.exists() else {'daily_rows':0,'etf_top10_rows':0}; print(f\"{s['daily_rows']},{s['etf_top10_rows']}\")")
+          DAILY_CNT=$(echo "$DB_INFO" | cut -d',' -f1)
+          TOP10_CNT=$(echo "$DB_INFO" | cut -d',' -f2)
           if [ "${{ github.event.inputs.mode }}" = "sync-etf-pdf" ]; then
             python scripts/run_monitor.py --mode sync-etf-pdf --date "$TODAY"
           elif [ "${{ github.event.inputs.mode }}" = "sdk-intraday" ] || [ "${{ github.event.schedule }}" = "56 6 * * 1-5" ]; then
-            python scripts/run_monitor.py --mode backfill-intraday --date "$TODAY"
+            if [ "$DAILY_CNT" -lt 3000 ]; then
+              python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback 365 --with-intraday --with-holdings --with-etf-pdf --no-export-web
+            else
+              python scripts/run_monitor.py --mode backfill-intraday --date "$TODAY" --no-export-web
+            fi
             python scripts/run_monitor.py --mode sdk-intraday --date "$TODAY" --snapshot-time 14:55 --notify
           else
-            DB_INFO=$(python -c "from pathlib import Path; from src.storage import ETFStorage; p=Path('data/etf_monitor.db'); s=ETFStorage(p).get_stats() if p.exists() else {'daily_rows':0,'etf_top10_rows':0}; print(f\"{s['daily_rows']},{s['etf_top10_rows']}\")")
-            DAILY_CNT=$(echo "$DB_INFO" | cut -d',' -f1)
-            TOP10_CNT=$(echo "$DB_INFO" | cut -d',' -f2)
             LOOKBACK=45
             if [ "$DAILY_CNT" -lt 3000 ]; then
               LOOKBACK=365
