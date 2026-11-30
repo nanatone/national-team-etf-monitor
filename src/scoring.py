@@ -602,8 +602,13 @@ def evaluate_multi_day_trend(
     cum_inflow = round(sum(valid_vals), 2) if valid_vals else None
 
     streak = 0
+    started = False
     for item in reversed(series):
         v = item["net_inflow_yi"]
+        if v is None and not started:
+            # Ignore trailing unpublished share day (e.g. evening before next-morning SSE share release)
+            continue
+        started = True
         if v is not None and v > 0:
             streak += 1
         else:

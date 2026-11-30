@@ -2,10 +2,12 @@ name: Daily National Team ETF Monitor Auto-Update
 
 on:
   schedule:
-    # Mon-Fri 14:56 CST (06:56 UTC) — live intraday tail-30m pulse check
-    - cron: '56 6 * * 1-5'
-    # Mon-Fri 20:30 CST (12:30 UTC) — post-close EOD share confirmation + margin + web deploy
-    - cron: '30 12 * * 1-5'
+    # Mon-Fri 14:41 CST (06:41 UTC, off-peak minute) — intraday tail-30m pulse check (buffer for GitHub cron jitter)
+    - cron: '41 6 * * 1-5'
+    # Mon-Fri 19:17 CST (11:17 UTC, off-peak minute) — evening closing prices, tail backfill, valuation & policy update
+    - cron: '17 11 * * 1-5'
+    # Mon-Sat 09:17 CST (01:17 UTC, off-peak minute) — next-morning FINAL confirmation after SSE/SZSE ETF shares & margin finish publishing
+    - cron: '17 1 * * 1-6'
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +33,7 @@ concurrency:
 jobs:
   update-etf-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,28 +70,29 @@ jobs:
           SMTP_TO: ${{ secrets.SMTP_TO }}
         run: |
           TODAY=$(TZ='Asia/Shanghai' date +%Y%m%d)
-          DB_INFO=$(python -c "from pathlib import Path; from src.storage import ETFStorage; p=Path('data/etf_monitor.db'); s=ETFStorage(p).get_stats() if p.exists() else {'daily_rows':0,'etf_top10_rows':0}; print(f\"{s['daily_rows']},{s['etf_top10_rows']}\")")
+          DB_INFO=$(python -c "from pathlib import Path; from src.config import ALL_ETF_POOL; from src.storage import ETFStorage; p=Path('data/etf_monitor.db'); st=ETFStorage(p) if p.exists() else None; s=st.get_stats() if st else {'daily_rows':0,'etf_top10_rows':0}; min_etf=min((len(st.get_daily_history(e.ts_code,'29991231',limit=250)) for e in ALL_ETF_POOL), default=0) if st else 0; print(f\"{s['daily_rows']},{s['etf_top10_rows']},{min_etf}\")")
           DAILY_CNT=$(echo "$DB_INFO" | cut -d',' -f1)
           TOP10_CNT=$(echo "$DB_INFO" | cut -d',' -f2)
+          MIN_ETF_DAYS=$(echo "$DB_INFO" | cut -d',' -f3)
           if [ "${{ github.event.inputs.mode }}" = "sync-etf-pdf" ]; then
             python scripts/run_monitor.py --mode sync-etf-pdf --date "$TODAY"
-          elif [ "${{ github.event.inputs.mode }}" = "sdk-intraday" ] || [ "${{ github.event.schedule }}" = "56 6 * * 1-5" ]; then
-            if [ "$DAILY_CNT" -lt 3000 ]; then
+          elif [ "${{ github.event.inputs.mode }}" = "sdk-intraday" ] || [ "${{ github.event.schedule }}" = "41 6 * * 1-5" ]; then
+            if [ "$DAILY_CNT" -lt 3000 ] || [ "$MIN_ETF_DAYS" -lt 200 ]; then
               python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback 365 --with-intraday --with-holdings --with-etf-pdf --no-export-web
             else
               python scripts/run_monitor.py --mode backfill-intraday --date "$TODAY" --no-export-web
             fi
             python scripts/run_monitor.py --mode sdk-intraday --date "$TODAY" --snapshot-time 14:55 --notify
           else
-            LOOKBACK=45
-            if [ "$DAILY_CNT" -lt 3000 ]; then
+            LOOKBACK=35
+            if [ "$DAILY_CNT" -lt 3000 ] || [ "$MIN_ETF_DAYS" -lt 200 ]; then
               LOOKBACK=365
             fi
             EXTRA_FLAGS=""
             if [ "$TOP10_CNT" -eq 0 ] || [ "$(TZ='Asia/Shanghai' date +%u)" = "1" ]; then
-              EXTRA_FLAGS="--with-etf-pdf"
+              EXTRA_FLAGS="--with-holdings --with-etf-pdf"
             fi
-            python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback "$LOOKBACK" --with-intraday --with-holdings $EXTRA_FLAGS --notify
+            python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback "$LOOKBACK" --with-intraday $EXTRA_FLAGS --notify
           fi
       - name: Commit updated static web data
         if: github.event_name != 'push'

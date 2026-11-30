@@ -278,10 +278,12 @@ def build_plain_layers(
         })
 
     # ---------------- 4. 五步推导链（白话、全部动态数字） ----------------
+    shares_pending = inflow_1d is None
     top_pol = (policy_radar.get("items") or [{}])[0]
     eq, cash = allocation_plan.get("equity_target_pct"), allocation_plan.get("cash_reserve_pct")
     stance = allocation_plan.get("stance_label", "")
     flow_status = "bullish" if (inflow_5d or 0) > 0 else "danger"
+    today_flow_txt = "今日份额待公布(明早09:00前补齐)" if shares_pending else f"今日 {_n(inflow_1d, 0, True, '亿')}"
     logic_chain = [
         {
             "step": "① 现在便宜吗",
@@ -302,26 +304,26 @@ def build_plain_layers(
         {
             "step": "③ ETF有没有净流入",
             "question": "宽基ETF的份额是在增加还是减少？",
-            "reading": f"今日 {_n(inflow_1d, 0, True, '亿')} ｜ 近5日 {_n(inflow_5d, 0, True, '亿')}（连续{streak}天为正） ｜ 近20日 {_n(inflow_20d, 0, True, '亿')}（{pos20}/{tot20}天为正）",
-            "conclusion": "近5日净流入" if (inflow_5d or 0) > 0 else "近5日净流出",
+            "reading": f"{today_flow_txt} ｜ 近5日已公布 {_n(inflow_5d, 0, True, '亿')}（连续{streak}天为正） ｜ 近20日 {_n(inflow_20d, 0, True, '亿')}（{pos20}/{tot20}天为正）",
+            "conclusion": "近5日净流入(今日待补)" if (shares_pending and (inflow_5d or 0) > 0) else ("近5日净流入" if (inflow_5d or 0) > 0 else "近5日净流出"),
             "status": flow_status,
             "plain": "把ETF份额的变化折算成金额，是所有买家的合计，不能直接认定是国家队。",
         },
         {
             "step": "④ 上涨是真是假",
             "question": "大涨的品种有没有被人趁机赎回？",
-            "reading": f"大涨且份额明显减少 {n_big} 只；轻微减少 {n_mild} 只",
-            "conclusion": f"需回避 {n_big} 只" if n_big else "暂无显著背离",
-            "status": "warning" if n_big else "bullish",
-            "plain": "明细见《大涨却份额减少核验表》。金额很小的只作参考。",
+            "reading": "今日份额尚未公布，暂无法核验大涨赎回" if shares_pending else f"大涨且份额明显减少 {n_big} 只；轻微减少 {n_mild} 只",
+            "conclusion": "份额待公布" if shares_pending else (f"需回避 {n_big} 只" if n_big else "暂无显著背离"),
+            "status": "neutral" if shares_pending else ("warning" if n_big else "bullish"),
+            "plain": "上交所ETF份额通常次日早09:00前公布，明早09:17自动补齐；可右上角切回上一交易日查看完整核验。" if shares_pending else "明细见《大涨却份额减少核验表》。金额很小的只作参考。",
         },
         {
             "step": "⑤ 所以怎么做",
             "question": "综合以上，仓位怎么放？",
             "reading": f"权益约 {eq}% ｜ 现金约 {cash}%",
-            "conclusion": stance.split("（")[0] or "均衡",
+            "conclusion": (stance.split("（")[0] or "均衡") + ("(待份额)" if shares_pending else ""),
             "status": "neutral",
-            "plain": "仓位是按规则算出的参考，不是预测，也不构成投资建议。",
+            "plain": "今日份额尚未公布，暂按均衡参考仓位，明早补齐后自动更新（不构成投资建议）。" if shares_pending else "仓位是按规则算出的参考，不是预测，也不构成投资建议。",
         },
     ]
 
@@ -338,13 +340,17 @@ def build_plain_layers(
     # ---------------- 6. 白话晨报（直接报盘后核对结果，不写教程、不下绝对结论） ----------------
     big_names = "、".join(_short(r["name"]) for r in div_rows if r["level"] == "显著") or "暂无"
     smid = None
+    large = None
+    cat_day_label = "今日"
     rows_cat = [r for r in (category_matrix.get("rows") or []) if r.get("total_yi") is not None]
     if rows_cat:
-        bc = rows_cat[-1].get("by_category") or {}
+        last_cat_row = rows_cat[-1]
+        bc = last_cat_row.get("by_category") or {}
         smid = (bc.get("中证500") or 0) + (bc.get("中证1000") or 0)
         large = (bc.get("沪深300") or 0) + (bc.get("上证50") or 0)
-    else:
-        large = None
+        last_cat_dt = str(last_cat_row.get("trade_date") or "")
+        if last_cat_dt and last_cat_dt != str(broad.get("trade_date") or ""):
+            cat_day_label = f"最近已公布日({last_cat_dt[4:6]}-{last_cat_dt[6:]})"
     aligned = favorable >= 3 and (inflow_5d or 0) > 0
     why = (
         "位置偏低、杠杆低于近1年均值、近5日宽基ETF有净流入，三者方向一致，所以倾向参与；但这是概率判断，不是保证。"
@@ -357,7 +363,7 @@ def build_plain_layers(
         tail_result_line = f"尾盘自动核对结果：全部 {normal_cnt} 只核心宽基尾盘成交正常，无异常异动。"
     elif any(r["level"] == "待确认" for r in tail_rows):
         names_t = "、".join(_short(r["name"]) for r in tail_rows)
-        tail_result_line = f"尾盘盘中快照：{names_t} 尾盘放量，系统将在今晚 20:00 自动拉取份额对账，无需手动查。"
+        tail_result_line = f"尾盘盘中快照：{names_t} 尾盘放量，待交易所公布份额后系统自动对账，无需手动查。"
     else:
         parts_t = []
         for r in tail_rows:
@@ -372,22 +378,37 @@ def build_plain_layers(
 
     top_buy = [s for s in signals if (s.get("est_net_inflow_yi") or 0) > 0][:3]
     buy_names = "、".join(f"{_short(s['name'])}({s['est_net_inflow_yi']:+.0f}亿)" for s in top_buy) or "暂无"
+    avoid_line = (
+        "要避开什么：今日 ETF 份额尚未由交易所公布（上交所通常次日早 09:00 前发布），大涨赎回核验明早 09:17 自动补齐；可右上角切回上一交易日查看完整核验。"
+        if shares_pending
+        else f"要避开什么：{big_names}（大涨且份额明显减少，同赛道多家交叉核验见下表）；金额小的不算。"
+    )
+    focus_line = (
+        "关注：今日份额尚未公布，明早 09:17 自动补齐后更新宽基净申购排行（目前收盘行情、估值与尾盘数据已是今日最新）。"
+        if shares_pending
+        else f"关注：今日净申购靠前的宽基——{buy_names}。"
+    )
+    advisory_risk = (
+        "要提醒的风险：今日收盘行情已更新，但交易所 ETF 份额通常次日早盘前才全部公布，具体资金申赎明早自动补齐。"
+        if shares_pending
+        else f"要提醒的风险：{big_names}等品种当天大涨但份额减少，追高要谨慎。"
+    )
     morning = {
         "trading_perspective": {
-            "title": f"【今日结论】{stance.split('（')[0] or '均衡'}：权益约{eq}%，现金约{cash}%",
+            "title": f"【今日结论】{stance.split('（')[0] or '均衡'}：权益约{eq}%，现金约{cash}%" + ("（收盘行情已更·份额明早补齐）" if shares_pending else ""),
             "core_marginal_change": "\n".join([
                 f"估值位置：宽基价格处于近1年{_n(pctl, 0, False, '%')}分位；沪深总市值÷M2＝{_n(cap_m2, 3)}（12年分位{_n(cap_pctl, 0, False, '%')}）；两融{_n(m_latest, 0)}亿（近1年分位{_n(m_pctl, 1, False, '%')}，较20日均{_n(m_vs20, 1, True, '%')}）。",
                 f"政策态度：{(top_pol.get('title') or '暂无')[:40]}。",
-                f"ETF资金：核心宽基近5日净申购{_n(inflow_5d, 0, True, '亿')}，其中中证500+1000今日{_n(smid, 0, True, '亿')}、沪深300+50今日{_n(large, 0, True, '亿')}。",
+                f"ETF资金：核心宽基近5日已公布净申购{_n(inflow_5d, 0, True, '亿')}，其中{cat_day_label}中证500+1000为{_n(smid, 0, True, '亿')}、沪深300+50为{_n(large, 0, True, '亿')}。",
             ]),
             "transmission_logic": "\n".join([
                 f"为什么这样判断：{why}",
-                f"要避开什么：{big_names}（大涨且份额明显减少，同赛道多家交叉核验见下表）；金额小的不算。",
+                avoid_line,
                 tail_result_line,
             ]),
             "action_instructions": [
-                f"仓位：权益约{eq}%、现金约{cash}%（按规则算出的参考）。",
-                f"关注：今日净申购靠前的宽基——{buy_names}。",
+                f"仓位：权益约{eq}%、现金约{cash}%（按规则算出的参考{'；今日份额明早补齐后自动复核' if shares_pending else ''}）。",
+                focus_line,
                 "什么情况说明判断错了：若核心宽基连续2天合计净流出超过30亿，说明新钱在撤，应降低仓位。",
             ],
         },
@@ -395,8 +416,8 @@ def build_plain_layers(
             "title": "【给客户的白话版】先看位置，再看资金，不追暴涨",
             "core_marginal_change": "\n".join([
                 f"现在贵不贵：按近1年价格、杠杆和估值指标，{favorable}/4项偏有利，意思是“不算贵、不太拥挤”。",
-                f"资金有没有进来：核心宽基ETF近5日份额增加，折合约{_n(inflow_5d, 0, True, '亿')}元。",
-                f"要提醒的风险：{big_names}等品种当天大涨但份额减少，追高要谨慎。",
+                f"资金有没有进来：核心宽基ETF近5日已公布份额增加，折合约{_n(inflow_5d, 0, True, '亿')}元。",
+                advisory_risk,
             ]),
             "transmission_logic": (
                 "怎么理解：这套数据只能说明“位置不贵+有资金流入”，不能保证上涨。"
@@ -415,15 +436,16 @@ def build_plain_layers(
     if high_prem:
         avoid.append(f"溢价≥10%的跨境ETF（{'、'.join(high_prem)}），买入等于多付溢价")
     playbook = {
-        "focus": f"{stance.split('（')[0] or '均衡'}：权益约{eq}%；优先看今日净申购靠前的宽基（{buy_names}），分批而非追涨。",
-        "avoid": "；".join(avoid) or "暂无需要特别回避的品种；仍需等盘后份额确认再加仓。",
+        "focus": f"{stance.split('（')[0] or '均衡'}：权益约{eq}%；" + ("今日收盘行情已更新，份额明早补齐后自动复核。" if shares_pending else f"优先看今日净申购靠前的宽基（{buy_names}），分批而非追涨。"),
+        "avoid": "；".join(avoid) or ("今日份额待明早公布；仍需等份额确认再追高。" if shares_pending else "暂无需要特别回避的品种；仍需等盘后份额确认再加仓。"),
         "red_lines": "判断错了的信号：核心宽基连续2天合计净流出超30亿；或价格升至近1年85%以上且两融明显抬升。",
     }
 
+    badge_flow = "宽基今日份额待公布(明早补齐)" if shares_pending else f"宽基今日{_n(inflow_1d, 0, True, '亿')}"
     regime_badge = (
-        f"市值/M2 {_n(cap_m2, 2)}（12年分位{_n(cap_pctl, 0, False, '%')}） · 宽基今日{_n(inflow_1d, 0, True, '亿')} · 近5日{_n(inflow_5d, 0, True, '亿')}"
+        f"市值/M2 {_n(cap_m2, 2)}（12年分位{_n(cap_pctl, 0, False, '%')}） · {badge_flow} · 近5日{_n(inflow_5d, 0, True, '亿')}"
         if cap_m2 is not None
-        else f"宽基1年分位{_n(pctl, 0, False, '%')} · 今日{_n(inflow_1d, 0, True, '亿')} · 近5日{_n(inflow_5d, 0, True, '亿')}"
+        else f"宽基1年分位{_n(pctl, 0, False, '%')} · {badge_flow} · 近5日{_n(inflow_5d, 0, True, '亿')}"
     )
 
     return {
@@ -437,6 +459,7 @@ def build_plain_layers(
             "rising_confirmed": rising_ok,
             "n_significant": n_big,
             "n_mild": n_mild,
+            "shares_pending": shares_pending,
         },
         "tail_check": {"rows": tail_rows, "normal_count": normal_cnt},
         "hard_rules": rules,

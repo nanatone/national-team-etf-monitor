@@ -515,7 +515,7 @@ function renderDecision(snap) {
       </div>
       <div class="table-wrap"><table>
         <thead><tr><th>ETF / 赛道</th><th class="num">总规模</th><th class="num">今日涨幅</th><th class="num">份额变化(占规模)</th><th class="num">折合金额(占成交)</th><th class="num">近5日净申购</th><th>同赛道多家一致性</th><th>判断</th></tr></thead>
-        <tbody>${divRows || '<tr><td colspan="8">今日没有“大涨且份额减少”的品种</td></tr>'}</tbody>
+        <tbody>${divRows || (div.shares_pending ? '<tr><td colspan="8" style="color:var(--muted);">今日 ETF 份额尚未由交易所公布（上交所通常次日早 09:00 前发布），明早 09:17 自动核验；可右上角切换至上一交易日查看完整结果。</td></tr>' : '<tr><td colspan="8">今日没有“大涨且份额减少”的品种</td></tr>')}</tbody>
       </table></div>
       <div class="section-sub" style="margin-top:6px;">局限：只能看出“钱出去了”，看不出具体是谁赎回；金额小于 1 亿或占成交/规模比例很小的只标“轻微”。</div>
     </div>
