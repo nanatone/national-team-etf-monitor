@@ -253,6 +253,14 @@ DASHBOARD_TEMPLATE = r"""<!DOCTYPE html>
     font-size: 13px; margin: 6px 0;
   }
   .sync-btn-bound { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--green); }
+  .dt-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: calc(11.5px * var(--font-scale)); font-weight: 700;
+    color: var(--text-sec); background: var(--subcard); border: 1px solid var(--border-strong);
+    border-radius: 7px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; white-space: nowrap;
+  }
+  .dt-tag-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--amber); }
 
   @media (max-width: 1220px) {
     .chain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -367,6 +375,19 @@ const fmt = (v, s='', sign=false, digits=2) => (v === null || v === undefined ||
 const clsNum = (v) => (v === null || v === undefined || Number(v) === 0) ? '' : (Number(v) > 0 ? 'pos' : 'neg');
 const hmClass = (v) => (v === null || v === undefined) ? '' : (v >= 20 ? 'hm-strong-in' : (v > 0 ? 'hm-mild-in' : (v <= -20 ? 'hm-strong-out' : (v < 0 ? 'hm-mild-out' : ''))));
 const badgeByStatus = (st) => st === 'bullish' ? 'b-bull' : (st === 'warning' ? 'b-warn' : (st === 'danger' ? 'b-high' : 'b-info'));
+const fmtDt = (d) => {
+  const s = String(d || '').trim();
+  return /^\d{8}$/.test(s) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : (s || '-');
+};
+const dtTag = (txt, warn=false) => `<span class="dt-tag${warn ? ' dt-tag-warn' : ''}">data_dt: ${esc(txt)}</span>`;
+const flowDtText = (dd) => {
+  const dDt = fmtDt(dd.daily_dt);
+  const sDt = fmtDt(dd.share_dt);
+  if (dd.share_pending || (dd.share_dt && dd.daily_dt && dd.share_dt !== dd.daily_dt)) {
+    return { txt: `行情 ${dDt} ｜ 份额 ${sDt}(今日待公布)`, warn: true };
+  }
+  return { txt: dDt, warn: false };
+};
 
 let STATIC_STORE = null;
 let CURRENT_SNAP = null;
@@ -549,13 +570,18 @@ function renderDecision(snap) {
 
   const activeRep = UI.reportView === 'trading' ? (mr.trading_perspective || {}) : (mr.advisory_perspective || {});
   const copyPayload = encodeURIComponent(`${activeRep.title || ''}\n\n${activeRep.core_marginal_change || ''}\n\n${activeRep.transmission_logic || ''}\n\n${(activeRep.action_instructions || []).join('\n')}`);
+  const dd = snap.data_dates || { daily_dt: snap.trade_date };
+  const fdt = flowDtText(dd);
+  const tailDt = dd.share_pending
+    ? { txt: `尾盘 ${fmtDt(dd.intraday_dt || dd.daily_dt)} ｜ 份额 ${fmtDt(dd.share_dt)}(今日待公布)`, warn: true }
+    : { txt: fmtDt(dd.intraday_dt || dd.daily_dt), warn: false };
 
   document.getElementById('tab-decision').innerHTML = `
     <div class="section-box" style="border-left:5px solid var(--accent);">
       <div class="section-head">
         <div>
           <div class="eyebrow">结论先行 · 五步推导</div>
-          <h2 class="section-title">${esc(activeRep.title || '今日结论')}</h2>
+          <h2 class="section-title">${esc(activeRep.title || '今日结论')}${dtTag(fdt.txt, fdt.warn)}</h2>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <div class="btn-group">
@@ -579,7 +605,7 @@ function renderDecision(snap) {
       <div class="section-head">
         <div>
           <div class="eyebrow">第一步证据 · 现在便宜吗</div>
-          <h2 class="section-title">估值与杠杆总表（每一行：数字 + 位置 + 结论）</h2>
+          <h2 class="section-title">估值与杠杆总表（每一行：数字 + 位置 + 结论）${dtTag(`行情/估值 ${fmtDt(dd.macro_dt || dd.daily_dt)} ｜ 两融 ${fmtDt(dd.margin_dt)}`)}</h2>
           <div class="section-sub">${esc(br.gate_verdict || '')}</div>
         </div>
       </div>
@@ -591,7 +617,7 @@ function renderDecision(snap) {
 
     <div class="section-box">
       <div class="section-head">
-        <div><div class="eyebrow">第二步证据 · 政策态度</div><h2 class="section-title">近期重大政策原文要点</h2></div>
+        <div><div class="eyebrow">第二步证据 · 政策态度</div><h2 class="section-title">近期重大政策原文要点${dtTag(`最新政策 ${fmtDt(dd.policy_dt)}`)}</h2></div>
         <span class="section-sub">政策只提供背景；是否有资金响应，看下方ETF份额数据</span>
       </div>
       <div class="grid-3">${pCards || '<div style="color:var(--muted)">暂无记录</div>'}</div>
@@ -601,7 +627,7 @@ function renderDecision(snap) {
       <div class="section-head">
         <div>
           <div class="eyebrow">第四步核验 · 大涨是不是被人趁机赎回（含规模与同赛道多家对照）</div>
-          <h2 class="section-title">大涨却份额减少核验表（显著 ${div.n_significant || 0} 只 · 轻微 ${div.n_mild || 0} 只）</h2>
+          <h2 class="section-title">大涨却份额减少核验表（显著 ${div.n_significant || 0} 只 · 轻微 ${div.n_mild || 0} 只）${dtTag(fdt.txt, fdt.warn)}</h2>
           <div class="section-sub">防小体量误导：每行同时展示<strong>基金总规模、占自身规模%、以及同赛道不同基金公司是否一致</strong>（完整7大赛道汇总表见 Tab 3）。同期涨且份额增加的：${esc((div.rising_confirmed || []).join('、') || '无')}</div>
         </div>
       </div>
@@ -616,7 +642,7 @@ function renderDecision(snap) {
       <div class="section-head">
         <div>
           <div class="eyebrow">第四步核验 · 尾盘成交放大可信吗（系统已自动对账）</div>
-          <h2 class="section-title">尾盘30分钟核验表（其余${tail.normal_count || 0}只尾盘正常）</h2>
+          <h2 class="section-title">尾盘30分钟核验表（其余${tail.normal_count || 0}只尾盘正常）${dtTag(tailDt.txt, tailDt.warn)}</h2>
           <div class="section-sub">系统已自动将 14:30–14:55 尾盘成交与盘后交易所份额对账，直接看最右列判断结果即可（盘中 14:55 快照会标“待确认”，今晚 20:00 自动更新，无需手动查）。</div>
         </div>
       </div>
@@ -628,7 +654,7 @@ function renderDecision(snap) {
 
     <div class="section-box" style="margin-bottom:0;">
       <div class="section-head">
-        <div><div class="eyebrow">补充：资金偏好与跨境</div><h2 class="section-title">资金流向、大小盘偏好与美股ETF溢价</h2></div>
+        <div><div class="eyebrow">补充：资金偏好与跨境</div><h2 class="section-title">资金流向、大小盘偏好与美股ETF溢价${dtTag(fdt.txt, fdt.warn)}</h2></div>
       </div>
       <div class="grid-3">${rulesHtml}</div>
     </div>
@@ -860,6 +886,11 @@ function renderBroad(snap) {
   </tr>`).join('');
 
   const landmarksStr = (ma.landmarks || []).map(l => `${l.label}:${l.cap_m2_ratio}`).join(' ｜ ');
+  const dd = snap.data_dates || { daily_dt: snap.trade_date };
+  const fdt = flowDtText(dd);
+  const subDt = UI.broadSubMatrix === 'cat10d'
+    ? dtTag(`份额 ${fmtDt(dd.share_dt)}`, Boolean(dd.share_pending))
+    : dtTag(`尾盘 ${fmtDt(dd.intraday_dt || dd.daily_dt)}`);
 
   document.getElementById('tab-broad').innerHTML = `
     <div class="spec-bar">
@@ -871,7 +902,7 @@ function renderBroad(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">2015–2026（12年）沪深总市值 / M2 历史坐标图</h2>
+            <h2 class="section-title">2015–2026（12年）沪深总市值 / M2 历史坐标图${dtTag(fmtDt(dd.macro_dt || dd.daily_dt))}</h2>
             <div class="section-sub">${esc(ma.cap_m2_verdict || '')}</div>
           </div>
         </div>
@@ -881,7 +912,7 @@ function renderBroad(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">近 ${t20.days || 20} 日宽基一级净申购(柱) × 沪深300价格(橙线)共振图</h2>
+            <h2 class="section-title">近 ${t20.days || 20} 日宽基一级净申购(柱) × 沪深300价格(橙线)共振图${dtTag(fdt.txt, fdt.warn)}</h2>
             <div class="section-sub">20日累计 <strong>${esc(fmt(t20.cum_20d_inflow_yi, '亿元', true, 1))}</strong>（${t20.positive_days_20d || 0}/${t20.total_valid_days_20d || 0} 天净流入）</div>
           </div>
           <div class="btn-group">
@@ -896,7 +927,7 @@ function renderBroad(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">10 只核心宽基 ETF 一手申赎、尾盘脉冲与 1 年分位全维表</h2>
+          <h2 class="section-title">10 只核心宽基 ETF 一手申赎、尾盘脉冲与 1 年分位全维表${dtTag(fdt.txt, fdt.warn)}</h2>
           <div class="section-sub">右侧近10日曲线虚线为10日前基准价；收盘1Y分位 ≤25% 绿条代表底部高赔率安全垫</div>
         </div>
         <div class="btn-group">
@@ -922,9 +953,9 @@ function renderBroad(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">全市场沪深两融余额走势 × 20日均线 &amp; 每日明细流水（近 ${marginSeriesRev.length} 个交易日）</h2>
+          <h2 class="section-title">全市场沪深两融余额走势 × 20日均线 &amp; 每日明细流水（近 ${marginSeriesRev.length} 个交易日）${dtTag(fmtDt(dd.margin_dt || mLatest.trade_date))}</h2>
           <div class="section-sub">
-            最新 <strong>${esc(fmt(mLatest.rzrqye_yi, '亿元', false, 1))}</strong>（截至 ${esc(mLatest.trade_date || '-')}，晚行情1天公布）
+            最新 <strong>${esc(fmt(mLatest.rzrqye_yi, '亿元', false, 1))}</strong>（截至 ${esc(fmtDt(mLatest.trade_date))}，晚行情1天公布）
             ｜ 占沪深总市值约 <strong>${mCapPct !== null ? mCapPct.toFixed(2)+'%' : '-'}</strong>
             ｜ 较20日均 <strong class="${clsNum(mh.vs_ma20_pct)}">${esc(fmt(mh.vs_ma20_pct, '%', true))}</strong>
             ｜ 近5日 <strong class="${clsNum(mh.chg_5d_yi)}">${esc(fmt(mh.chg_5d_yi, '亿', true, 1))}</strong>
@@ -946,7 +977,7 @@ function renderBroad(snap) {
     <div class="section-box" style="margin-bottom:0;">
       <div class="section-head">
         <div>
-          <h2 class="section-title">多日轮动与尾盘切片辅助核验矩阵</h2>
+          <h2 class="section-title">多日轮动与尾盘切片辅助核验矩阵${subDt}</h2>
           <div class="section-sub">按需切换查看【近10日六大宽基指数资金迁移】或【近5日 14:30→14:55 尾盘脉冲明细】</div>
         </div>
         <div class="btn-group">
@@ -1068,6 +1099,9 @@ function renderRegime(snap) {
     </tr>`;
   }).join('');
 
+  const dd = snap.data_dates || { daily_dt: snap.trade_date };
+  const fdt = flowDtText(dd);
+
   document.getElementById('tab-regime').innerHTML = `
     <div class="spec-bar">
       <span>🧭 <strong>真伪主线判定准则：</strong>二级大涨仅代表场内情绪，必须配合一级份额净增（右上Q1）才确认机构锁仓；暴涨却净赎回（右下Q3）一律定性为拉高派发</span>
@@ -1077,7 +1111,7 @@ function renderRegime(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">${(qs.points || []).length} 只境内宽基+行业 ETF“涨跌幅 × 一级净申购”四象限真伪检验</h2>
+          <h2 class="section-title">${(qs.points || []).length} 只境内宽基+行业 ETF“涨跌幅 × 一级净申购”四象限真伪检验${dtTag(fdt.txt, fdt.warn)}</h2>
           <div class="section-sub">${esc(r.style_signal || '')}（圆圈面积代表当日成交额）</div>
         </div>
         <div class="btn-group">
@@ -1108,7 +1142,7 @@ function renderRegime(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">${(r.theme_summary || []).length} 大行业赛道 · 不同基金公司合并交叉核验表</h2>
+          <h2 class="section-title">${(r.theme_summary || []).length} 大行业赛道 · 不同基金公司合并交叉核验表${dtTag(fdt.txt, fdt.warn)}</h2>
           <div class="section-sub">避免单只小体量 ETF 误导：每个行业同时跟踪 2–3 家头部基金公司，合计总规模、合计净申购及占总规模比例，看是否一致</div>
         </div>
       </div>
@@ -1121,7 +1155,7 @@ function renderRegime(snap) {
     </div>
 
     <div class="section-box">
-      <div class="section-head"><h2 class="section-title">${(r.sector_items || []).length} 只行业主题 ETF 明细（含总规模、占规模% 与 1 年分位）</h2></div>
+      <div class="section-head"><h2 class="section-title">${(r.sector_items || []).length} 只行业主题 ETF 明细（含总规模、占规模% 与 1 年分位）${dtTag(fdt.txt, fdt.warn)}</h2></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>代码</th><th>名称</th><th>赛道</th><th class="num">总规模</th><th class="num">当日涨跌</th><th class="num">5日涨跌</th><th>10日走势</th><th class="num">成交额(20日量比)</th><th class="num">当日净申购(占规模)</th><th class="num">5日累计</th><th class="num">20日累计</th><th class="num">价格1Y分位</th><th>真伪象限判定</th></tr></thead>
@@ -1131,7 +1165,7 @@ function renderRegime(snap) {
     </div>
 
     <div class="section-box" style="margin-bottom:0;">
-      <div class="section-head"><h2 class="section-title">4 只跨境 ETF 折溢价拆解与外汇额度校准表</h2></div>
+      <div class="section-head"><h2 class="section-title">4 只跨境 ETF 折溢价拆解与外汇额度校准表${dtTag(`行情 ${fmtDt(dd.daily_dt)}（NAV T-1/T-2）`)}</h2></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>代码</th><th>名称</th><th>标的</th><th class="num">当日涨跌</th><th>10日走势</th><th class="num">成交额</th><th class="num">今日溢价率</th><th class="num">近10日均溢价</th><th class="num">较10日偏离</th><th class="num">价格1Y分位</th><th>净值基准</th><th>校准结论</th></tr></thead>
@@ -1219,12 +1253,17 @@ function renderHoldings(snap) {
       <div class="table-wrap"><table><thead><tr><th>代码</th><th>权重股</th><th>阵营</th><th>机构名称</th><th>变动</th><th class="num">上期持仓(万股)</th><th class="num">本期持仓(万股)</th><th class="num">增减变动(万股)</th><th class="num">期末持仓市值</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  const dd = snap.data_dates || {};
+  const holdLayerDt = UI.holdingLayer === 'top10'
+    ? fmtDt(dd.etf_top10_dt || top10.latest_period)
+    : (UI.holdingLayer === 'structure' ? fmtDt(dd.etf_structure_dt || st.latest_period) : fmtDt(dd.stock_holdings_dt || h.latest_period));
+
   document.getElementById('tab-holdings').innerHTML = `
     <div class="section-box">
       <div class="section-head">
         <div>
           <div class="eyebrow">Huijin Dual-Account Division & Three-Frequency Lifecycle</div>
-          <h2 class="section-title">汇金“双账户分工”与三频筹码生命周期规律（宽基年报底牌合计约 ${fmt(land.etf_top10_total_mkv_yi, '亿元', false, 0)}）</h2>
+          <h2 class="section-title">汇金“双账户分工”与三频筹码生命周期规律（宽基年报底牌合计约 ${fmt(land.etf_top10_total_mkv_yi, '亿元', false, 0)}）${dtTag(`年报 ${fmtDt(dd.etf_top10_dt || top10.latest_period)} ｜ 中报 ${fmtDt(dd.etf_structure_dt || st.latest_period)} ｜ 季报 ${fmtDt(dd.stock_holdings_dt || h.latest_period)}`)}</h2>
         </div>
       </div>
       <div style="margin-bottom:12px;">${renderSegmentedPoints(String(land.lifecycle_summary || '').split('；'))}</div>
@@ -1233,10 +1272,13 @@ function renderHoldings(snap) {
 
     <div class="section-box" style="margin-bottom:0;">
       <div class="section-head">
-        <div class="btn-group">
-          <button class="${UI.holdingLayer === 'top10' ? 'btn-active' : ''}" onclick="setHoldingLayer('top10')">📄 层一：宽基年报PDF前十大明牌</button>
-          <button class="${UI.holdingLayer === 'structure' ? 'btn-active' : ''}" onclick="setHoldingLayer('structure')">📊 层二：22只ETF中报机构迁移</button>
-          <button class="${UI.holdingLayer === 'stocks' ? 'btn-active' : ''}" onclick="setHoldingLayer('stocks')">🏛️ 层三：七大权重股季报压舱</button>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <div class="btn-group">
+            <button class="${UI.holdingLayer === 'top10' ? 'btn-active' : ''}" onclick="setHoldingLayer('top10')">📄 层一：宽基年报PDF前十大明牌</button>
+            <button class="${UI.holdingLayer === 'structure' ? 'btn-active' : ''}" onclick="setHoldingLayer('structure')">📊 层二：${(st.items || []).length || 22}只ETF中报机构迁移</button>
+            <button class="${UI.holdingLayer === 'stocks' ? 'btn-active' : ''}" onclick="setHoldingLayer('stocks')">🏛️ 层三：七大权重股季报压舱</button>
+          </div>
+          ${dtTag(holdLayerDt)}
         </div>
         <div>${extraControl}</div>
       </div>

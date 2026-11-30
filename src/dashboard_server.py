@@ -106,9 +106,40 @@ def build_full_snapshot(
         )
     )
     cst_tz = timezone(timedelta(hours=8))
+
+    # Build explicit per-source data_dt timestamps so every table/chart shows exact freshness
+    valid_cat_rows = [r for r in (category_matrix.get("rows") or []) if r.get("total_yi") is not None]
+    share_dt = valid_cat_rows[-1]["trade_date"] if valid_cat_rows else None
+    if not share_dt:
+        sh_rec = storage.get_recent_shares("510300.SH", eval_dt, limit=1)
+        share_dt = sh_rec[-1]["trade_date"] if sh_rec else None
+    tail_dates = tail_5d_matrix.get("dates") or []
+    intraday_dt = None
+    for idx in range(len(tail_dates) - 1, -1, -1):
+        if any(
+            (row.get("cells") or [])[idx].get("tail_share_pct") is not None
+            for row in (tail_5d_matrix.get("rows") or [])
+            if idx < len(row.get("cells") or [])
+        ):
+            intraday_dt = tail_dates[idx]
+            break
+    data_dates = {
+        "daily_dt": eval_dt,
+        "share_dt": share_dt,
+        "share_pending": broad.get("total_net_inflow_yi") is None,
+        "intraday_dt": intraday_dt,
+        "margin_dt": (margin_history.get("latest") or {}).get("trade_date"),
+        "macro_dt": macro_anchors.get("trade_date"),
+        "policy_dt": ((policy_radar.get("items") or [{}])[0]).get("pub_date"),
+        "etf_top10_dt": etf_top10.get("latest_period"),
+        "etf_structure_dt": etf_structure.get("latest_period"),
+        "stock_holdings_dt": holdings.get("latest_period"),
+    }
+
     return {
         "trade_date": eval_dt,
         "generated_at": datetime.now(cst_tz).strftime("%Y-%m-%d %H:%M:%S CST"),
+        "data_dates": data_dates,
         "broad": broad,
         "regime": regime,
         "holdings": holdings,
