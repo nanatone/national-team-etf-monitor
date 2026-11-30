@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30 22:20:28 CST",
+  "generated_at": "2026-11-30 22:25:42 CST",
   "latest_date": "20261130",
   "dates": [
     "20261130",
@@ -21,7 +21,7 @@
   "snapshots_by_date": {
     "20261130": {
       "trade_date": "20261130",
-      "generated_at": "2026-11-30 22:19:46 CST",
+      "generated_at": "2026-11-30 22:25:01 CST",
       "broad": {
         "trade_date": "20261130",
         "etf_count": 10,
@@ -5753,7 +5753,7 @@
     },
     "20261127": {
       "trade_date": "20261127",
-      "generated_at": "2026-11-30 22:19:49 CST",
+      "generated_at": "2026-11-30 22:25:04 CST",
       "broad": {
         "trade_date": "20261127",
         "etf_count": 10,
@@ -11764,7 +11764,7 @@
     },
     "20261126": {
       "trade_date": "20261126",
-      "generated_at": "2026-11-30 22:19:52 CST",
+      "generated_at": "2026-11-30 22:25:08 CST",
       "broad": {
         "trade_date": "20261126",
         "etf_count": 10,
@@ -17537,7 +17537,7 @@
     },
     "20261125": {
       "trade_date": "20261125",
-      "generated_at": "2026-11-30 22:19:55 CST",
+      "generated_at": "2026-11-30 22:25:11 CST",
       "broad": {
         "trade_date": "20261125",
         "etf_count": 10,
@@ -23375,7 +23375,7 @@
     },
     "20261124": {
       "trade_date": "20261124",
-      "generated_at": "2026-11-30 22:19:59 CST",
+      "generated_at": "2026-11-30 22:25:14 CST",
       "broad": {
         "trade_date": "20261124",
         "etf_count": 10,
@@ -29137,7 +29137,7 @@
     },
     "20261123": {
       "trade_date": "20261123",
-      "generated_at": "2026-11-30 22:20:01 CST",
+      "generated_at": "2026-11-30 22:25:17 CST",
       "broad": {
         "trade_date": "20261123",
         "etf_count": 10,
@@ -34957,7 +34957,7 @@
     },
     "20261120": {
       "trade_date": "20261120",
-      "generated_at": "2026-11-30 22:20:04 CST",
+      "generated_at": "2026-11-30 22:25:19 CST",
       "broad": {
         "trade_date": "20261120",
         "etf_count": 10,
@@ -40718,7 +40718,7 @@
     },
     "20261119": {
       "trade_date": "20261119",
-      "generated_at": "2026-11-30 22:20:07 CST",
+      "generated_at": "2026-11-30 22:25:22 CST",
       "broad": {
         "trade_date": "20261119",
         "etf_count": 10,
@@ -46478,7 +46478,7 @@
     },
     "20261118": {
       "trade_date": "20261118",
-      "generated_at": "2026-11-30 22:20:10 CST",
+      "generated_at": "2026-11-30 22:25:25 CST",
       "broad": {
         "trade_date": "20261118",
         "etf_count": 10,
@@ -52279,7 +52279,7 @@
     },
     "20261117": {
       "trade_date": "20261117",
-      "generated_at": "2026-11-30 22:20:13 CST",
+      "generated_at": "2026-11-30 22:25:28 CST",
       "broad": {
         "trade_date": "20261117",
         "etf_count": 10,
@@ -58040,7 +58040,7 @@
     },
     "20261116": {
       "trade_date": "20261116",
-      "generated_at": "2026-11-30 22:20:16 CST",
+      "generated_at": "2026-11-30 22:25:31 CST",
       "broad": {
         "trade_date": "20261116",
         "etf_count": 10,
@@ -63800,7 +63800,7 @@
     },
     "20261113": {
       "trade_date": "20261113",
-      "generated_at": "2026-11-30 22:20:19 CST",
+      "generated_at": "2026-11-30 22:25:34 CST",
       "broad": {
         "trade_date": "20261113",
         "etf_count": 10,
@@ -69560,7 +69560,7 @@
     },
     "20261112": {
       "trade_date": "20261112",
-      "generated_at": "2026-11-30 22:20:22 CST",
+      "generated_at": "2026-11-30 22:25:37 CST",
       "broad": {
         "trade_date": "20261112",
         "etf_count": 10,
@@ -75320,7 +75320,7 @@
     },
     "20261111": {
       "trade_date": "20261111",
-      "generated_at": "2026-11-30 22:20:25 CST",
+      "generated_at": "2026-11-30 22:25:39 CST",
       "broad": {
         "trade_date": "20261111",
         "etf_count": 10,
@@ -81193,7 +81193,7 @@
     },
     "20261110": {
       "trade_date": "20261110",
-      "generated_at": "2026-11-30 22:20:28 CST",
+      "generated_at": "2026-11-30 22:25:42 CST",
       "broad": {
         "trade_date": "20261110",
         "etf_count": 10,

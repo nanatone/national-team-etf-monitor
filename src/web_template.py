@@ -220,6 +220,40 @@ DASHBOARD_TEMPLATE = r"""<!DOCTYPE html>
     font-weight: 800; box-shadow: var(--shadow); display: none;
   }
 
+  /* Cloud Auto-Sync Banner & Settings Modal */
+  .sync-banner {
+    max-width: 1640px; margin: 10px auto 0; padding: 0 20px; display: none;
+  }
+  .sync-banner-inner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--info-bd);
+    background: var(--info-bg); color: var(--text); font-size: calc(13px * var(--font-scale));
+  }
+  .sync-banner-inner.sync-warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+  .sync-banner-inner.sync-ok   { background: var(--ok-bg);   border-color: var(--ok-bd); }
+  .sync-banner-inner.sync-err  { background: var(--danger-bg); border-color: var(--danger-bd); }
+  .sync-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    margin-right: 7px; vertical-align: middle; animation: pulseDot 1.2s infinite ease-in-out;
+  }
+  @keyframes pulseDot { 0%,100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.2); } }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.48);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 540px; background: var(--card); color: var(--text);
+    border: 1.5px solid var(--border-strong); border-radius: 16px; padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+  .modal-box input[type="password"], .modal-box input[type="text"] {
+    width: 100%; padding: 8px 11px; border-radius: 9px; border: 1.5px solid var(--border-strong);
+    background: var(--subcard); color: var(--text); font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px; margin: 6px 0;
+  }
+  .sync-btn-bound { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--green); }
+
   @media (max-width: 1220px) {
     .chain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-broad-top { grid-template-columns: 1fr; }
@@ -252,6 +286,7 @@ DASHBOARD_TEMPLATE = r"""<!DOCTYPE html>
         <button class="tab" data-tab="holdings">④ 国家队三层底牌</button>
       </nav>
       <select id="dateSelect" title="回溯近15个交易日快照"></select>
+      <button class="tool-btn" id="cloudSyncBtn" onclick="openSyncModal()" title="打开网页自动检测更新 / 一键触发 GitHub Actions 拉取最新数据">🔄 云端更新</button>
       <button class="tool-btn" id="themeCycleBtn" title="循环切换：暖米护眼 ➔ 豆沙绿 ➔ 极夜黑">🌾 暖米</button>
       <button class="tool-btn" onclick="adjustScale(-0.08)" title="缩小字号">A-</button>
       <button class="tool-btn" onclick="adjustScale(0.08)" title="放大字号">A+</button>
@@ -259,6 +294,63 @@ DASHBOARD_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 </header>
+
+<div class="sync-banner" id="syncBanner">
+  <div class="sync-banner-inner" id="syncBannerInner">
+    <div id="syncBannerMsg"></div>
+    <div style="display:flex;gap:8px;align-items:center;" id="syncBannerActions"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:12px;">
+      <div>
+        <div class="eyebrow">Auto-Update on Page Open</div>
+        <h3 style="margin:2px 0 0;font-size:16px;">🔄 打开网页自动更新 / 手动唤醒云端</h3>
+      </div>
+      <button class="tool-btn" onclick="closeSyncModal()">✕</button>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <div style="font-weight:800;margin-bottom:6px;">1. 立即触发云端拉取（约需 2–3 分钟，完成后页面自动刷新）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="tool-btn guide-btn" onclick="manualTriggerCloud('sdk-eod')">🚀 立即更新收盘/份额完整数据</button>
+        <button class="tool-btn" onclick="manualTriggerCloud('sdk-intraday')">⚡ 立即抓盘中尾盘切片</button>
+        <a class="tool-btn" href="https://github.com/nanatone/national-team-etf-monitor/actions/workflows/daily_etf_monitor.yml" target="_blank" rel="noopener">去 GitHub 手动运行 ↗</a>
+      </div>
+    </div>
+
+    <div style="padding:10px 12px;background:var(--subcard);border-radius:10px;margin-bottom:12px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;">
+        <input type="checkbox" id="autoTriggerToggle" onchange="saveAutoTriggerSetting()" />
+        <span>打开网页时自动检测数据是否落后，落后则自动唤醒云端更新</span>
+      </label>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+        智能判断逻辑：① 工作日 15:25 后若未同步当日收盘，自动跑 <code>sdk-eod</code>；② 次日 09:05 后若前一日份额仍待公布，自动补齐份额与两融；③ 工作日 14:35–15:10 自动抓尾盘。内置 15 分钟冷却与防重机制，不会反复刷接口。
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:10px;">
+      <div style="font-weight:800;">2. 绑定一次性 GitHub 最小权限密钥（仅存本机浏览器，不上传代码）</div>
+      <input type="password" id="ghPatInput" placeholder="粘贴 github_pat_...（仅需本仓库 Actions: Read and write 权限）" autocomplete="off" />
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+        <button class="tool-btn guide-btn" onclick="saveGhToken()">💾 保存并测试连通</button>
+        <button class="tool-btn" onclick="clearGhToken()">🗑️ 清除本机密钥</button>
+        <a class="tool-btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去 GitHub 生成密钥 ↗</a>
+      </div>
+      <div id="syncModalStatus" style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55;"></div>
+      <details style="margin-top:8px;font-size:12px;color:var(--muted);">
+        <summary style="cursor:pointer;font-weight:700;">怎么生成最小权限密钥？（3 步，1 分钟搞定）</summary>
+        <ol style="margin:6px 0 0;padding-left:18px;line-height:1.65;">
+          <li>点击上方「去 GitHub 生成密钥 ↗」，名称随便填（如 <code>etf-auto-refresh</code>），Expiration 选 90 天或 1 年。</li>
+          <li><strong>Repository access</strong> 选 <code>Only select repositories</code> ➔ 只勾选 <code>national-team-etf-monitor</code>。</li>
+          <li>展开 <strong>Permissions → Repository permissions</strong>，只把 <strong>Actions</strong> 改成 <code>Read and write</code>（其余全部保持 No access），点 Generate token 复制贴入上方即可。</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</div>
 
 <main class="wrap">
   <div id="tab-decision" class="panel active"></div>
@@ -1178,6 +1270,7 @@ async function fetchDataAndRender(selectedDate) {
       const cur = selectedDate || sel.value || dates[0];
       sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(d)}</option>`).join('');
       if (cur) {
+        IS_LOCAL_ENGINE = true;
         const snap = await (await fetch('/api/snapshot?date=' + encodeURIComponent(cur))).json();
         renderSnapshot(snap, snap.generated_at, '本地实时引擎');
       }
@@ -1225,8 +1318,324 @@ document.getElementById('dateSelect').onchange = (e) => {
   }
 };
 
+// ==================== 方案A：打开 HTML 自动检测陈旧并触发云端更新 ====================
+const GH_OWNER = 'nanatone';
+const GH_REPO = 'national-team-etf-monitor';
+const GH_WORKFLOW = 'daily_etf_monitor.yml';
+const GH_ACTIONS_URL = `https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}`;
+const SYNC_COOLDOWN_MS = 15 * 60 * 1000;
+let IS_LOCAL_ENGINE = false;
+let SYNC_POLL_TIMER = null;
+let SYNC_CHECKED_ONCE = false;
+
+function getGhToken() { return (localStorage.getItem('etf_gh_pat') || '').trim(); }
+function isAutoTriggerOn() { return localStorage.getItem('etf_auto_trigger') !== '0'; }
+
+function refreshSyncButtonBadge() {
+  const btn = document.getElementById('cloudSyncBtn');
+  if (!btn) return;
+  const hasTok = Boolean(getGhToken());
+  btn.classList.toggle('sync-btn-bound', hasTok);
+  btn.textContent = hasTok ? (isAutoTriggerOn() ? '🔄 自动更新:开' : '🔄 云端更新') : '🔄 云端更新';
+}
+
+function showSyncBanner(tone, htmlMsg, actionsHtml='') {
+  const wrap = document.getElementById('syncBanner');
+  const inner = document.getElementById('syncBannerInner');
+  if (!wrap || !inner) return;
+  inner.className = 'sync-banner-inner' + (tone ? ` sync-${tone}` : '');
+  document.getElementById('syncBannerMsg').innerHTML = htmlMsg;
+  document.getElementById('syncBannerActions').innerHTML =
+    actionsHtml + '<button class="tool-btn" style="padding:2px 8px;" onclick="hideSyncBanner()">✕</button>';
+  wrap.style.display = 'block';
+}
+function hideSyncBanner() {
+  const wrap = document.getElementById('syncBanner');
+  if (wrap) wrap.style.display = 'none';
+}
+
+function openSyncModal() {
+  const modal = document.getElementById('syncModal');
+  const inp = document.getElementById('ghPatInput');
+  const chk = document.getElementById('autoTriggerToggle');
+  const st = document.getElementById('syncModalStatus');
+  if (inp) inp.value = getGhToken();
+  if (chk) chk.checked = isAutoTriggerOn();
+  if (st) {
+    const hasTok = Boolean(getGhToken());
+    st.innerHTML = hasTok
+      ? '<span style="color:var(--green);font-weight:800;">✓ 本机浏览器已绑定密钥</span>（仅保存在本机 localStorage，未写入任何网页源码）'
+      : '尚未绑定密钥：绑定后每次打开网页将自动检测并拉取最新数据；不绑定也可直接点上方「去 GitHub 手动运行」。';
+  }
+  if (modal) modal.classList.add('open');
+}
+function closeSyncModal() {
+  const modal = document.getElementById('syncModal');
+  if (modal) modal.classList.remove('open');
+}
+function saveAutoTriggerSetting() {
+  const chk = document.getElementById('autoTriggerToggle');
+  localStorage.setItem('etf_auto_trigger', chk && chk.checked ? '1' : '0');
+  refreshSyncButtonBadge();
+  showToast(chk && chk.checked ? '✅ 已开启：打开网页自动检测更新' : '已关闭打开自动触发（仍可手动点更新）');
+}
+
+async function ghApiFetch(path, options={}) {
+  const tok = getGhToken();
+  const headers = {
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    ...(options.headers || {}),
+  };
+  if (tok) headers['Authorization'] = `Bearer ${tok}`;
+  return fetch(`https://api.github.com${path}`, { ...options, headers });
+}
+
+async function saveGhToken() {
+  const inp = document.getElementById('ghPatInput');
+  const st = document.getElementById('syncModalStatus');
+  const val = (inp ? inp.value : '').trim();
+  if (!val) {
+    if (st) st.innerHTML = '<span style="color:var(--red);">请先粘贴 GitHub Token</span>';
+    return;
+  }
+  localStorage.setItem('etf_gh_pat', val);
+  if (localStorage.getItem('etf_auto_trigger') === null) localStorage.setItem('etf_auto_trigger', '1');
+  refreshSyncButtonBadge();
+  if (st) st.textContent = '正在校验密钥与仓库 Actions 权限...';
+  try {
+    const res = await ghApiFetch(`/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}`);
+    if (res.ok) {
+      if (st) st.innerHTML = '<span style="color:var(--green);font-weight:800;">✓ 连通成功！</span>以后打开网页若数据落后将自动唤醒云端更新，也可立即点击上方按钮测试。';
+      showToast('✅ 密钥已保存并验证通过');
+    } else if (res.status === 401 || res.status === 403) {
+      if (st) st.innerHTML = `<span style="color:var(--red);font-weight:800;">✗ 权限不足 (HTTP ${res.status})</span>：请确认已勾选仓库 <code>${GH_REPO}</code> 且 Actions 权限为 <code>Read and write</code>。`;
+    } else {
+      if (st) st.innerHTML = `<span style="color:var(--amber);">返回状态 HTTP ${res.status}，请稍后再试。</span>`;
+    }
+  } catch (err) {
+    if (st) st.innerHTML = `<span style="color:var(--red);">网络请求失败：${esc(err && err.message || err)}</span>`;
+  }
+}
+
+function clearGhToken() {
+  localStorage.removeItem('etf_gh_pat');
+  const inp = document.getElementById('ghPatInput');
+  const st = document.getElementById('syncModalStatus');
+  if (inp) inp.value = '';
+  if (st) st.textContent = '已清除本机保存的密钥。';
+  refreshSyncButtonBadge();
+  showToast('已清除本机密钥');
+}
+
+function getBeijingNow() {
+  const now = new Date();
+  const cstMs = now.getTime() + (now.getTimezoneOffset() + 480) * 60000;
+  const d = new Date(cstMs);
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  const hh = d.getHours(), mm = d.getMinutes();
+  return { ymd: `${y}${m}${day}`, weekday: d.getDay(), hh, mm, hhmm: hh * 100 + mm, ms: now.getTime() };
+}
+
+function parseGeneratedAtMs(genStr) {
+  if (!genStr) return 0;
+  const clean = String(genStr).replace(' CST', '+08:00').replace(' ', 'T');
+  const t = Date.parse(clean);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function detectStaleState(store) {
+  if (!store || !store.latest_date) return null;
+  const latestDt = String(store.latest_date);
+  const latestSnap = (store.snapshots_by_date || {})[latestDt];
+  if (!latestSnap) return null;
+  const now = getBeijingNow();
+  const isWeekday = now.weekday >= 1 && now.weekday <= 5;
+  const genMs = parseGeneratedAtMs(store.generated_at);
+  const ageMin = genMs ? (now.ms - genMs) / 60000 : 9999;
+  const sharesPending = (latestSnap.broad || {}).total_net_inflow_yi === null || (latestSnap.broad || {}).total_net_inflow_yi === undefined;
+  const marginLatestDt = ((latestSnap.margin_history || {}).latest || {}).trade_date || '';
+
+  // 1. Weekday intraday tail window (14:35 - 15:10 CST)
+  if (isWeekday && now.hhmm >= 1435 && now.hhmm <= 1510 && ageMin >= 20) {
+    return { mode: 'sdk-intraday', reason: `盘中尾盘窗口(${String(now.hh).padStart(2,'0')}:${String(now.mm).padStart(2,'0')})，可刷新实时尾盘脉冲` };
+  }
+  // 2. Weekday post-close (15:25+ CST): today's closing prices not synced yet
+  if (isWeekday && now.hhmm >= 1525 && latestDt < now.ymd) {
+    return { mode: 'sdk-eod', reason: `今日(${now.ymd})收盘行情尚未同步（当前显示 ${latestDt}）` };
+  }
+  // 3. Next morning 09:05+ (Mon-Sat): previous trading day's ETF shares still pending
+  if (now.weekday >= 1 && now.weekday <= 6 && now.hhmm >= 905 && sharesPending && latestDt < now.ymd) {
+    return { mode: 'sdk-eod', reason: `上一交易日(${latestDt})ETF份额已到公布时间，补齐真实申赎与两融` };
+  }
+  // 4. Weekday 09:10+: previous trading day's margin balance arrived (margin lags 1 day)
+  if (isWeekday && now.hhmm >= 910 && latestDt < now.ymd && marginLatestDt && marginLatestDt < latestDt && ageMin >= 180) {
+    return { mode: 'sdk-eod', reason: `上一交易日(${latestDt})两融余额已公布，补齐完整风控数据` };
+  }
+  return null;
+}
+
+function pollCloudRunAndHotReload(baselineGenAt, mode, triggerStartMs) {
+  if (SYNC_POLL_TIMER) clearInterval(SYNC_POLL_TIMER);
+  const started = triggerStartMs || Date.now();
+
+  const tick = async () => {
+    const elapsedSec = Math.max(1, Math.round((Date.now() - started) / 1000));
+    const elStr = elapsedSec >= 60 ? `${Math.floor(elapsedSec/60)}分${elapsedSec%60}秒` : `${elapsedSec}秒`;
+    try {
+      const res = await ghApiFetch(`/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=3`);
+      if (res.ok) {
+        const data = await res.json();
+        const runs = data.workflow_runs || [];
+        const active = runs.find(r => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting');
+        if (active) {
+          showSyncBanner('', `<span class="sync-dot"></span><strong>云端正在更新最新数据</strong>（模式 <code>${esc(mode)}</code> · 状态 ${esc(active.status)} · 已耗时 ${elStr}），完成后网页将自动热刷新…`,
+            `<a class="tool-btn" href="${esc(active.html_url)}" target="_blank" rel="noopener">查看日志 ↗</a>`);
+          return;
+        }
+        const recent = runs[0];
+        if (recent && recent.status === 'completed' && Date.parse(recent.created_at) >= started - 120000) {
+          if (recent.conclusion !== 'success') {
+            clearInterval(SYNC_POLL_TIMER); SYNC_POLL_TIMER = null;
+            showSyncBanner('err', `<strong>云端更新未成功</strong>（状态：${esc(recent.conclusion)}），请点击右侧查看日志。`,
+              `<a class="tool-btn" href="${esc(recent.html_url)}" target="_blank" rel="noopener">查看错误日志 ↗</a>`);
+            return;
+          }
+          // Run succeeded: wait for GitHub Pages JSON to refresh
+          if (location.protocol.startsWith('http')) {
+            const jRes = await fetch('./data/dashboard_data.json?t=' + Date.now());
+            if (jRes.ok) {
+              const fresh = await jRes.json();
+              if (!baselineGenAt || fresh.generated_at !== baselineGenAt) {
+                clearInterval(SYNC_POLL_TIMER); SYNC_POLL_TIMER = null;
+                STATIC_STORE = fresh;
+                const latest = fresh.latest_date || (fresh.dates || [])[0];
+                const sel = document.getElementById('dateSelect');
+                if (sel) sel.innerHTML = (fresh.dates || []).map(d => `<option value="${esc(d)}" ${d===latest?'selected':''}>${esc(d)}</option>`).join('');
+                if (latest && fresh.snapshots_by_date[latest]) {
+                  renderSnapshot(fresh.snapshots_by_date[latest], fresh.generated_at, 'GitHub Pages 云端最新');
+                }
+                showSyncBanner('ok', `<strong>✅ 已自动更新至最新数据！</strong>交易日：<code>${esc(latest)}</code> ｜ 更新时间：${esc(fresh.generated_at)}`);
+                showToast(`✅ 已自动刷新至 ${latest}`);
+                setTimeout(hideSyncBanner, 12000);
+                return;
+              }
+            }
+            showSyncBanner('', `<span class="sync-dot"></span>云端拉取已完成，正在等待 GitHub Pages CDN 生效（已耗时 ${elStr}）…`);
+          } else {
+            clearInterval(SYNC_POLL_TIMER); SYNC_POLL_TIMER = null;
+            showSyncBanner('ok', `<strong>✅ 云端已更新完成！</strong>你当前是本地文件打开，点击右侧直达在线最新页面：`,
+              `<a class="tool-btn guide-btn" href="https://${GH_OWNER}.github.io/${GH_REPO}/" target="_blank" rel="noopener">打开在线最新版 ↗</a>`);
+          }
+          return;
+        }
+      }
+    } catch (_) {}
+    if (elapsedSec > 600) {
+      clearInterval(SYNC_POLL_TIMER); SYNC_POLL_TIMER = null;
+      showSyncBanner('warn', `云端同步耗时较长（超过10分钟），请直接前往 GitHub Actions 查看进度。`,
+        `<a class="tool-btn" href="${GH_ACTIONS_URL}" target="_blank" rel="noopener">查看 GitHub Actions ↗</a>`);
+    }
+  };
+  tick();
+  SYNC_POLL_TIMER = setInterval(tick, 12000);
+}
+
+async function triggerCloudWorkflow(mode, reasonText, isAuto=false) {
+  const tok = getGhToken();
+  const baselineGenAt = STATIC_STORE ? STATIC_STORE.generated_at : '';
+  if (!tok) {
+    if (isAuto) {
+      showSyncBanner('warn', `⚠️ <strong>数据待更新：</strong>${esc(reasonText)} — 绑定一次性密钥后即可打开网页自动更新。`,
+        `<button class="tool-btn guide-btn" onclick="openSyncModal()">⚙️ 1分钟开启自动更新</button><a class="tool-btn" href="${GH_ACTIONS_URL}" target="_blank" rel="noopener">手动去 GitHub 跑 ↗</a>`);
+    } else {
+      openSyncModal();
+      showToast('请先在下方粘贴 GitHub 最小权限密钥');
+    }
+    return;
+  }
+  const nowMs = Date.now();
+  const lastTs = Number(localStorage.getItem('etf_last_trigger_ts') || '0');
+  if (isAuto && (nowMs - lastTs) < SYNC_COOLDOWN_MS) {
+    // Cooldown active; still check if an action is currently running so we can display progress
+    try {
+      const rCheck = await ghApiFetch(`/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=2`);
+      if (rCheck.ok) {
+        const runs = (await rCheck.json()).workflow_runs || [];
+        if (runs.some(r => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting')) {
+          pollCloudRunAndHotReload(baselineGenAt, mode, lastTs || nowMs);
+        }
+      }
+    } catch (_) {}
+    return;
+  }
+
+  // First check whether a workflow run is already queued/in_progress or just finished < 12 min ago
+  try {
+    const rCheck = await ghApiFetch(`/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=3`);
+    if (rCheck.ok) {
+      const runs = (await rCheck.json()).workflow_runs || [];
+      const active = runs.find(r => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting');
+      if (active) {
+        showSyncBanner('', `<span class="sync-dot"></span>检测到云端任务已在运行中，正在跟踪进度，完成后将自动刷新…`,
+          `<a class="tool-btn" href="${esc(active.html_url)}" target="_blank" rel="noopener">查看日志 ↗</a>`);
+        pollCloudRunAndHotReload(baselineGenAt, mode, Date.parse(active.created_at) || nowMs);
+        return;
+      }
+      if (isAuto && runs[0] && runs[0].event !== 'push' && (nowMs - Date.parse(runs[0].created_at)) < 12 * 60 * 1000) {
+        return;
+      }
+    }
+  } catch (_) {}
+
+  showSyncBanner('', `<span class="sync-dot"></span>正在唤醒云端 GitHub Actions（${esc(reasonText || mode)}）…`);
+  try {
+    const disp = await ghApiFetch(`/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main', inputs: { mode: mode || 'sdk-eod' } }),
+    });
+    if (disp.status === 204 || disp.ok) {
+      localStorage.setItem('etf_last_trigger_ts', String(nowMs));
+      showToast('🚀 已唤醒云端拉取最新数据');
+      pollCloudRunAndHotReload(baselineGenAt, mode, nowMs);
+    } else if (disp.status === 401 || disp.status === 403) {
+      showSyncBanner('err', `<strong>无法自动触发 (HTTP ${disp.status})</strong>：本机密钥已过期或缺少 <code>Actions: Read and write</code> 权限。`,
+        `<button class="tool-btn" onclick="openSyncModal()">重新配置密钥</button>`);
+    } else {
+      showSyncBanner('err', `唤醒云端失败（HTTP ${disp.status}），请点击右侧手动运行。`,
+        `<a class="tool-btn" href="${GH_ACTIONS_URL}" target="_blank" rel="noopener">去 GitHub 手动跑 ↗</a>`);
+    }
+  } catch (err) {
+    showSyncBanner('err', `连接 GitHub 失败：${esc(err && err.message || err)}`,
+      `<a class="tool-btn" href="${GH_ACTIONS_URL}" target="_blank" rel="noopener">去 GitHub 手动跑 ↗</a>`);
+  }
+}
+
+window.openSyncModal = openSyncModal;
+window.closeSyncModal = closeSyncModal;
+window.saveAutoTriggerSetting = saveAutoTriggerSetting;
+window.saveGhToken = saveGhToken;
+window.clearGhToken = clearGhToken;
+window.hideSyncBanner = hideSyncBanner;
+window.manualTriggerCloud = (mode) => { closeSyncModal(); triggerCloudWorkflow(mode, `手动触发 ${mode}`, false); };
+
+async function maybeAutoTriggerOnOpen() {
+  if (SYNC_CHECKED_ONCE || IS_LOCAL_ENGINE || !STATIC_STORE) return;
+  SYNC_CHECKED_ONCE = true;
+  const stale = detectStaleState(STATIC_STORE);
+  if (!stale) return;
+  if (getGhToken() && isAutoTriggerOn()) {
+    await triggerCloudWorkflow(stale.mode, stale.reason, true);
+  } else if (!getGhToken()) {
+    showSyncBanner('warn', `⚠️ <strong>发现数据待更新：</strong>${esc(stale.reason)}`,
+      `<button class="tool-btn guide-btn" onclick="openSyncModal()">⚙️ 开启打开自动更新</button><a class="tool-btn" href="${GH_ACTIONS_URL}" target="_blank" rel="noopener">手动更新 ↗</a>`);
+  }
+}
+
+refreshSyncButtonBadge();
 setInterval(() => { fetchDataAndRender(document.getElementById('dateSelect').value); }, 60000);
-fetchDataAndRender();
+fetchDataAndRender().then(() => { maybeAutoTriggerOnOpen(); });
 </script>
 </body>
 </html>
