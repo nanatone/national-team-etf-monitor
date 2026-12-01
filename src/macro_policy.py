@@ -569,14 +569,30 @@ def evaluate_policy_radar(
             has_top_state = True
         codes = [c.strip() for c in str(p.get("mapped_etfs") or "").split(",") if c.strip()]
         verifications: List[str] = []
+        short_names: List[str] = []
+        pct_vals: List[float] = []
+        inflow_5d_vals: List[float] = []
         net_sum = 0.0
+        has_1d = False
         for code in codes:
             e = etf_lookup.get(code)
-            if e and e.get("est_net_inflow_yi") is not None:
-                v = e["est_net_inflow_yi"]
+            if not e:
+                continue
+            short = e["name"].replace("华泰柏瑞", "").replace("南方", "").replace("华夏", "").replace("易方达", "").replace("国泰", "")
+            short_names.append(short)
+            if e.get("pct_chg") is not None:
+                pct_vals.append(float(e["pct_chg"]))
+            if e.get("inflow_5d_yi") is not None:
+                inflow_5d_vals.append(float(e["inflow_5d_yi"]))
+            if e.get("est_net_inflow_yi") is not None:
+                has_1d = True
+                v = float(e["est_net_inflow_yi"])
                 net_sum += v
-                short = e["name"].replace("华泰柏瑞", "").replace("南方", "").replace("华夏", "").replace("易方达", "").replace("国泰", "")
                 verifications.append(f"{short}({v:+.1f}亿)")
+
+        mapped_avg_pct = round(sum(pct_vals) / len(pct_vals), 2) if pct_vals else None
+        mapped_1d_yi = round(net_sum, 2) if has_1d else None
+        mapped_5d_yi = round(sum(inflow_5d_vals), 2) if inflow_5d_vals else None
 
         if verifications:
             flow_badge = (
@@ -590,19 +606,24 @@ def evaluate_policy_radar(
             )
             flow_status = "bullish" if net_sum >= 5.0 else ("warning" if net_sum <= -1.0 else "neutral")
         else:
-            flow_badge = "待下一交易日盘后份额验证"
-            flow_status = "neutral"
+            flow_badge = f"今日待补 ｜ 近5日{mapped_5d_yi:+.1f}亿" if mapped_5d_yi is not None else "待下一交易日盘后份额验证"
+            flow_status = "bullish" if (mapped_5d_yi or 0) >= 10.0 else "neutral"
 
         tier_label = (
             "🔥 国务院/顶层定调"
             if p.get("tier") == "TOP_STATE"
-            else ("🏛️ 央行流动性工具" if p.get("tier") == "MINISTRY_TOOL" else "📜 证监会/制度落地")
+            else ("🏛️ 央行流动性工具" if p.get("tier") == "MINISTRY_TOOL" else "📜 证监会/部委动态")
         )
         enriched.append({
             **p,
             "tier_label": tier_label,
             "flow_verification": flow_badge,
             "flow_status": flow_status,
+            "post_sessions": storage.get_policy_return_window(p["pub_date"], trade_date, codes),
+            "mapped_short_names": " / ".join(short_names[:3]),
+            "mapped_avg_pct_1d": mapped_avg_pct,
+            "mapped_inflow_1d_yi": mapped_1d_yi,
+            "mapped_inflow_5d_yi": mapped_5d_yi,
         })
 
     resonance_summary = (

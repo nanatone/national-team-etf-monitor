@@ -26,6 +26,34 @@ from src.storage import ETFStorage
 
 
 class TestV31Pipeline(unittest.TestCase):
+    def test_policy_window_uses_completed_sessions_after_publication(self) -> None:
+        from src.macro_policy import evaluate_policy_radar
+
+        with tempfile.TemporaryDirectory() as directory:
+            storage = ETFStorage(Path(directory) / "policy.db")
+            codes = ["510300.SH", "510500.SH"]
+            storage.upsert_policy_signals([{
+                "event_id": "test-policy", "pub_date": "2026-11-27 19:00",
+                "title": "政策文件", "mapped_etfs": ",".join(codes),
+            }])
+            storage.upsert_daily_rows([
+                {"ts_code": code, "trade_date": dt, "pct_chg": value}
+                for code, dt, value in [
+                    (codes[0], "20261127", 10.0), (codes[1], "20261127", 10.0),
+                    (codes[0], "20261130", -2.0), (codes[1], "20261130", 2.0),
+                    (codes[0], "20261201", 3.0), (codes[1], "20261202", -9.0),
+                ]
+            ])
+            def window(as_of):
+                items = evaluate_policy_radar(storage, as_of, [], [])["items"]
+                return next(item["post_sessions"] for item in items if item["event_id"] == "test-policy")
+
+            self.assertEqual(window("20261127"), [])
+            self.assertEqual(window("20261201"), [
+                {"trade_date": "20261130", "observed": 2, "avg_pct": 0.0},
+                {"trade_date": "20261201", "observed": 1, "avg_pct": None},
+            ])
+
     def test_full_features_and_anomaly_guard(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)

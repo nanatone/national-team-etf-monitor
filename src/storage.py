@@ -721,6 +721,31 @@ class ETFStorage:
             conn.executemany(sql, payload)
         return len(payload)
 
+    def get_policy_return_window(
+        self, published: str, as_of: str, mapped_codes: List[str]
+    ) -> List[Dict[str, Any]]:
+        """Equal-weight daily returns for the first five recorded sessions after publication."""
+        codes = list(dict.fromkeys(mapped_codes))
+        start = published[:10].replace("-", "")
+        end = as_of.replace("-", "")
+        if not codes or len(start) != 8 or not start.isdigit() or start >= end:
+            return []
+        marks = ",".join("?" for _ in codes)
+        sql = f"""
+            WITH sessions AS (
+                SELECT DISTINCT trade_date FROM etf_daily
+                WHERE trade_date > ? AND trade_date <= ?
+                ORDER BY trade_date LIMIT 5
+            )
+            SELECT sessions.trade_date, COUNT(d.pct_chg) AS observed,
+                   CASE WHEN COUNT(d.pct_chg) = ? THEN ROUND(AVG(d.pct_chg), 3) END AS avg_pct
+            FROM sessions LEFT JOIN etf_daily d
+              ON d.trade_date = sessions.trade_date AND d.ts_code IN ({marks})
+            GROUP BY sessions.trade_date ORDER BY sessions.trade_date
+        """
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(sql, (start, end, len(codes), *codes))]
+
     def get_recent_policy_signals(self, end_date: str, limit: int = 8) -> List[Dict[str, Any]]:
         # Match YYYY-MM-DD <= end_date formatted; sort newest first so fresh news is never buried
         fmt_end = f"{end_date[:4]}-{end_date[4:6]}-{end_date[6:8]} 23:59:99" if len(end_date) == 8 else f"{end_date} 23:59:99"

@@ -247,35 +247,74 @@ def build_plain_layers(
     n_big = sum(1 for r in div_rows if r["level"] == "显著")
     n_mild = len(div_rows) - n_big
 
-    # ---------------- 3. 尾盘核验表（白话） ----------------
+    # Active movers preview (used when today's EOD shares are still pending so Tab 1 always shows dense market data)
+    all_movers: List[Dict[str, Any]] = []
+    for grp, items in (("宽基", signals), ("行业", sectors)):
+        for it in items:
+            if it.get("pct_chg") is None:
+                continue
+            all_movers.append({
+                "group": grp,
+                "category": it.get("category") or "",
+                "ts_code": it["ts_code"],
+                "name": it["name"],
+                "aum_yi": it.get("aum_yi"),
+                "pct_chg": it.get("pct_chg"),
+                "amount_yi": it.get("amount_yi"),
+                "volume_ratio": it.get("volume_ratio"),
+                "inflow_5d_yi": it.get("inflow_5d_yi"),
+                "price_percentile": it.get("price_percentile"),
+                "spark_10d": it.get("spark_10d") or [],
+            })
+    all_movers.sort(key=lambda x: (abs(x["pct_chg"] or 0.0), x["amount_yi"] or 0.0), reverse=True)
+    pending_movers = all_movers[:6]
+
+    # ---------------- 3. 尾盘核验表（含 Top 5 尾盘实数榜，避免无脉冲日留白） ----------------
     tail_rows: List[Dict[str, Any]] = []
+    tail_all_ranked: List[Dict[str, Any]] = []
     normal_cnt = 0
     for s in signals:
         if s.get("tail_share_pct") is None:
             continue
-        if not s.get("tail_pulse"):
-            normal_cnt += 1
-            continue
         inf, bd, pc = s.get("est_net_inflow_yi"), s.get("tail_baseline_days") or 0, s.get("tail_price_chg_pct")
         thin = bd < 10
-        if inf is None:
-            level, verdict = "待确认", "尾盘成交偏多，当天份额还没公布，等晚上数据。"
-        elif inf > 0:
-            level = "待观察" if thin else "较可信"
-            verdict = "尾盘成交明显偏多，且当天基金份额增加（有新钱申购）。"
-            if thin:
-                verdict += f" 注意：“平时”只统计了{bd}天，倍数不够可靠，仅供参考。"
-            if pc is not None and pc < 0:
-                verdict += " 但尾盘价格是下跌的，更像卖出放量。"
+        is_pulse = bool(s.get("tail_pulse"))
+        if not is_pulse:
+            normal_cnt += 1
+            lvl_short = "正常波动"
+            verdict_short = "尾盘占比与量比处于常规区间"
         else:
-            level = "不可信"
-            verdict = "尾盘成交偏多，但当天份额没增加（甚至减少），不能当作新资金买入。"
-        tail_rows.append({
-            "ts_code": s["ts_code"], "name": s["name"],
-            "tail_share_pct": s.get("tail_share_pct"), "tail_volume_ratio": s.get("tail_volume_ratio"),
-            "baseline_days": bd, "tail_price_chg_pct": pc, "inflow_yi": inf,
-            "level": level, "verdict": verdict,
-        })
+            if inf is None:
+                lvl_short, verdict_short = "待确认", "尾盘放量，待份额公布核对"
+            elif inf > 0:
+                lvl_short = "待观察" if thin else "较可信"
+                verdict_short = f"份额净增{inf:+.1f}亿" + (f"（仅{bd}天基线）" if thin else "")
+                if pc is not None and pc < 0:
+                    verdict_short += "·尾盘回落"
+            else:
+                lvl_short = "不可信"
+                verdict_short = f"尾盘放量但净流出{abs(inf):.1f}亿"
+
+        row_obj = {
+            "ts_code": s["ts_code"],
+            "name": s["name"],
+            "tail_amount_yi": s.get("tail_amount_yi"),
+            "tail_share_pct": s.get("tail_share_pct"),
+            "tail_volume_ratio": s.get("tail_volume_ratio"),
+            "baseline_days": bd,
+            "tail_price_chg_pct": pc,
+            "inflow_yi": inf,
+            "inflow_5d_yi": s.get("inflow_5d_yi"),
+            "tail_pulse": is_pulse,
+            "level": lvl_short,
+            "verdict": verdict_short,
+        }
+        tail_all_ranked.append(row_obj)
+        if is_pulse:
+            tail_rows.append(row_obj)
+
+    tail_all_ranked.sort(key=lambda x: (x.get("tail_pulse", False), x.get("tail_share_pct") or 0.0), reverse=True)
+    tail_top5 = tail_all_ranked[:5]
 
     # ---------------- 4. 五步推导链（白话、全部动态数字） ----------------
     shares_pending = inflow_1d is None
@@ -455,13 +494,14 @@ def build_plain_layers(
         "gate_verdict": gate_verdict,
         "divergence_table": {
             "rows": div_rows,
+            "pending_movers": pending_movers,
             "theme_cards": theme_summary,
             "rising_confirmed": rising_ok,
             "n_significant": n_big,
             "n_mild": n_mild,
             "shares_pending": shares_pending,
         },
-        "tail_check": {"rows": tail_rows, "normal_count": normal_cnt},
+        "tail_check": {"rows": tail_rows, "top5_rows": tail_top5, "normal_count": normal_cnt},
         "hard_rules": rules,
         "morning_reports": morning,
         "playbook": playbook,
