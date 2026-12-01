@@ -1291,6 +1291,16 @@ window.toggleUnchanged  = () => { UI.showUnchangedHoldings = !UI.showUnchangedHo
 
 function renderSnapshot(snap, updatedAt, modeLabel) {
   if (!snap || !snap.broad) return;
+  if (STATIC_STORE && STATIC_STORE.shared) {
+    const sh = STATIC_STORE.shared;
+    if (!snap.holdings && sh.holdings) snap.holdings = sh.holdings;
+    if (!snap.etf_structure && sh.etf_structure) snap.etf_structure = sh.etf_structure;
+    if (!snap.etf_top10 && sh.etf_top10) snap.etf_top10 = sh.etf_top10;
+    if (snap.macro_anchors) {
+      if (!snap.macro_anchors.monthly_cap_m2_series && sh.monthly_cap_m2_series) snap.macro_anchors.monthly_cap_m2_series = sh.monthly_cap_m2_series;
+      if (!snap.macro_anchors.landmarks && sh.landmarks) snap.macro_anchors.landmarks = sh.landmarks;
+    }
+  }
   CURRENT_SNAP = snap;
   renderDecision(snap);
   renderBroad(snap);
@@ -1580,7 +1590,7 @@ function pollCloudRunAndHotReload(baselineGenAt, mode, triggerStartMs) {
     }
   };
   tick();
-  SYNC_POLL_TIMER = setInterval(tick, 12000);
+  SYNC_POLL_TIMER = setInterval(tick, 6000);
 }
 
 async function triggerCloudWorkflow(mode, reasonText, isAuto=false) {

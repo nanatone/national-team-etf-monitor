@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -14,9 +15,11 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from .config import (
     ALL_ETF_POOL,
     BENCHMARK_HOLDINGS_STOCKS,
+    CORE_ETF_POOL,
     DEFAULT_LOOKBACK_DAYS,
     DEFAULT_TUSHARE_RETRIES,
     DEFAULT_TUSHARE_SLEEP_SEC,
+    ETF_MAP,
 )
 from .env_loader import load_dotenv
 from .holdings import filter_national_team_holdings
@@ -388,11 +391,12 @@ def _fetch_margin_from_eastmoney(limit: int = 250) -> List[Dict[str, Any]]:
 def fetch_etf_holder_structure(
     all_codes: Optional[List[str]] = None,
 ) -> Tuple[List[Dict[str, Any]], List[str]]:
-    """Fetches semi-annual/annual institutional vs retail holder structure for monitored ETFs."""
+    """Fetches semi-annual/annual institutional vs retail holder structure concurrently."""
     codes = all_codes or [inst.ts_code for inst in ALL_ETF_POOL]
     rows: List[Dict[str, Any]] = []
     warnings: List[str] = []
-    for ts_code in codes:
+
+    def _one(ts_code: str) -> Tuple[List[Dict[str, Any]], Optional[str]]:
         code = ts_code.split(".")[0]
         url = (
             f"https://fundmobapi.eastmoney.com/FundMApi/FundHolderStructure.ashx"
@@ -400,12 +404,13 @@ def fetch_etf_holder_structure(
         )
         try:
             data = _http_get_json(url, timeout=8)
+            out: List[Dict[str, Any]] = []
             for rec in (data.get("Datas") or [])[:4]:
                 period = _norm_date(rec.get("FSRQ"))
                 zfe = _to_float(rec.get("ZFE"))
                 if not period:
                     continue
-                rows.append({
+                out.append({
                     "report_period": period,
                     "ts_code": ts_code,
                     "inst_pct": _to_float(rec.get("JGBL")),
@@ -413,8 +418,15 @@ def fetch_etf_holder_structure(
                     "internal_pct": _to_float(rec.get("NBBL")),
                     "total_share_yi": round(zfe / 1e8, 2) if zfe is not None else None,
                 })
+            return out, None
         except Exception as exc:
-            warnings.append(f"{ts_code} ETF持有人结构拉取失败: {exc}")
+            return [], f"{ts_code} ETF持有人结构拉取失败: {exc}"
+
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(codes)))) as pool:
+        for part_rows, warn in pool.map(_one, codes):
+            rows.extend(part_rows)
+            if warn:
+                warnings.append(warn)
     return rows, warnings
 
 
@@ -423,17 +435,18 @@ def fetch_recent_intraday_from_tencent(
     pre_cutoff: str = "14:35",
     end_target: str = "14:55",
 ) -> Tuple[List[Dict[str, Any]], List[str]]:
-    """Backfills recent 5 trading days' 14:30 & 14:55 cumulative turnover snapshots via free Tencent minute API."""
-    codes = all_codes or [inst.ts_code for inst in ALL_ETF_POOL]
+    """Backfills recent 5 trading days' 14:30 & 14:55 cumulative turnover snapshots concurrently (core broad ETFs by default)."""
+    codes = all_codes or [inst.ts_code for inst in CORE_ETF_POOL]
     pre_hhmm = pre_cutoff.replace(":", "")
     end_hhmm = end_target.replace(":", "")
     snapshots: List[Dict[str, Any]] = []
     warnings: List[str] = []
 
-    for ts_code in codes:
+    def _one_intraday(ts_code: str) -> Tuple[List[Dict[str, Any]], Optional[str]]:
         num, market = ts_code.split(".")
         sym = f"{market.lower()}{num}"
         url = f"https://web.ifzq.gtimg.cn/appstock/app/day/query?code={sym}"
+        out: List[Dict[str, Any]] = []
         try:
             payload = _http_get_json(url, timeout=8)
             days = (((payload.get("data") or {}).get(sym)) or {}).get("data") or []
@@ -458,7 +471,7 @@ def fetch_recent_intraday_from_tencent(
                     if t_raw <= end_hhmm:
                         end_pick = (t_raw, amt_thousand, px)
                 if pre_pick:
-                    snapshots.append({
+                    out.append({
                         "ts_code": ts_code,
                         "trade_date": dt,
                         "snapshot_time": "14:30",
@@ -467,7 +480,7 @@ def fetch_recent_intraday_from_tencent(
                         "iopv": None,
                     })
                 if end_pick and (not pre_pick or end_pick[0] > pre_pick[0]):
-                    snapshots.append({
+                    out.append({
                         "ts_code": ts_code,
                         "trade_date": dt,
                         "snapshot_time": end_target,
@@ -475,8 +488,15 @@ def fetch_recent_intraday_from_tencent(
                         "price": end_pick[2],
                         "iopv": None,
                     })
+            return out, None
         except Exception as exc:
-            warnings.append(f"{ts_code} 腾讯5日分钟切片拉取失败: {exc}")
+            return [], f"{ts_code} 腾讯5日分钟切片拉取失败: {exc}"
+
+    with ThreadPoolExecutor(max_workers=min(10, max(1, len(codes)))) as pool:
+        for part_snaps, warn in pool.map(_one_intraday, codes):
+            snapshots.extend(part_snaps)
+            if warn:
+                warnings.append(warn)
 
     return snapshots, warnings
 
@@ -502,6 +522,7 @@ def fetch_from_tushare_sdk(
     include_intraday_backfill: bool = False,
     include_etf_pdf: bool = False,
     full_macro_history: bool = False,
+    storage: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Fetches daily OHLCV, ETF shares, NAV fallback, margin, and optional holdings via Tushare + free fallbacks."""
     token = _require_tushare_token()
@@ -523,127 +544,257 @@ def fetch_from_tushare_sdk(
     etf_top10_rows: List[Dict[str, Any]] = []
     warnings: List[str] = []
 
-    total_etfs = len(ALL_ETF_POOL)
-    for idx, inst in enumerate(ALL_ETF_POOL, start=1):
-        print(f"[sdk-eod {idx}/{total_etfs}] 拉取 {inst.ts_code} ({inst.name})...", file=sys.stderr, flush=True)
-        # 1. Daily OHLCV (Tushare primary, Eastmoney K-line fallback)
-        d_recs: List[Dict[str, Any]] = []
-        try:
-            d_recs = _call_with_retry(
-                query_fn, "fund_daily", retries=max_retries, sleep_sec=sleep_sec,
-                ts_code=inst.ts_code, start_date=start_str, end_date=end_str,
-            )
-        except Exception as exc:
-            warnings.append(f"{inst.ts_code} Tushare fund_daily 降级至东财日线: {exc}")
+    pool_codes = [inst.ts_code for inst in ALL_ETF_POOL]
+    n_pool = len(pool_codes)
+    cov = (
+        storage.get_date_coverage(pool_codes, (end_dt - timedelta(days=20)).strftime("%Y%m%d"))
+        if (storage is not None and lookback_days <= 60)
+        else {"min_history_days": 0}
+    )
 
-        if d_recs:
-            for rec in d_recs:
-                dt = _norm_date(rec.get("trade_date"))
-                if not dt:
-                    continue
-                daily_map[(inst.ts_code, dt)] = {
-                    "ts_code": inst.ts_code,
-                    "trade_date": dt,
-                    "open": _to_float(rec.get("open")),
-                    "high": _to_float(rec.get("high")),
-                    "low": _to_float(rec.get("low")),
-                    "close": _to_float(rec.get("close")),
-                    "pre_close": _to_float(rec.get("pre_close")),
-                    "pct_chg": _to_float(rec.get("pct_chg")),
-                    "vol": _to_float(rec.get("vol")),
-                    "amount": _to_float(rec.get("amount")),
-                    "nav": None,
-                }
-            if end_dt.weekday() < 5 and (inst.ts_code, end_str) not in daily_map:
-                try:
-                    for rec in _fetch_daily_from_eastmoney_kline(inst.ts_code, 10):
-                        if rec["trade_date"] <= end_str and (inst.ts_code, rec["trade_date"]) not in daily_map:
-                            daily_map[(inst.ts_code, rec["trade_date"])] = rec
-                except Exception:
-                    pass
-        else:
+    if cov.get("min_history_days", 0) >= 200:
+        # ==================== FAST BATCH-BY-DATE INCREMENTAL PATH (~6-10s instead of 130s) ====================
+        cal_start = (end_dt - timedelta(days=20)).strftime("%Y%m%d")
+        recent_tdates: List[str] = []
+        try:
+            cal_recs = _call_with_retry(
+                query_fn, "index_dailybasic", retries=max_retries, sleep_sec=0.05,
+                ts_code="000300.SH", start_date=cal_start, end_date=end_str, fields="trade_date",
+            )
+            recent_tdates = sorted({_norm_date(r.get("trade_date")) for r in cal_recs if r.get("trade_date")})
+        except Exception:
+            recent_tdates = sorted(cov["daily_counts"].keys())
+        if end_dt.weekday() < 5 and end_str not in recent_tdates:
+            recent_tdates.append(end_str)
+
+        cand_dates = recent_tdates[-6:]
+        need_daily = [dt for dt in cand_dates if cov["daily_counts"].get(dt, 0) < n_pool]
+        need_shares = [dt for dt in cand_dates if cov["share_counts"].get(dt, 0) < n_pool]
+        print(
+            f"[sdk-eod 极速批量增量] 日线待更={need_daily or '已最新'}，份额待更={need_shares or '已最新'}...",
+            file=sys.stderr, flush=True,
+        )
+
+        for dt in need_daily:
             try:
-                for rec in _fetch_daily_from_eastmoney_kline(inst.ts_code, lookback_days):
-                    if rec["trade_date"] <= end_str:
-                        daily_map[(inst.ts_code, rec["trade_date"])] = rec
+                d_recs = _call_with_retry(
+                    query_fn, "fund_daily", retries=max_retries, sleep_sec=0.08, trade_date=dt,
+                )
+                for rec in d_recs:
+                    code = str(rec.get("ts_code") or "").strip()
+                    if code not in ETF_MAP:
+                        continue
+                    daily_map[(code, dt)] = {
+                        "ts_code": code,
+                        "trade_date": dt,
+                        "open": _to_float(rec.get("open")),
+                        "high": _to_float(rec.get("high")),
+                        "low": _to_float(rec.get("low")),
+                        "close": _to_float(rec.get("close")),
+                        "pre_close": _to_float(rec.get("pre_close")),
+                        "pct_chg": _to_float(rec.get("pct_chg")),
+                        "vol": _to_float(rec.get("vol")),
+                        "amount": _to_float(rec.get("amount")),
+                        "nav": None,
+                    }
             except Exception as exc:
-                warnings.append(f"{inst.ts_code} 东财日线兜底失败: {exc}")
-                continue
+                warnings.append(f"批量 fund_daily({dt}) 降级: {exc}")
 
-        # 2. Primary market shares: prefer etf_share_size (has nav), fallback to fund_share
-        s_recs: List[Dict[str, Any]] = []
-        used_etf_share_size = False
-        try:
-            s_recs = _call_with_retry(
-                query_fn, "etf_share_size", retries=max_retries, sleep_sec=sleep_sec,
-                ts_code=inst.ts_code, start_date=share_start_str, end_date=end_str,
-            )
-            used_etf_share_size = len(s_recs) > 0
-        except Exception as exc:
-            warnings.append(f"{inst.ts_code} etf_share_size 降级至 fund_share: {exc}")
+            if dt == end_str and end_dt.weekday() < 5:
+                missing_today = [c for c in pool_codes if (c, dt) not in daily_map and (c, dt) not in cov["daily_pairs"]]
+                if missing_today:
+                    try:
+                        spot_daily, _ = _fetch_intraday_from_eastmoney_spot(missing_today, dt, "15:00")
+                        for r in spot_daily:
+                            if r["trade_date"] == dt:
+                                daily_map[(r["ts_code"], dt)] = r
+                    except Exception:
+                        pass
 
-        if not s_recs:
+        known_daily_pairs = set(cov["daily_pairs"]) | set(daily_map.keys())
+        for dt in need_shares:
+            got_codes = set()
+            try:
+                es_recs = _call_with_retry(
+                    query_fn, "etf_share_size", retries=max_retries, sleep_sec=0.08, trade_date=dt,
+                )
+                for rec in es_recs:
+                    code = str(rec.get("ts_code") or "").strip()
+                    if code not in ETF_MAP:
+                        continue
+                    fd_share = _to_float(rec.get("total_share") if rec.get("total_share") is not None else rec.get("fd_share"))
+                    raw_size = _to_float(rec.get("total_size"))
+                    if fd_share is None:
+                        continue
+                    got_codes.add(code)
+                    total_size_yi = round(raw_size / 1e4, 2) if raw_size is not None else None
+                    share_rows.append({"ts_code": code, "trade_date": dt, "fd_share": fd_share, "total_size": total_size_yi})
+                    nav_val = round(raw_size / fd_share, 4) if (raw_size is not None and fd_share > 0) else None
+                    if nav_val is not None:
+                        if (code, dt) in daily_map:
+                            daily_map[(code, dt)]["nav"] = nav_val
+                        elif (code, dt) in known_daily_pairs:
+                            daily_map[(code, dt)] = {"ts_code": code, "trade_date": dt, "nav": nav_val}
+            except Exception as exc:
+                warnings.append(f"批量 etf_share_size({dt}) 降级: {exc}")
+
+            if 0 < len(got_codes) < n_pool or not got_codes:
+                try:
+                    fs_recs = _call_with_retry(
+                        query_fn, "fund_share", retries=max_retries, sleep_sec=0.08, trade_date=dt,
+                    )
+                    for rec in fs_recs:
+                        code = str(rec.get("ts_code") or "").strip()
+                        if code not in ETF_MAP or code in got_codes:
+                            continue
+                        fd_share = _to_float(rec.get("fd_share"))
+                        if fd_share is not None:
+                            got_codes.add(code)
+                            share_rows.append({"ts_code": code, "trade_date": dt, "fd_share": fd_share, "total_size": None})
+                except Exception as exc:
+                    warnings.append(f"批量 fund_share({dt}) 降级: {exc}")
+
+        # Parallel Eastmoney NAV top-up ONLY for ETFs (e.g. 4 cross-border QDIIs) still missing recent NAVs
+        nav_candidates = sorted(
+            set(cov["missing_nav_codes"]) | {c for (c, _), r in daily_map.items() if r.get("nav") is None}
+        )
+        if nav_candidates:
+            def _fetch_one_nav(c: str) -> Tuple[str, Dict[str, float]]:
+                try:
+                    return c, _fetch_nav_from_eastmoney(c, page_size=10)
+                except Exception:
+                    return c, {}
+
+            with ThreadPoolExecutor(max_workers=min(8, len(nav_candidates))) as pool:
+                for code, em_navs in pool.map(_fetch_one_nav, nav_candidates):
+                    for dt, nav_val in em_navs.items():
+                        if (code, dt) in daily_map and daily_map[(code, dt)].get("nav") is None:
+                            daily_map[(code, dt)]["nav"] = nav_val
+                        elif (code, dt) in known_daily_pairs:
+                            daily_map[(code, dt)] = {"ts_code": code, "trade_date": dt, "nav": nav_val}
+    else:
+        # ==================== COLD-START / FULL-LOOKBACK PER-ETF PATH ====================
+        total_etfs = len(ALL_ETF_POOL)
+        for idx, inst in enumerate(ALL_ETF_POOL, start=1):
+            print(f"[sdk-eod {idx}/{total_etfs}] 拉取 {inst.ts_code} ({inst.name})...", file=sys.stderr, flush=True)
+            # 1. Daily OHLCV (Tushare primary, Eastmoney K-line fallback)
+            d_recs: List[Dict[str, Any]] = []
+            try:
+                d_recs = _call_with_retry(
+                    query_fn, "fund_daily", retries=max_retries, sleep_sec=sleep_sec,
+                    ts_code=inst.ts_code, start_date=start_str, end_date=end_str,
+                )
+            except Exception as exc:
+                warnings.append(f"{inst.ts_code} Tushare fund_daily 降级至东财日线: {exc}")
+
+            if d_recs:
+                for rec in d_recs:
+                    dt = _norm_date(rec.get("trade_date"))
+                    if not dt:
+                        continue
+                    daily_map[(inst.ts_code, dt)] = {
+                        "ts_code": inst.ts_code,
+                        "trade_date": dt,
+                        "open": _to_float(rec.get("open")),
+                        "high": _to_float(rec.get("high")),
+                        "low": _to_float(rec.get("low")),
+                        "close": _to_float(rec.get("close")),
+                        "pre_close": _to_float(rec.get("pre_close")),
+                        "pct_chg": _to_float(rec.get("pct_chg")),
+                        "vol": _to_float(rec.get("vol")),
+                        "amount": _to_float(rec.get("amount")),
+                        "nav": None,
+                    }
+                if end_dt.weekday() < 5 and (inst.ts_code, end_str) not in daily_map:
+                    try:
+                        for rec in _fetch_daily_from_eastmoney_kline(inst.ts_code, 10):
+                            if rec["trade_date"] <= end_str and (inst.ts_code, rec["trade_date"]) not in daily_map:
+                                daily_map[(inst.ts_code, rec["trade_date"])] = rec
+                    except Exception:
+                        pass
+            else:
+                try:
+                    for rec in _fetch_daily_from_eastmoney_kline(inst.ts_code, lookback_days):
+                        if rec["trade_date"] <= end_str:
+                            daily_map[(inst.ts_code, rec["trade_date"])] = rec
+                except Exception as exc:
+                    warnings.append(f"{inst.ts_code} 东财日线兜底失败: {exc}")
+                    continue
+
+            # 2. Primary market shares: prefer etf_share_size (has nav), fallback to fund_share
+            s_recs: List[Dict[str, Any]] = []
+            used_etf_share_size = False
             try:
                 s_recs = _call_with_retry(
-                    query_fn, "fund_share", retries=max_retries, sleep_sec=sleep_sec,
+                    query_fn, "etf_share_size", retries=max_retries, sleep_sec=sleep_sec,
                     ts_code=inst.ts_code, start_date=share_start_str, end_date=end_str,
                 )
+                used_etf_share_size = len(s_recs) > 0
             except Exception as exc:
-                warnings.append(f"{inst.ts_code} fund_share 失败: {exc}")
+                warnings.append(f"{inst.ts_code} etf_share_size 降级至 fund_share: {exc}")
 
-        nav_filled_dates = set()
-        for rec in s_recs:
-            dt = _norm_date(rec.get("trade_date"))
-            fd_share = _to_float(rec.get("fd_share") if rec.get("fd_share") is not None else rec.get("total_share"))
-            raw_size = _to_float(rec.get("total_size"))
-            if dt and fd_share is not None:
-                # etf_share_size.total_size is in 万元; normalize to 亿元 for storage consistency
-                total_size_yi = round(raw_size / 1e4, 2) if (used_etf_share_size and raw_size is not None) else raw_size
-                share_rows.append({
-                    "ts_code": inst.ts_code,
-                    "trade_date": dt,
-                    "fd_share": fd_share,
-                    "total_size": total_size_yi,
-                })
-            nav_val = _to_float(rec.get("nav"))
-            if nav_val is None and used_etf_share_size and raw_size is not None and fd_share and fd_share > 0:
-                # total_size (万元) / total_share (万份) == exact unit NAV (元)
-                nav_val = round(raw_size / fd_share, 4)
-            if dt and nav_val is not None and (inst.ts_code, dt) in daily_map:
-                daily_map[(inst.ts_code, dt)]["nav"] = nav_val
-                nav_filled_dates.add(dt)
+            if not s_recs:
+                try:
+                    s_recs = _call_with_retry(
+                        query_fn, "fund_share", retries=max_retries, sleep_sec=sleep_sec,
+                        ts_code=inst.ts_code, start_date=share_start_str, end_date=end_str,
+                    )
+                except Exception as exc:
+                    warnings.append(f"{inst.ts_code} fund_share 失败: {exc}")
 
-        # 3. NAV fallback via fund_nav -> Eastmoney lsjz if recent daily rows still lack nav
-        recent_dates = sorted([dt for (c, dt) in daily_map if c == inst.ts_code])[-5:]
-        if any(daily_map[(inst.ts_code, dt)].get("nav") is None for dt in recent_dates):
-            try:
-                n_recs = _call_with_retry(
-                    query_fn, "fund_nav", retries=max_retries, sleep_sec=sleep_sec,
-                    ts_code=inst.ts_code, start_date=share_start_str, end_date=end_str,
-                )
-                for rec in n_recs:
-                    dt = _norm_date(rec.get("nav_date") or rec.get("end_date"))
-                    unit_nav = _to_float(rec.get("unit_nav"))
-                    if dt and unit_nav is not None and (inst.ts_code, dt) in daily_map:
-                        if daily_map[(inst.ts_code, dt)]["nav"] is None:
-                            daily_map[(inst.ts_code, dt)]["nav"] = unit_nav
-            except Exception as exc:
-                warnings.append(f"{inst.ts_code} fund_nav 兜底失败: {exc}")
+            nav_filled_dates = set()
+            for rec in s_recs:
+                dt = _norm_date(rec.get("trade_date"))
+                fd_share = _to_float(rec.get("fd_share") if rec.get("fd_share") is not None else rec.get("total_share"))
+                raw_size = _to_float(rec.get("total_size"))
+                if dt and fd_share is not None:
+                    total_size_yi = round(raw_size / 1e4, 2) if (used_etf_share_size and raw_size is not None) else raw_size
+                    share_rows.append({
+                        "ts_code": inst.ts_code,
+                        "trade_date": dt,
+                        "fd_share": fd_share,
+                        "total_size": total_size_yi,
+                    })
+                nav_val = _to_float(rec.get("nav"))
+                if nav_val is None and used_etf_share_size and raw_size is not None and fd_share and fd_share > 0:
+                    nav_val = round(raw_size / fd_share, 4)
+                if dt and nav_val is not None and (inst.ts_code, dt) in daily_map:
+                    daily_map[(inst.ts_code, dt)]["nav"] = nav_val
+                    nav_filled_dates.add(dt)
+
+            # 3. NAV fallback via fund_nav -> Eastmoney lsjz if recent daily rows still lack nav
+            recent_dates = sorted([dt for (c, dt) in daily_map if c == inst.ts_code])[-5:]
             if any(daily_map[(inst.ts_code, dt)].get("nav") is None for dt in recent_dates):
                 try:
-                    em_navs = _fetch_nav_from_eastmoney(inst.ts_code, page_size=15)
-                    for dt, nav_val in em_navs.items():
-                        if (inst.ts_code, dt) in daily_map and daily_map[(inst.ts_code, dt)]["nav"] is None:
-                            daily_map[(inst.ts_code, dt)]["nav"] = nav_val
-                except Exception:
-                    pass
+                    n_recs = _call_with_retry(
+                        query_fn, "fund_nav", retries=max_retries, sleep_sec=sleep_sec,
+                        ts_code=inst.ts_code, start_date=share_start_str, end_date=end_str,
+                    )
+                    for rec in n_recs:
+                        dt = _norm_date(rec.get("nav_date") or rec.get("end_date"))
+                        unit_nav = _to_float(rec.get("unit_nav"))
+                        if dt and unit_nav is not None and (inst.ts_code, dt) in daily_map:
+                            if daily_map[(inst.ts_code, dt)]["nav"] is None:
+                                daily_map[(inst.ts_code, dt)]["nav"] = unit_nav
+                except Exception as exc:
+                    warnings.append(f"{inst.ts_code} fund_nav 兜底失败: {exc}")
+                if any(daily_map[(inst.ts_code, dt)].get("nav") is None for dt in recent_dates):
+                    try:
+                        em_navs = _fetch_nav_from_eastmoney(inst.ts_code, page_size=15)
+                        for dt, nav_val in em_navs.items():
+                            if (inst.ts_code, dt) in daily_map and daily_map[(inst.ts_code, dt)]["nav"] is None:
+                                daily_map[(inst.ts_code, dt)]["nav"] = nav_val
+                    except Exception:
+                        pass
 
     # 4. Market margin balance (Resonance risk gate; require both SSE and SZSE to avoid partial-day false drops)
     print("[sdk-eod] 拉取全市场两融余额 (margin)...", file=sys.stderr, flush=True)
+    db_margin_cnt = storage.get_stats().get("margin_rows", 0) if storage is not None else 0
     try:
-        margin_start = (end_dt - timedelta(days=45)).strftime("%Y%m%d")
+        margin_days = 15 if db_margin_cnt >= 200 else 45
+        margin_start = (end_dt - timedelta(days=margin_days)).strftime("%Y%m%d")
         m_recs = _call_with_retry(
-            query_fn, "margin", retries=max_retries, sleep_sec=sleep_sec,
+            query_fn, "margin", retries=max_retries, sleep_sec=0.08,
             start_date=margin_start, end_date=end_str,
         )
         by_dt: Dict[str, Dict[str, Any]] = defaultdict(
@@ -678,17 +829,15 @@ def fetch_from_tushare_sdk(
             margin_rows = [r for r in _fetch_margin_from_eastmoney(limit=250) if r["trade_date"] <= end_str]
         except Exception as exc:
             warnings.append(f"东财两融兜底失败: {exc}")
-    else:
-        existing_margin_dates = {r["trade_date"] for r in margin_rows}
-        if len(margin_rows) < 200 or end_str not in existing_margin_dates:
-            try:
-                em_lim = 250 if len(margin_rows) < 200 else 15
-                for r in _fetch_margin_from_eastmoney(limit=em_lim):
-                    if r["trade_date"] <= end_str and r["trade_date"] not in existing_margin_dates:
-                        margin_rows.append(r)
-                margin_rows.sort(key=lambda x: x["trade_date"])
-            except Exception:
-                pass
+    elif db_margin_cnt < 200 and len(margin_rows) < 200:
+        try:
+            existing_margin_dates = {r["trade_date"] for r in margin_rows}
+            for r in _fetch_margin_from_eastmoney(limit=250):
+                if r["trade_date"] <= end_str and r["trade_date"] not in existing_margin_dates:
+                    margin_rows.append(r)
+            margin_rows.sort(key=lambda x: x["trade_date"])
+        except Exception:
+            pass
 
     # 5. Optional A-share National Team top-10 holders (top10_holders)
     if include_holdings:

@@ -4,7 +4,9 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -59,16 +61,36 @@ CORE_POLICY_MILESTONES: List[Dict[str, Any]] = [
 
 POLICY_KEYWORDS_HIGH = (
     "国务院常务会议", "国常会", "中央政治局", "平准基金", "中央汇金", "国家队",
-    "降准", "降息", "增量政策", "中长期资金入市", "互换便利",
+    "降准", "降息", "增量政策", "中长期资金入市", "互换便利", "稳市",
 )
 POLICY_KEYWORDS_MED = (
-    "中国人民银行", "央行", "证监会", "金融监管总局", "财政部", "发改委",
-    "资本市场", "专项债", "化债", "新质生产力", "市值管理", "并购重组",
+    "中国人民银行", "央行", "证监会", "金融监管总局", "财政部", "发改委", "商务部",
+    "统计局", "工信部", "国资委", "外汇局", "上交所", "深交所", "沪深交易所", "全国社保",
+    "资本市场", "专项债", "国债发行", "化债", "新质生产力", "市值管理", "并购重组",
+    "保证金", "做市", "回购增持", "社融", "PMI", "LPR", "MLF", "逆回购", "ETF", "关税",
+)
+NOISE_KEYWORDS = (
+    "股份", "公告称", "异常波动", "一字跌停", "涨停", "龙虎榜", "互动平台",
+    "抽检", "不合格", "减持", "质押", "立案", "辞职", "变更董事会",
+    "艾滋病", "医务人员", "银龄医务", "牛肉", "猪肉", "禽流感", "寒潮", "台风",
+    "印尼", "印度财政", "日本财务省", "英国财政部", "巴西", "阿根廷", "文物", "旅游",
+    "揭秘", "花落何处", "研究所所长", "首席经济学家", "券商晨会",
+)
+MARKET_RELEVANCE_TERMS = (
+    "资本市场", "A股", "股市", "证券", "基金", "ETF", "股票", "汇金", "平准", "国家队", "稳市",
+    "流动性", "货币政策", "降准", "降息", "LPR", "MLF", "逆回购", "社融", "M2", "信贷",
+    "国债", "专项债", "化债", "赤字", "财政政策", "增量政策", "中长期资金", "险资", "社保基金", "养老金",
+    "回购", "增持", "并购重组", "市值管理", "保证金", "融券", "做市", "互换便利",
+    "科创", "半导体", "芯片", "人工智能", "算力", "生物制造", "新质生产力",
+    "PMI", "GDP", "CPI", "稳增长", "扩内需", "房地产", "住房", "关税", "单边制裁", "出口管制",
 )
 
 
-def _http_get_json(url: str, timeout: int = 8) -> Any:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+def _http_get_json(url: str, timeout: int = 8, headers: Optional[Dict[str, str]] = None) -> Any:
+    hdrs = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.eastmoney.com/"}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, headers=hdrs)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
@@ -127,65 +149,118 @@ def fetch_cn10y_treasury_yields(limit: int = 800) -> Dict[str, float]:
     return out
 
 
+def _classify_policy_item(title: str, summary: str, show_time: str, link: Optional[str]) -> Optional[Dict[str, Any]]:
+    title = re.sub(r"\s+", " ", title).strip()
+    summary = re.sub(r"\s+", " ", summary).strip()
+    if not title or len(title) < 6:
+        return None
+    combined = f"{title} {summary}"
+    if any(nw in combined for nw in NOISE_KEYWORDS) or re.search(r"\b\d{6}\b", title):
+        return None
+    is_high = any(k in combined for k in POLICY_KEYWORDS_HIGH)
+    is_med = any(k in combined for k in POLICY_KEYWORDS_MED)
+    has_market_relevance = any(t in combined for t in MARKET_RELEVANCE_TERMS)
+    if not has_market_relevance or not (is_high or is_med):
+        return None
+    if "国常会" in title and "2026-11-2" in show_time:
+        return None
+
+    # Classify tier strictly from TITLE subject so media quotes don't masquerade as State Council releases
+    if any(k in title for k in ("国务院常务会议", "国常会", "政治局", "中共中央", "国务院办公厅", "国务院印发", "国务院：")):
+        authority, tier = "国务院/顶层定调", "TOP_STATE"
+        mapped = "510300.SH,512100.SH,510500.SH"
+    elif any(k in title for k in ("央行", "人民银行", "LPR", "MLF", "逆回购", "降准", "降息", "外汇局")):
+        authority, tier = "央行/货币流动性", "MINISTRY_TOOL"
+        mapped = "510300.SH,510880.SH,512880.SH"
+    elif any(k in title for k in ("证监会", "上交所", "深交所", "沪深交易所", "金融监管总局", "中央汇金", "平准基金")):
+        authority, tier = "证监会/金融监管", "RULE_ACTION"
+        mapped = "512100.SH,159915.SZ,512880.SH"
+    elif any(k in title for k in ("财政部", "发改委", "工信部", "商务部", "统计局", "国资委", "全国社保")):
+        authority, tier = "部委/财政产业政策", "RULE_ACTION"
+        mapped = "510300.SH,510500.SH,588000.SH"
+    else:
+        authority, tier = "宏观与政策要闻", "RULE_ACTION"
+        mapped = "510300.SH,510500.SH"
+
+    eid = "pol_" + hashlib.sha256(title.encode("utf-8")).hexdigest()[:14]
+    return {
+        "event_id": eid,
+        "pub_date": show_time[:16] if show_time else datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "authority": authority,
+        "tier": tier,
+        "title": title[:90],
+        "core_signal": (summary[:190] if summary and summary != title else title),
+        "mapped_etfs": mapped,
+        "source_url": link.replace("http://", "https://") if link else None,
+    }
+
+
 def fetch_live_policy_news_from_eastmoney() -> List[Dict[str, Any]]:
-    """Scrapes high-signal state/ministry capital-market policy releases from Eastmoney macro columns."""
-    results: List[Dict[str, Any]] = []
-    seen_titles = set()
-    for col in ("350", "345"):
+    """Fetches real-time state/ministry policy & macro signals concurrently from Eastmoney (with req_trace) and Sina 7x24 Focus."""
+    raw_candidates: List[Tuple[str, str, str, Optional[str]]] = []
+    trace_ms = int(time.time() * 1000)
+
+    def _pull_em(col: str) -> List[Tuple[str, str, str, Optional[str]]]:
         url = (
             "https://np-listapi.eastmoney.com/comm/web/getNewsByColumns"
-            f"?client=web&biz=web_news_col&column={col}&order=1&needInteractData=0&page_index=1&page_size=30"
+            f"?client=web&biz=web_news_col&column={col}&order=1&needInteractData=0&page_index=1&page_size=25&req_trace={trace_ms}"
         )
         try:
-            data = _http_get_json(url, timeout=8)
+            data = _http_get_json(url, timeout=6)
             items = ((data.get("data") or {}).get("list")) or []
+            return [
+                (
+                    str(it.get("title") or ""),
+                    str(it.get("summary") or ""),
+                    str(it.get("showTime") or ""),
+                    str(it.get("url") or "") or None,
+                )
+                for it in items
+            ]
         except Exception:
+            return []
+
+    def _pull_sina(tag_id: str) -> List[Tuple[str, str, str, Optional[str]]]:
+        url = f"https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=50&zhibo_id=152&tag_id={tag_id}&dire=f&dpc=1"
+        try:
+            data = _http_get_json(url, timeout=6, headers={"Referer": "https://finance.sina.com.cn/"})
+            items = ((((data.get("result") or {}).get("data") or {}).get("feed") or {}).get("list")) or []
+            out: List[Tuple[str, str, str, Optional[str]]] = []
+            for it in items:
+                txt = re.sub(r"<[^>]+>", "", str(it.get("rich_text") or "")).strip()
+                ctime = str(it.get("create_time") or "")[:16]
+                doc_url = str(it.get("docurl") or "").strip() or None
+                m = re.match(r"^【([^】]+)】(.*)$", txt, re.S)
+                if m:
+                    t_part, s_part = m.group(1).strip(), m.group(2).strip()
+                else:
+                    t_part, s_part = txt[:56], txt
+                out.append((t_part, s_part or t_part, ctime, doc_url))
+            return out
+        except Exception:
+            return []
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_em350 = pool.submit(_pull_em, "350")
+        f_em345 = pool.submit(_pull_em, "345")
+        f_sina1 = pool.submit(_pull_sina, "1")
+        f_sina10 = pool.submit(_pull_sina, "10")
+        for fut in (f_sina1, f_em350, f_em345, f_sina10):
+            raw_candidates.extend(fut.result())
+
+    seen_titles = set()
+    parsed: List[Dict[str, Any]] = []
+    for title, summary, show_time, link in raw_candidates:
+        norm_key = re.sub(r"[\W_]+", "", title)[:24]
+        if not norm_key or norm_key in seen_titles:
             continue
+        item = _classify_policy_item(title, summary, show_time, link)
+        if item:
+            seen_titles.add(norm_key)
+            parsed.append(item)
 
-        for item in items:
-            title = str(item.get("title") or "").strip()
-            summary = str(item.get("summary") or "").strip()
-            show_time = str(item.get("showTime") or "")[:16]
-            link = str(item.get("url") or "").strip()
-            if not title or title in seen_titles:
-                continue
-            combined = f"{title} {summary}"
-            is_high = any(k in combined for k in POLICY_KEYWORDS_HIGH)
-            is_med = any(k in combined for k in POLICY_KEYWORDS_MED)
-            # Must relate to macro/capital market policy, exclude pure company product recalls/irrelevant fluff
-            if not (is_high or (is_med and any(w in combined for w in ("政策", "稳市", "流动性", "改革", "部署", "会议", "基金", "保证金")))):
-                continue
-            seen_titles.add(title)
-
-            if "国务院常务会议" in combined or "国常会" in combined or "政治局" in combined:
-                authority, tier = "国务院/顶层会议", "TOP_STATE"
-                mapped = "510300.SH,512100.SH,510500.SH"
-            elif "央行" in combined or "人民银行" in combined:
-                authority, tier = "中国人民银行", "MINISTRY_TOOL"
-                mapped = "510300.SH,510880.SH,512880.SH"
-            elif "证监会" in combined:
-                authority, tier = "中国证监会", "RULE_ACTION"
-                mapped = "512100.SH,159915.SZ,512880.SH"
-            else:
-                authority, tier = "宏观政策动态", "RULE_ACTION"
-                mapped = "510300.SH,510500.SH"
-
-            # Avoid duplicating our verbatim 11-27/11-28 milestone entries with generic weekend roundup articles
-            if "国常会" in title and "2026-11-2" in show_time:
-                continue
-
-            eid = "em_" + hashlib.sha256(title.encode("utf-8")).hexdigest()[:14]
-            results.append({
-                "event_id": eid,
-                "pub_date": show_time or datetime.now().strftime("%Y-%m-%d %H:%M"),
-                "authority": authority,
-                "tier": tier,
-                "title": title,
-                "core_signal": summary[:180] if summary else title,
-                "mapped_etfs": mapped,
-                "source_url": link.replace("http://", "https://") if link else None,
-            })
-    return results[:6]
+    parsed.sort(key=lambda x: x.get("pub_date") or "", reverse=True)
+    return parsed[:12]
 
 
 def fetch_macro_and_policy_bundle(
@@ -193,22 +268,10 @@ def fetch_macro_and_policy_bundle(
     query_fn: Optional[Callable[..., List[Dict[str, Any]]]] = None,
     full_history: bool = False,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
-    """Fetches 12-year MktCap/M2, 3-year CSI300 ERP, and latest state policy signals."""
+    """Fetches 12-year MktCap/M2, 3-year CSI300 ERP, and latest state policy signals concurrently."""
     warnings: List[str] = []
     clean_end = end_date.replace("-", "")
     macro_rows: List[Dict[str, Any]] = []
-
-    try:
-        m2_by_ym = fetch_pboc_money_supply(limit=165)
-    except Exception as exc:
-        m2_by_ym = {}
-        warnings.append(f"央行M2拉取失败: {exc}")
-
-    try:
-        cn10y_map = fetch_cn10y_treasury_yields(limit=800 if full_history else 90)
-    except Exception as exc:
-        cn10y_map = {}
-        warnings.append(f"10Y国债收益率拉取失败: {exc}")
 
     if query_fn is None:
         load_dotenv()
@@ -221,13 +284,16 @@ def fetch_macro_and_policy_bundle(
     sz_map: Dict[str, Dict[str, Any]] = {}
     csi_map: Dict[str, Dict[str, Any]] = {}
 
-    if query_fn is not None:
-        start_cap = "20150101" if full_history else (
-            datetime.strptime(clean_end, "%Y%m%d") - timedelta(days=75)
-        ).strftime("%Y%m%d")
-        start_csi = "20231101" if full_history else (
-            datetime.strptime(clean_end, "%Y%m%d") - timedelta(days=75)
-        ).strftime("%Y%m%d")
+    start_cap = "20150101" if full_history else (
+        datetime.strptime(clean_end, "%Y%m%d") - timedelta(days=25)
+    ).strftime("%Y%m%d")
+    start_csi = "20231101" if full_history else (
+        datetime.strptime(clean_end, "%Y%m%d") - timedelta(days=25)
+    ).strftime("%Y%m%d")
+
+    def _pull_tushare_indices() -> None:
+        if query_fn is None:
+            return
         try:
             for r in query_fn("index_dailybasic", ts_code="000001.SH", start_date=start_cap, end_date=clean_end, fields="trade_date,total_mv,float_mv"):
                 sh_map[str(r["trade_date"])] = r
@@ -237,6 +303,25 @@ def fetch_macro_and_policy_bundle(
                 csi_map[str(r["trade_date"])] = r
         except Exception as exc:
             warnings.append(f"Tushare index_dailybasic 降级: {exc}")
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_m2 = pool.submit(fetch_pboc_money_supply, 165 if full_history else 24)
+        f_y10 = pool.submit(fetch_cn10y_treasury_yields, 800 if full_history else 35)
+        f_pol = pool.submit(fetch_live_policy_news_from_eastmoney)
+        f_idx = pool.submit(_pull_tushare_indices)
+
+        try:
+            m2_by_ym = f_m2.result()
+        except Exception as exc:
+            m2_by_ym = {}
+            warnings.append(f"央行M2拉取失败: {exc}")
+        try:
+            cn10y_map = f_y10.result()
+        except Exception as exc:
+            cn10y_map = {}
+            warnings.append(f"10Y国债收益率拉取失败: {exc}")
+        live_news = f_pol.result()
+        f_idx.result()
 
     sorted_yms = sorted(m2_by_ym.keys())
     sorted_yield_dts = sorted(cn10y_map.keys())
@@ -287,7 +372,7 @@ def fetch_macro_and_policy_bundle(
             "csi300_turnover_f": turn_f,
         })
 
-    policies = list(CORE_POLICY_MILESTONES) + fetch_live_policy_news_from_eastmoney()
+    policies = list(CORE_POLICY_MILESTONES) + live_news
     return macro_rows, policies, warnings
 
 
@@ -457,10 +542,21 @@ def evaluate_policy_radar(
 ) -> Dict[str, Any]:
     """Pairs recent major state/ministry policies with real primary-market ETF creation verification."""
     # Allow viewing weekend follow-up policies (e.g. Nov 28-29 PBOC/CSRC) alongside Friday Nov 27 trade_date
-    dt_obj = datetime.strptime(trade_date.replace("-", ""), "%Y%m%d") + timedelta(days=3)
+    dt_base = datetime.strptime(trade_date.replace("-", ""), "%Y%m%d")
+    # Only include Sat-Sun follow-up policies when viewing Friday's snapshot; weekdays strictly <= trade_date
+    dt_obj = dt_base + timedelta(days=2) if dt_base.weekday() == 4 else dt_base
     raw_policies = storage.get_recent_policy_signals(dt_obj.strftime("%Y%m%d"), limit=6)
     if not raw_policies:
         raw_policies = list(CORE_POLICY_MILESTONES)
+    else:
+        # Keep newest news at slot #1, while preserving a recent (<=14d) TOP_STATE milestone in slot #6 if scrolled off
+        existing_ids = {p.get("event_id") for p in raw_policies}
+        if not any(p.get("tier") == "TOP_STATE" for p in raw_policies):
+            cutoff_14d = (dt_base - timedelta(days=14)).strftime("%Y-%m-%d")
+            for ms in CORE_POLICY_MILESTONES:
+                if ms["tier"] == "TOP_STATE" and ms["event_id"] not in existing_ids and cutoff_14d <= ms["pub_date"][:10] <= dt_obj.strftime("%Y-%m-%d"):
+                    raw_policies = raw_policies[:5] + [ms]
+                    break
 
     etf_lookup: Dict[str, Dict[str, Any]] = {}
     for s in broad_signals + sector_items:

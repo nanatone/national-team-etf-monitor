@@ -82,15 +82,18 @@ def main() -> int:
             return 2
         bundle = load_from_mcp_json(args.input)
     elif args.mode == "sdk-eod":
-        need_full_macro = storage.get_stats().get("macro_anchor_rows", 0) < 1000
+        stats_now = storage.get_stats()
+        need_full_macro = stats_now.get("macro_anchor_rows", 0) < 1000
+        need_struct = stats_now.get("etf_structure_rows", 0) < 40 or args.with_holdings
         bundle = fetch_from_tushare_sdk(
             target_date,
             lookback_days=args.lookback,
             include_holdings=args.with_holdings,
-            include_etf_structure=True,
+            include_etf_structure=need_struct,
             include_intraday_backfill=args.with_intraday,
             include_etf_pdf=args.with_etf_pdf,
             full_macro_history=need_full_macro,
+            storage=storage,
         )
     elif args.mode == "sdk-intraday":
         bundle = fetch_intraday_from_tushare_sdk(
@@ -133,28 +136,29 @@ def main() -> int:
     else:
         return 2
 
-    ingested = {
-        "daily_rows": storage.upsert_daily_rows(bundle.get("daily", [])),
-        "share_rows": storage.upsert_share_rows(bundle.get("shares", [])),
-        "intraday_snapshot_rows": storage.upsert_intraday_snapshots(bundle.get("intraday_snapshots", [])),
-        "margin_rows": storage.upsert_margin_rows(bundle.get("margin", [])),
-        "holding_rows": storage.upsert_holding_rows(bundle.get("holdings", [])),
-        "etf_structure_rows": storage.upsert_etf_holder_structure(bundle.get("etf_holder_structure", [])),
-        "etf_top10_rows": storage.upsert_etf_top10_holdings(bundle.get("etf_top10_holdings", [])),
-        "macro_anchor_rows": storage.upsert_macro_anchors(bundle.get("macro_anchors", [])),
-        "policy_signal_rows": storage.upsert_policy_signals(bundle.get("policy_signals", [])),
-    }
+    with storage.batch_session():
+        ingested = {
+            "daily_rows": storage.upsert_daily_rows(bundle.get("daily", [])),
+            "share_rows": storage.upsert_share_rows(bundle.get("shares", [])),
+            "intraday_snapshot_rows": storage.upsert_intraday_snapshots(bundle.get("intraday_snapshots", [])),
+            "margin_rows": storage.upsert_margin_rows(bundle.get("margin", [])),
+            "holding_rows": storage.upsert_holding_rows(bundle.get("holdings", [])),
+            "etf_structure_rows": storage.upsert_etf_holder_structure(bundle.get("etf_holder_structure", [])),
+            "etf_top10_rows": storage.upsert_etf_top10_holdings(bundle.get("etf_top10_holdings", [])),
+            "macro_anchor_rows": storage.upsert_macro_anchors(bundle.get("macro_anchors", [])),
+            "policy_signal_rows": storage.upsert_policy_signals(bundle.get("policy_signals", [])),
+        }
 
-    eval_date = target_date
-    latest = storage.get_latest_trade_date()
-    if latest and eval_date > latest:
-        eval_date = latest
+        eval_date = target_date
+        latest = storage.get_latest_trade_date()
+        if latest and eval_date > latest:
+            eval_date = latest
 
-    snapshot = build_full_snapshot(storage, eval_date, persist=True)
-    outputs = write_reports(snapshot, args.out)
-    web_outputs = None
-    if not args.no_export_web:
-        web_outputs = export_static_site(storage, docs_dir=args.docs_dir)
+        snapshot = build_full_snapshot(storage, eval_date, persist=True)
+        outputs = write_reports(snapshot, args.out)
+        web_outputs = None
+        if not args.no_export_web:
+            web_outputs = export_static_site(storage, docs_dir=args.docs_dir)
 
     alert_result = None
     if args.notify or args.force_notify or args.dry_run_notify:

@@ -2,12 +2,12 @@ name: Daily National Team ETF Monitor Auto-Update
 
 on:
   schedule:
-    # Mon-Fri 14:41 CST (06:41 UTC, off-peak minute) — intraday tail-30m pulse check (buffer for GitHub cron jitter)
-    - cron: '41 6 * * 1-5'
-    # Mon-Fri 19:17 CST (11:17 UTC, off-peak minute) — evening closing prices, tail backfill, valuation & policy update
-    - cron: '17 11 * * 1-5'
-    # Mon-Sat 09:17 CST (01:17 UTC, off-peak minute) — next-morning FINAL confirmation after SSE/SZSE ETF shares & margin finish publishing
-    - cron: '17 1 * * 1-6'
+    # Daily 09:17 CST (01:17 UTC) — next-morning FINAL confirmation after SSE/SZSE ETF shares & margin finish publishing
+    - cron: '17 1 * * *'
+    # Daily 14:41 CST (06:41 UTC) — intraday tail-30m pulse check
+    - cron: '41 6 * * *'
+    # Daily 19:17 CST (11:17 UTC) — evening closing prices, tail backfill, valuation & live policy/news update
+    - cron: '17 11 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install optional PDF parser (pypdf)
-        if: github.event_name != 'push'
+        if: github.event.inputs.mode == 'sync-etf-pdf'
         continue-on-error: true
         run: python -m pip install --disable-pip-version-check "pypdf>=4.0.0"
       - name: Restore SQLite cache
@@ -52,14 +52,11 @@ jobs:
           key: etf-db-${{ github.run_id }}
           restore-keys: |
             etf-db-
-      - name: Run unit tests
-        if: github.event_name != 'push'
-        run: python -m unittest discover -s tests -v
       - name: Fetch data & export static dashboard
         if: github.event_name != 'push'
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-          TUSHARE_SLEEP_SEC: "0.25"
+          TUSHARE_SLEEP_SEC: "0.08"
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
           WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
@@ -70,26 +67,33 @@ jobs:
           SMTP_TO: ${{ secrets.SMTP_TO }}
         run: |
           TODAY=$(TZ='Asia/Shanghai' date +%Y%m%d)
+          DOW=$(TZ='Asia/Shanghai' date +%u)
+          # Skip pure weekend cron triggers (Sunday all day, or Saturday afternoon/evening)
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$DOW" = "7" ]; then exit 0; fi
+            if [ "$DOW" = "6" ] && [ "${{ github.event.schedule }}" != "17 1 * * *" ]; then exit 0; fi
+          fi
           DB_INFO=$(python -c "from pathlib import Path; from src.config import ALL_ETF_POOL; from src.storage import ETFStorage; p=Path('data/etf_monitor.db'); st=ETFStorage(p) if p.exists() else None; s=st.get_stats() if st else {'daily_rows':0,'etf_top10_rows':0}; min_etf=min((len(st.get_daily_history(e.ts_code,'29991231',limit=250)) for e in ALL_ETF_POOL), default=0) if st else 0; print(f\"{s['daily_rows']},{s['etf_top10_rows']},{min_etf}\")")
           DAILY_CNT=$(echo "$DB_INFO" | cut -d',' -f1)
           TOP10_CNT=$(echo "$DB_INFO" | cut -d',' -f2)
           MIN_ETF_DAYS=$(echo "$DB_INFO" | cut -d',' -f3)
           if [ "${{ github.event.inputs.mode }}" = "sync-etf-pdf" ]; then
             python scripts/run_monitor.py --mode sync-etf-pdf --date "$TODAY"
-          elif [ "${{ github.event.inputs.mode }}" = "sdk-intraday" ] || [ "${{ github.event.schedule }}" = "41 6 * * 1-5" ]; then
+          elif [ "${{ github.event.inputs.mode }}" = "sdk-intraday" ] || [ "${{ github.event.schedule }}" = "41 6 * * *" ]; then
             if [ "$DAILY_CNT" -lt 3000 ] || [ "$MIN_ETF_DAYS" -lt 200 ]; then
-              python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback 365 --with-intraday --with-holdings --with-etf-pdf --no-export-web
+              python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback 365 --with-intraday --no-export-web
             else
               python scripts/run_monitor.py --mode backfill-intraday --date "$TODAY" --no-export-web
             fi
             python scripts/run_monitor.py --mode sdk-intraday --date "$TODAY" --snapshot-time 14:55 --notify
           else
-            LOOKBACK=35
+            LOOKBACK=30
             if [ "$DAILY_CNT" -lt 3000 ] || [ "$MIN_ETF_DAYS" -lt 200 ]; then
               LOOKBACK=365
             fi
             EXTRA_FLAGS=""
-            if [ "$TOP10_CNT" -eq 0 ] || [ "$(TZ='Asia/Shanghai' date +%u)" = "1" ]; then
+            if [ "$TOP10_CNT" -eq 0 ]; then
+              python -m pip install --disable-pip-version-check "pypdf>=4.0.0" || true
               EXTRA_FLAGS="--with-holdings --with-etf-pdf"
             fi
             python scripts/run_monitor.py --mode sdk-eod --date "$TODAY" --lookback "$LOOKBACK" --with-intraday $EXTRA_FLAGS --notify

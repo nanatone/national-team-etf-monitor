@@ -55,14 +55,27 @@ def _collect_recent_tail_events(
 
 
 def build_full_snapshot(
-    storage: ETFStorage, trade_date: str, persist: bool = True
+    storage: ETFStorage,
+    trade_date: str,
+    persist: bool = True,
+    precomputed_static: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    with storage.batch_session():
+        return _build_full_snapshot_impl(storage, trade_date, persist=persist, precomputed_static=precomputed_static)
+
+
+def _build_full_snapshot_impl(
+    storage: ETFStorage,
+    trade_date: str,
+    persist: bool = True,
+    precomputed_static: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     broad = evaluate_date(storage, trade_date, persist=persist)
     eval_dt = broad["trade_date"]
     regime = evaluate_market_regime(storage, eval_dt, broad["total_net_inflow_yi"])
-    holdings = compare_latest_holdings(storage)
-    etf_structure = compare_etf_holder_structure(storage)
-    etf_top10 = compare_etf_top10_holdings(storage)
+    holdings = precomputed_static["holdings"] if precomputed_static and "holdings" in precomputed_static else compare_latest_holdings(storage)
+    etf_structure = precomputed_static["etf_structure"] if precomputed_static and "etf_structure" in precomputed_static else compare_etf_holder_structure(storage)
+    etf_top10 = precomputed_static["etf_top10"] if precomputed_static and "etf_top10" in precomputed_static else compare_etf_top10_holdings(storage)
     margin_history = evaluate_margin_history(storage, eval_dt, limit=35)
     category_matrix = evaluate_category_flow_matrix(storage, eval_dt, days=10)
     trend_20d = evaluate_trend_20d_resonance(storage, eval_dt, days=20)
@@ -167,9 +180,41 @@ def export_static_site(
     data_dir.mkdir(parents=True, exist_ok=True)
 
     dates = storage.get_recent_signal_dates(limit=history_days)
-    snapshots_by_date: Dict[str, Any] = {}
-    for dt in dates:
-        snapshots_by_date[dt] = build_full_snapshot(storage, dt, persist=False)
+    with storage.batch_session():
+        pre_static = {
+            "holdings": compare_latest_holdings(storage),
+            "etf_structure": compare_etf_holder_structure(storage),
+            "etf_top10": compare_etf_top10_holdings(storage),
+        }
+        snapshots_by_date: Dict[str, Any] = {}
+        for dt in dates:
+            snapshots_by_date[dt] = _build_full_snapshot_impl(
+                storage, dt, persist=False, precomputed_static=pre_static
+            )
+
+    shared_bundle: Dict[str, Any] = {}
+    if dates:
+        lat_snap = snapshots_by_date[dates[0]]
+        lat_ma = lat_snap.get("macro_anchors") or {}
+        shared_bundle = {
+            "holdings": pre_static["holdings"],
+            "etf_structure": pre_static["etf_structure"],
+            "etf_top10": pre_static["etf_top10"],
+            "monthly_cap_m2_series": lat_ma.get("monthly_cap_m2_series") or [],
+            "landmarks": lat_ma.get("landmarks") or [],
+        }
+        # Strip identical static tables from older historical dates (latest_date retains full copy for compatibility)
+        for older_dt in dates[1:]:
+            osnap = snapshots_by_date[older_dt]
+            osnap.pop("holdings", None)
+            osnap.pop("etf_structure", None)
+            osnap.pop("etf_top10", None)
+            if isinstance(osnap.get("macro_anchors"), dict):
+                osnap["macro_anchors"] = {
+                    k: v
+                    for k, v in osnap["macro_anchors"].items()
+                    if k not in ("monthly_cap_m2_series", "landmarks")
+                }
 
     cst_tz = timezone(timedelta(hours=8))
     generated_at = datetime.now(cst_tz).strftime("%Y-%m-%d %H:%M:%S CST")
@@ -177,17 +222,22 @@ def export_static_site(
         "generated_at": generated_at,
         "latest_date": dates[0] if dates else None,
         "dates": dates,
+        "shared": shared_bundle,
         "snapshots_by_date": snapshots_by_date,
     }
     json_path = data_dir / "dashboard_data.json"
-    json_path.write_text(json.dumps(full_bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    json_path.write_text(
+        json.dumps(full_bundle, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
-    # Embed latest 2 days inside index.html so direct file:// opening also renders immediately
-    fallback_dates = dates[:2]
+    # Embed latest 1 day inside index.html so direct file:// opening also renders immediately without bloating HTML
+    fallback_dates = dates[:1]
     fallback_bundle = {
         "generated_at": generated_at,
         "latest_date": dates[0] if dates else None,
         "dates": fallback_dates,
+        "shared": shared_bundle,
         "snapshots_by_date": {dt: snapshots_by_date[dt] for dt in fallback_dates},
     }
     html_path = docs_dir / "index.html"

@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -140,10 +141,37 @@ class ETFStorage:
     def __init__(self, db_path: Path):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._tls = threading.local()
         self._init_db()
 
     @contextmanager
+    def batch_session(self) -> Iterator[None]:
+        """Thread-safe per-thread SQLite connection reuse (cuts 13,000+ file opens to 1)."""
+        conn = getattr(self._tls, "conn", None)
+        depth = getattr(self._tls, "depth", 0)
+        if conn is None:
+            conn = sqlite3.connect(str(self.db_path), timeout=15.0)
+            conn.row_factory = sqlite3.Row
+            self._tls.conn = conn
+        self._tls.depth = depth + 1
+        try:
+            yield
+        finally:
+            self._tls.depth -= 1
+            if self._tls.depth <= 0 and getattr(self._tls, "conn", None) is not None:
+                try:
+                    self._tls.conn.commit()
+                finally:
+                    self._tls.conn.close()
+                    self._tls.conn = None
+
+    @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
+        shared = getattr(self._tls, "conn", None)
+        if shared is not None:
+            with shared:
+                yield shared
+            return
         conn = sqlite3.connect(str(self.db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row
         try:
@@ -694,18 +722,58 @@ class ETFStorage:
         return len(payload)
 
     def get_recent_policy_signals(self, end_date: str, limit: int = 8) -> List[Dict[str, Any]]:
-        # Match YYYY-MM-DD <= end_date formatted
+        # Match YYYY-MM-DD <= end_date formatted; sort newest first so fresh news is never buried
         fmt_end = f"{end_date[:4]}-{end_date[4:6]}-{end_date[6:8]} 23:59:99" if len(end_date) == 8 else f"{end_date} 23:59:99"
-        # Include weekend follow-up policy announcements within +3 days of Friday trade_date when viewing latest
         sql = """
         SELECT * FROM policy_signals
         WHERE pub_date <= ?
-        ORDER BY CASE tier WHEN 'TOP_STATE' THEN 0 WHEN 'MINISTRY_TOOL' THEN 1 ELSE 2 END, pub_date DESC
+        ORDER BY pub_date DESC
         LIMIT ?
         """
         with self._connect() as conn:
             rows = conn.execute(sql, (fmt_end, limit)).fetchall()
         return [dict(r) for r in rows]
+
+    def get_date_coverage(self, codes: List[str], since_date: str) -> Dict[str, Any]:
+        """Fast coverage summary for incremental batch sync."""
+        clean_since = since_date.replace("-", "")
+        if not codes:
+            return {"min_history_days": 0, "daily_counts": {}, "share_counts": {}, "daily_pairs": set(), "missing_nav_codes": set()}
+        placeholders = ",".join("?" for _ in codes)
+        with self._connect() as conn:
+            hist_rows = conn.execute(
+                f"SELECT ts_code, COUNT(*) AS cnt FROM etf_daily WHERE ts_code IN ({placeholders}) GROUP BY ts_code",
+                tuple(codes),
+            ).fetchall()
+            cnt_by_code = {r["ts_code"]: r["cnt"] for r in hist_rows}
+            min_hist = min((cnt_by_code.get(c, 0) for c in codes), default=0)
+
+            d_rows = conn.execute(
+                f"SELECT trade_date, COUNT(*) AS cnt FROM etf_daily WHERE ts_code IN ({placeholders}) AND trade_date >= ? GROUP BY trade_date",
+                (*codes, clean_since),
+            ).fetchall()
+            daily_counts = {r["trade_date"]: r["cnt"] for r in d_rows}
+
+            s_rows = conn.execute(
+                f"SELECT trade_date, COUNT(*) AS cnt FROM etf_shares WHERE ts_code IN ({placeholders}) AND trade_date >= ? GROUP BY trade_date",
+                (*codes, clean_since),
+            ).fetchall()
+            share_counts = {r["trade_date"]: r["cnt"] for r in s_rows}
+
+            pair_rows = conn.execute(
+                f"SELECT ts_code, trade_date, nav FROM etf_daily WHERE ts_code IN ({placeholders}) AND trade_date >= ?",
+                (*codes, clean_since),
+            ).fetchall()
+            daily_pairs = {(r["ts_code"], r["trade_date"]) for r in pair_rows}
+            missing_nav_codes = {r["ts_code"] for r in pair_rows if r["nav"] is None}
+
+        return {
+            "min_history_days": min_hist,
+            "daily_counts": daily_counts,
+            "share_counts": share_counts,
+            "daily_pairs": daily_pairs,
+            "missing_nav_codes": missing_nav_codes,
+        }
 
     def get_stats(self) -> Dict[str, Any]:
         with self._connect() as conn:
