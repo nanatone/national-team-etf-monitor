@@ -2,6 +2,8 @@
 
 from typing import Any, Dict, List, Optional
 
+from .scoring import sum_reported
+
 
 def _fmt_signed(val: Optional[float], suffix: str = "", digits: int = 2) -> str:
     if val is None:
@@ -45,9 +47,9 @@ def build_briefing(
     tot_days = len(matrix_rows)
     latest_cat_row = matrix_rows[-1] if matrix_rows else None
     by_cat_today = (latest_cat_row.get("by_category") or {}) if latest_cat_row else {}
-    large_today = round((by_cat_today.get("沪深300") or 0.0) + (by_cat_today.get("上证50") or 0.0), 2)
-    smid_today = round((by_cat_today.get("中证500") or 0.0) + (by_cat_today.get("中证1000") or 0.0), 2)
-    growth_today = round((by_cat_today.get("创业板指") or 0.0) + (by_cat_today.get("科创50") or 0.0), 2)
+    large_today = sum_reported(by_cat_today.get(c) for c in ("沪深300", "上证50"))
+    smid_today = sum_reported(by_cat_today.get(c) for c in ("中证500", "中证1000"))
+    growth_today = sum_reported(by_cat_today.get(c) for c in ("创业板指", "科创50"))
 
     cat_summary_parts: List[str] = []
     if latest_cat_row:
@@ -194,7 +196,10 @@ def build_briefing(
         r1_act = f"当日宽基申赎 {_fmt_signed(broad_inflow, '亿', 1)}（5日 {_fmt_signed(cum_5d, '亿', 1)}），未现极端护盘或集中赎回，按结构性行情应对。"
 
     # Rule 2: Size Style Migration (300/50 vs 500/1000)
-    if smid_today >= 50.0 and smid_today > large_today * 1.25:
+    if smid_today is None or large_today is None:
+        r2_status, r2_lbl = "neutral", "分组申赎待确认"
+        r2_act = "大小盘至少一组缺少当日估算净申购，暂无法比较风格强弱。"
+    elif smid_today >= 50.0 and smid_today > large_today * 1.25:
         r2_status, r2_lbl = "bullish", "中小盘宽基领衔"
         r2_act = (
             f"中证500+1000 合计净申购 {smid_today:+.1f}亿，显著超越沪深300+上证50（{large_today:+.1f}亿）。"
@@ -298,7 +303,7 @@ def build_briefing(
             "status": r2_status,
             "status_label": r2_lbl,
             "trigger_condition": "对比【沪深300+上证50】与【中证500+中证1000】净申购规模",
-            "current_reading": f"中证500+1000: {smid_today:+.1f}亿 | 沪深300+50: {large_today:+.1f}亿 | 双创: {growth_today:+.1f}亿",
+            "current_reading": f"中证500+1000 {_fmt_signed(smid_today, '亿')} | 沪深300+50 {_fmt_signed(large_today, '亿')} | 双创 {_fmt_signed(growth_today, '亿')}",
             "action_instruction": r2_act,
         },
         {
@@ -368,14 +373,14 @@ def build_briefing(
                 "weight": w_large,
                 "tag": "跟随汇金投资长线底仓",
                 "candidates": "华泰柏瑞沪深300(510300.SH) / 华夏上证50(510050.SH)",
-                "rationale": f"汇金投资在300/50上锁仓不动，当日沪深300+50净申购 {large_today:+.1f}亿，提供高确定性指数Beta底仓。",
+                "rationale": f"当日沪深300+上证50估算净申购{_fmt_signed(large_today, '亿')}。",
             },
             {
                 "bucket": "弹性进攻 · 中小盘护盘宽基",
                 "weight": w_smid,
                 "tag": "高分共振+尾盘真脉冲首选",
                 "candidates": "南方中证1000(512100.SH) / 华夏中证1000(159845.SZ) / 南方中证500(510500.SH)",
-                "rationale": f"当日中证500+1000获 {smid_today:+.1f}亿大额真申购且 159845 触发9.2x尾盘扫货，估值处1年极低分位，反弹弹性最优。",
+                "rationale": f"当日中证500+中证1000估算净申购{_fmt_signed(smid_today, '亿')}。",
             },
             {
                 "bucket": "结构卫星 · 真申购行业/红利",
@@ -453,7 +458,7 @@ def build_briefing(
             "core_marginal_change": "\n".join([
                 f"① 宏观测底实锤：{cap_m2_line}，货币存量物理封死指数深跌空间。",
                 f"② 顶层政策王炸：{top_pol_short}；叠加央行建立特定情景非银流动性安排、周一融资保证金调整落地。",
-                f"③ 一级申赎确权：核心宽基当日净申购 {_fmt_signed(broad_inflow, '亿', 1)}（5日累计 {_fmt_signed(cum_5d, '亿', 1)}），500+1000({smid_today:+.1f}亿)弹性领衔；但 {len(trap_list)} 只大涨题材呈净赎回背离。",
+                f"③ 一级申赎确权：核心宽基当日净申购 {_fmt_signed(broad_inflow, '亿', 1)}（5日累计 {_fmt_signed(cum_5d, '亿', 1)}），500+1000 估算净申购{_fmt_signed(smid_today, '亿')}；但 {len(trap_list)} 只大涨题材呈净赎回背离。",
             ]),
             "transmission_logic": "\n".join([
                 f"① 为什么之前『磨底墨迹』而当下确立三底共振：大底必经缩量二次探底（沪深300 MACD当前：{macd_obj.get('status_label', '收敛磨底')}）；如今估值底(市值/M2 0.27) + 政策底(国常会首提国家队) + 资金底(5日945亿申购)三环闭合。",
@@ -530,7 +535,7 @@ def build_briefing(
         {
             "step": "④ 一级份额确权",
             "question": "盘后交易所证实真金进场了吗？",
-            "reading": f"当日 {_fmt_signed(broad_inflow, '亿', 1)} ｜ 5日 {_fmt_signed(cum_5d, '亿', 0)} ｜ 500+1000({smid_today:+.0f}亿)",
+            "reading": f"当日 {_fmt_signed(broad_inflow, '亿', 1)} ｜ 5日 {_fmt_signed(cum_5d, '亿', 0)} ｜ 500+1000 {_fmt_signed(smid_today, '亿')}",
             "conclusion": f"{r1_lbl}·{r2_lbl}",
             "status": r1_status,
         },

@@ -54,6 +54,83 @@ class TestV31Pipeline(unittest.TestCase):
                 {"trade_date": "20261201", "observed": 1, "avg_pct": None},
             ])
 
+    def test_flow_charts_distinguish_zero_from_an_unobserved_group(self) -> None:
+        from src.scoring import evaluate_trend_20d_resonance
+
+        with tempfile.TemporaryDirectory() as directory:
+            storage = ETFStorage(Path(directory) / "coverage.db")
+            dates = ["20261130", "20261201", "20261202"]
+            storage.upsert_daily_rows([
+                {"ts_code": "510300.SH", "trade_date": d, "close": 4.0} for d in dates
+            ])
+            storage.upsert_share_rows([
+                {"ts_code": "510300.SH", "trade_date": d, "fd_share": 10000} for d in dates[:2]
+            ])
+            trend = evaluate_trend_20d_resonance(storage, dates[-1])
+            monday, tuesday, wednesday = trend["series"]
+            self.assertIsNone(monday["net_inflow_yi"])
+            self.assertEqual(tuesday["large_cap_yi"], 0.0)
+            self.assertIsNone(tuesday["smid_growth_yi"])
+            self.assertIsNone(wednesday["net_inflow_yi"])
+            self.assertEqual(trend["large_cap_5d_yi"], 0.0)
+            self.assertIsNone(trend["smid_growth_5d_yi"])
+            storage.upsert_share_rows([
+                {"ts_code": "510300.SH", "trade_date": dates[-1], "fd_share": 10100}
+            ])
+            observed = evaluate_trend_20d_resonance(storage, dates[-1])
+            self.assertEqual([s["cum_inflow_yi"] for s in observed["series"]], [None, 0.0, 0.04])
+            self.assertEqual(observed["cum_20d_inflow_yi"], 0.04)
+            brief = build_full_snapshot(storage, dates[-1])["briefing"]
+            rule = next(r for r in brief["hard_rules"] if r["id"] == "RULE_SIZE_ROTATION")
+            self.assertIn("待", rule["current_reading"])
+            self.assertEqual(rule["status_label"], "分组申赎待确认")
+            self.assertIn("中证500+1000待确认", brief["morning_reports"]["trading_perspective"]["core_marginal_change"])
+
+    def test_missing_reference_price_keeps_share_change_but_no_flow_estimate(self) -> None:
+        from src.scoring import evaluate_date, evaluate_trend_20d_resonance
+
+        with tempfile.TemporaryDirectory() as directory:
+            storage = ETFStorage(Path(directory) / "no-price.db")
+            for code in ("510300.SH", "512480.SH"):
+                storage.upsert_daily_rows([
+                    {"ts_code": code, "trade_date": "20261201", "close": 4.0, "amount": 100000},
+                    {"ts_code": code, "trade_date": "20261202", "amount": 100000, "pct_chg": 0.0},
+                ])
+                storage.upsert_share_rows([
+                    {"ts_code": code, "trade_date": d, "fd_share": count}
+                    for d, count in [("20261201", 10000), ("20261202", 10100)]
+                ])
+            broad = evaluate_date(storage, "20261202")
+            sector = evaluate_market_regime(storage, "20261202", broad["total_net_inflow_yi"])
+            for item in (broad["signals"][0], sector["sector_items"][0]):
+                self.assertEqual(item["share_change_wan"], 100.0)
+                self.assertIsNone(item["est_net_inflow_yi"])
+                self.assertIsNone(item["inflow_5d_yi"])
+            self.assertIsNone(broad["total_net_inflow_yi"])
+            self.assertIsNone(evaluate_trend_20d_resonance(storage, "20261202")["series"][-1]["net_inflow_yi"])
+
+    def test_flow_date_can_be_later_than_the_benchmark_price(self) -> None:
+        from src.scoring import evaluate_trend_20d_resonance
+
+        with tempfile.TemporaryDirectory() as directory:
+            storage = ETFStorage(Path(directory) / "mixed-dates.db")
+            storage.upsert_daily_rows([
+                {"ts_code": code, "trade_date": d, "close": 4.0}
+                for code, d in [
+                    ("510300.SH", "20261201"), ("510300.SH", "20261203"),
+                    ("510500.SH", "20261201"), ("510500.SH", "20261202"),
+                ]
+            ])
+            storage.upsert_share_rows([
+                {"ts_code": "510500.SH", "trade_date": "20261201", "fd_share": 10000},
+                {"ts_code": "510500.SH", "trade_date": "20261202", "fd_share": 10100},
+            ])
+            rows = evaluate_trend_20d_resonance(storage, "20261202", days=2)["series"]
+            self.assertEqual([s["trade_date"] for s in rows], ["20261201", "20261202"])
+            self.assertIsNone(rows[-1]["bench_close"])
+            self.assertEqual(rows[-1]["net_inflow_yi"], 0.04)
+            self.assertEqual(storage.get_recent_signal_dates(limit=1, end_date="20261201"), ["20261201"])
+
     def test_full_features_and_anomaly_guard(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
@@ -123,7 +200,8 @@ class TestV31Pipeline(unittest.TestCase):
             html_txt = web_files["html"].read_text(encoding="utf-8")
             self.assertIn("cloudSyncBtn", html_txt)
             self.assertIn("maybeAutoTriggerOnOpen", html_txt)
-            self.assertIn("data_dt:", html_txt)
+            embedded, _ = json.JSONDecoder().raw_decode(html_txt.split("const EMBEDDED_FALLBACK = ", 1)[1])
+            self.assertEqual(embedded["snapshots_by_date"]["20261127"]["data_dates"], snapshot["data_dates"])
             self.assertIn("data_dates", snapshot)
             self.assertEqual(snapshot["data_dates"]["daily_dt"], "20261127")
             self.assertNotIn("ghp_", html_txt)

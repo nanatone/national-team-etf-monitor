@@ -2,6 +2,8 @@
 
 from typing import Any, Dict, List, Optional
 
+from .scoring import sum_reported
+
 
 def _n(v: Optional[float], d: int = 1, sign: bool = False, suf: str = "") -> str:
     if v is None:
@@ -385,11 +387,13 @@ def build_plain_layers(
     if rows_cat:
         last_cat_row = rows_cat[-1]
         bc = last_cat_row.get("by_category") or {}
-        smid = (bc.get("中证500") or 0) + (bc.get("中证1000") or 0)
-        large = (bc.get("沪深300") or 0) + (bc.get("上证50") or 0)
+        smid = sum_reported(bc.get(c) for c in ("中证500", "中证1000"))
+        large = sum_reported(bc.get(c) for c in ("沪深300", "上证50"))
         last_cat_dt = str(last_cat_row.get("trade_date") or "")
         if last_cat_dt and last_cat_dt != str(broad.get("trade_date") or ""):
             cat_day_label = f"最近已公布日({last_cat_dt[4:6]}-{last_cat_dt[6:]})"
+    smid_reading = f"为{smid:+.2f}亿" if smid is not None else "待确认"
+    large_reading = f"为{large:+.2f}亿" if large is not None else "待确认"
     aligned = favorable >= 3 and (inflow_5d or 0) > 0
     why = (
         "位置偏低、杠杆低于近1年均值、近5日宽基ETF有净流入，三者方向一致，所以倾向参与；但这是概率判断，不是保证。"
@@ -438,7 +442,7 @@ def build_plain_layers(
             "core_marginal_change": "\n".join([
                 f"估值位置：宽基价格处于近1年{_n(pctl, 0, False, '%')}分位；沪深总市值÷M2＝{_n(cap_m2, 3)}（12年分位{_n(cap_pctl, 0, False, '%')}）；两融{_n(m_latest, 0)}亿（近1年分位{_n(m_pctl, 1, False, '%')}，较20日均{_n(m_vs20, 1, True, '%')}）。",
                 f"政策态度：{(top_pol.get('title') or '暂无')[:40]}。",
-                f"ETF资金：核心宽基近5日已公布净申购{_n(inflow_5d, 0, True, '亿')}，其中{cat_day_label}中证500+1000为{_n(smid, 0, True, '亿')}、沪深300+50为{_n(large, 0, True, '亿')}。",
+                f"ETF资金：核心宽基近5日已公布净申购{_n(inflow_5d, 0, True, '亿')}，其中{cat_day_label}中证500+1000{smid_reading}、沪深300+50{large_reading}。",
             ]),
             "transmission_logic": "\n".join([
                 f"为什么这样判断：{why}",

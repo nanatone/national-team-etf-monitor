@@ -35,7 +35,7 @@ def _collect_recent_tail_events(
     storage: ETFStorage, end_date: str, days: int = 5
 ) -> List[Dict[str, Any]]:
     clean_end = end_date.replace("-", "")
-    dates = [d for d in storage.get_recent_signal_dates(limit=15) if d <= clean_end][:days]
+    dates = storage.get_recent_signal_dates(limit=days, end_date=clean_end)
     events: List[Dict[str, Any]] = []
     for dt in dates:
         for inst in CORE_ETF_POOL:

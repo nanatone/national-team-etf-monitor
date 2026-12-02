@@ -613,19 +613,22 @@ class ETFStorage:
                 ),
             )
 
-    def get_recent_signal_dates(self, limit: int = 30) -> List[str]:
-        """Returns distinct trading dates across etf_daily and intraday_snapshots (newest first)."""
-        sql = """
+    def get_recent_signal_dates(self, limit: int = 30, end_date: Optional[str] = None) -> List[str]:
+        """Returns observed trading dates, newest first, up to the requested date."""
+        where = "WHERE trade_date <= ?" if end_date else ""
+        params = (end_date.replace("-", ""), limit) if end_date else (limit,)
+        sql = f"""
         SELECT trade_date FROM (
             SELECT DISTINCT trade_date FROM etf_daily
             UNION
             SELECT DISTINCT trade_date FROM intraday_snapshots
         )
+        {where}
         ORDER BY trade_date DESC
         LIMIT ?
         """
         with self._connect() as conn:
-            rows = conn.execute(sql, (limit,)).fetchall()
+            rows = conn.execute(sql, params).fetchall()
         return [r["trade_date"] for r in rows]
 
     def get_latest_trade_date(self) -> Optional[str]:

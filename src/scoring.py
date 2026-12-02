@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from statistics import mean
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 from .config import (
     CORE_ETF_POOL,
@@ -321,12 +321,22 @@ def _evaluate_risk_gate(
     }
 
 
-def _calc_broad_day_inflows_by_category(
-    storage: ETFStorage, dt: str, categories: List[str]
-) -> Optional[Dict[str, float]]:
+def flow_reference_price(bar: Dict[str, Any]) -> Optional[float]:
+    for field in ("nav", "close"):
+        price = bar.get(field)
+        if price is not None and price > 0:
+            return price
+    return None
+
+
+def sum_reported(values: Iterable[Optional[float]]) -> Optional[float]:
+    reported = [value for value in values if value is not None]
+    return round(sum(reported), 2) if reported else None
+
+
+def _calc_broad_day_inflows_by_category(storage: ETFStorage, dt: str) -> Optional[Dict[str, float]]:
     """Computes genuine net inflows by index category on a given date, excluding share split anomalies."""
-    by_cat: Dict[str, float] = {c: 0.0 for c in categories}
-    has_share = False
+    by_cat: Dict[str, float] = defaultdict(float)
     for inst in CORE_ETF_POOL:
         shares = storage.get_recent_shares(inst.ts_code, dt, limit=2)
         if len(shares) < 2 or shares[-1]["trade_date"] != dt:
@@ -345,19 +355,17 @@ def _calc_broad_day_inflows_by_category(
             if avg20 and today_bar.get("amount")
             else None
         )
-        ref_price = today_bar.get("nav") or today_bar.get("close") or 0.0
+        ref_price = flow_reference_price(today_bar)
+        if ref_price is None:
+            continue
         cand_inflow_yi = (curr_s - prev_s) * ref_price / 1e4
         day_amt_yi = (today_bar.get("amount") or 0.0) / 1e5
         prev_nav = hist[-2].get("nav") or hist[-2].get("close") if len(hist) >= 2 else None
         curr_nav = today_bar.get("nav") or today_bar.get("close")
         if is_share_anomaly(pct, vol_ratio, cand_inflow_yi, day_amt_yi, prev_nav, curr_nav):
             continue
-        if inst.category in by_cat:
-            by_cat[inst.category] += cand_inflow_yi
-        else:
-            by_cat[inst.category] = cand_inflow_yi
-        has_share = True
-    return {k: round(v, 2) for k, v in by_cat.items()} if has_share else None
+        by_cat[inst.category] += cand_inflow_yi
+    return {k: round(v, 2) for k, v in by_cat.items()} or None
 
 
 def classify_flow_quadrant(
@@ -446,7 +454,9 @@ def compute_etf_trailing_profile(
         prev_amts = [x["amount"] for x in prev_bars if x.get("amount")]
         avg20 = mean(prev_amts) if prev_amts else None
         vr = round(bar["amount"] / avg20, 2) if avg20 and bar.get("amount") else None
-        ref_px = bar.get("nav") or bar.get("close") or 0.0
+        ref_px = flow_reference_price(bar)
+        if ref_px is None:
+            continue
         cand_yi = round((curr_s - prev_s) * ref_px / 1e4, 2)
         amt_yi = (bar.get("amount") or 0.0) / 1e5
         prev_nav = hist[b_idx - 1].get("nav") or hist[b_idx - 1].get("close") if b_idx >= 1 else None
@@ -478,46 +488,20 @@ def evaluate_trend_20d_resonance(
 ) -> Dict[str, Any]:
     """Computes 20-day broad net inflow, cumulative curve, large-vs-smid split, and 510300 benchmark overlay."""
     clean_end = end_date.replace("-", "")
-    bench_hist = storage.get_daily_history("510300.SH", clean_end, limit=days + 5)
-    target_dates = [b["trade_date"] for b in bench_hist[-days:]]
-    if not target_dates:
-        all_dates = [d for d in storage.get_recent_signal_dates(limit=35) if d <= clean_end]
-        target_dates = list(reversed(all_dates[:days]))
+    target_dates = list(reversed(storage.get_recent_signal_dates(limit=days, end_date=clean_end)))
+    bench_hist = storage.get_daily_history("510300.SH", clean_end, limit=days)
     bench_map = {b["trade_date"]: b.get("close") for b in bench_hist}
-    categories = ["沪深300", "上证50", "中证500", "中证1000", "创业板指", "科创50"]
 
     base_close = next((bench_map[d] for d in target_dates if bench_map.get(d)), None)
     running_cum = 0.0
     series: List[Dict[str, Any]] = []
-    large_sum_5d = 0.0
-    smid_sum_5d = 0.0
-
-    for idx, dt in enumerate(target_dates):
-        by_cat = _calc_broad_day_inflows_by_category(storage, dt, categories)
-        tot_yi = round(sum(by_cat.values()), 2) if by_cat is not None else None
-        large_yi = (
-            round((by_cat.get("沪深300", 0.0) or 0.0) + (by_cat.get("上证50", 0.0) or 0.0), 2)
-            if by_cat is not None
-            else None
-        )
-        smid_yi = (
-            round(
-                (by_cat.get("中证500", 0.0) or 0.0)
-                + (by_cat.get("中证1000", 0.0) or 0.0)
-                + (by_cat.get("创业板指", 0.0) or 0.0)
-                + (by_cat.get("科创50", 0.0) or 0.0),
-                2,
-            )
-            if by_cat is not None
-            else None
-        )
+    for dt in target_dates:
+        by_cat = _calc_broad_day_inflows_by_category(storage, dt) or {}
+        tot_yi = sum_reported(by_cat.values())
+        large_yi = sum_reported(by_cat.get(c) for c in ("沪深300", "上证50"))
+        smid_yi = sum_reported(by_cat.get(c) for c in ("中证500", "中证1000", "创业板指", "科创50"))
         if tot_yi is not None:
             running_cum = round(running_cum + tot_yi, 2)
-        if idx >= max(0, len(target_dates) - 5):
-            if large_yi is not None:
-                large_sum_5d += large_yi
-            if smid_yi is not None:
-                smid_sum_5d += smid_yi
         b_close = bench_map.get(dt)
         b_pct = round((b_close - base_close) / base_close * 100.0, 2) if b_close and base_close else None
         series.append({
@@ -537,8 +521,8 @@ def evaluate_trend_20d_resonance(
         "cum_20d_inflow_yi": round(sum(valid_20d), 2) if valid_20d else None,
         "positive_days_20d": pos_days,
         "total_valid_days_20d": len(valid_20d),
-        "large_cap_5d_yi": round(large_sum_5d, 2),
-        "smid_growth_5d_yi": round(smid_sum_5d, 2),
+        "large_cap_5d_yi": sum_reported(row["large_cap_yi"] for row in series[-5:]),
+        "smid_growth_5d_yi": sum_reported(row["smid_growth_yi"] for row in series[-5:]),
         "series": series,
     }
 
@@ -548,11 +532,7 @@ def evaluate_tail_5d_matrix(
 ) -> Dict[str, Any]:
     """Builds a 10-ETF x 5-day intraday tail-30m (14:30->14:55) heatmap matrix."""
     clean_end = end_date.replace("-", "")
-    bench_hist = storage.get_daily_history("510300.SH", clean_end, limit=days + 2)
-    dates = [b["trade_date"] for b in bench_hist[-days:]]
-    if not dates:
-        all_dates = [d for d in storage.get_recent_signal_dates(limit=15) if d <= clean_end]
-        dates = list(reversed(all_dates[:days]))
+    dates = list(reversed(storage.get_recent_signal_dates(limit=days, end_date=clean_end)))
 
     rows: List[Dict[str, Any]] = []
     for inst in CORE_ETF_POOL:
@@ -586,13 +566,11 @@ def evaluate_multi_day_trend(
 ) -> Dict[str, Any]:
     """Computes trailing N-day daily net inflow series, cumulative inflow, and consecutive inflow days."""
     clean_end = end_date.replace("-", "")
-    all_dates = [d for d in storage.get_recent_signal_dates(limit=30) if d <= clean_end]
-    target_dates = list(reversed(all_dates[:days]))
-    categories = ["沪深300", "上证50", "中证500", "中证1000", "创业板指", "科创50"]
+    target_dates = list(reversed(storage.get_recent_signal_dates(limit=days, end_date=clean_end)))
     series: List[Dict[str, Any]] = []
 
     for dt in target_dates:
-        by_cat = _calc_broad_day_inflows_by_category(storage, dt, categories)
+        by_cat = _calc_broad_day_inflows_by_category(storage, dt)
         series.append({
             "trade_date": dt,
             "net_inflow_yi": round(sum(by_cat.values()), 2) if by_cat is not None else None,
@@ -627,21 +605,17 @@ def evaluate_category_flow_matrix(
 ) -> Dict[str, Any]:
     """Breaks down recent N-day net inflows by core index category (300/50/500/1000/ChiNext/STAR50)."""
     clean_end = end_date.replace("-", "")
-    all_dates = [d for d in storage.get_recent_signal_dates(limit=30) if d <= clean_end]
-    target_dates = list(reversed(all_dates[:days]))
+    target_dates = list(reversed(storage.get_recent_signal_dates(limit=days, end_date=clean_end)))
     categories = ["沪深300", "上证50", "中证500", "中证1000", "创业板指", "科创50"]
     rows: List[Dict[str, Any]] = []
 
     for dt in target_dates:
-        by_cat = _calc_broad_day_inflows_by_category(storage, dt, categories)
-        if by_cat is None:
-            rows.append({"trade_date": dt, "total_yi": None, "by_category": {c: None for c in categories}})
-        else:
-            rows.append({
-                "trade_date": dt,
-                "total_yi": round(sum(by_cat.values()), 2),
-                "by_category": by_cat,
-            })
+        by_cat = _calc_broad_day_inflows_by_category(storage, dt) or {}
+        rows.append({
+            "trade_date": dt,
+            "total_yi": sum_reported(by_cat.values()),
+            "by_category": {c: by_cat.get(c) for c in categories},
+        })
 
     return {"categories": categories, "rows": rows}
 
@@ -766,8 +740,8 @@ def evaluate_date(
         aum_yi: Optional[float] = None
         share_anomaly = False
 
-        ref_price = today.get("nav") or today.get("close") or 0.0
-        if shares and ref_price > 0:
+        ref_price = flow_reference_price(today)
+        if shares and ref_price is not None:
             aum_yi = round(shares[-1]["fd_share"] * ref_price / 1e4, 1)
 
         if len(shares) >= 2 and shares[-1]["trade_date"] == trade_date:
@@ -775,18 +749,16 @@ def evaluate_date(
             curr_s = shares[-1]["fd_share"]
             raw_delta_wan = round(curr_s - prev_s, 2)
             raw_pct = round((curr_s - prev_s) / prev_s * 100.0, 2) if prev_s > 0 else 0.0
-            cand_inflow_yi = round(raw_delta_wan * ref_price / 1e4, 2)
+            share_change_wan = raw_delta_wan
+            share_change_pct = raw_pct
+            cand_inflow_yi = round(raw_delta_wan * ref_price / 1e4, 2) if ref_price is not None else None
             prev_nav = daily_hist[-2].get("nav") or daily_hist[-2].get("close") if len(daily_hist) >= 2 else None
             curr_nav = today.get("nav") or today.get("close")
             if is_share_anomaly(raw_pct, volume_ratio, cand_inflow_yi, today_amt_yi, prev_nav, curr_nav):
                 share_anomaly = True
                 anomaly_cnt += 1
-                share_change_wan = raw_delta_wan
-                share_change_pct = raw_pct
-            else:
+            elif cand_inflow_yi is not None:
                 has_any_share = True
-                share_change_wan = raw_delta_wan
-                share_change_pct = raw_pct
                 est_net_inflow_yi = cand_inflow_yi
                 total_net_inflow_yi += est_net_inflow_yi
 

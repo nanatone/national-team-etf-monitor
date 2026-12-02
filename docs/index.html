@@ -272,7 +272,17 @@
     display: inline-flex; align-items: center; width: 78px; height: 8px;
     background: var(--pill); border-radius: 4px; position: relative; vertical-align: middle; margin-right: 6px; overflow: hidden;
   }
+  .hbar-bi i { position:absolute;height:100%;min-width:3px;z-index:1; }
+  .hbar-bi .gain { left:50%;background:var(--red); }
+  .hbar-bi .loss { right:50%;background:var(--green); }
   .hbar-bi::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border-strong); }
+  .flow-scroll { overflow-x:auto;direction:rtl; }
+  .flow-scroll svg { display:block;width:100%;min-width:600px;direction:ltr; }
+  .flow-values { margin-top:6px;color:var(--text-sec);font-size:calc(12px * var(--font-scale)); }
+  .flow-values summary { cursor:pointer;width:fit-content;padding:4px 0;font-weight:700; }
+  .flow-values .table-wrap { max-height:275px;margin-top:4px; }
+  .flow-values thead th { position:sticky;top:0; }
+  .flow-dates { display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--text-sec);font-size:calc(12px * var(--font-scale)); }
   .foot-strip {
     margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border);
     font-size: calc(11.5px * var(--font-scale)); color: var(--text-sec);
@@ -280,7 +290,7 @@
   }
 
   /* Policy documents and their ETF observations */
-  #tab-decision .section-box, #tab-broad .section-box { min-width: 0; }
+  .panel .section-box, .grid-2 > * { min-width:0; }
   #tab-decision .kpi-strip-6 { margin: 0; }
   #tab-decision .pctl-fill, #tab-broad .pctl-fill { display: block; }
   .policy-box { padding: 13px 16px; }
@@ -307,7 +317,7 @@
   .event-empty { margin:0;color:var(--muted);font-size:12px; }
   .event-axis { display:block;position:relative;height:6px;margin:4px 0 2px;border-radius:2px; }
   .event-axis::after { content:"";position:absolute;left:50%;height:8px;top:-1px;width:1px;background:var(--border-strong); }
-  .event-axis i { position:absolute;height:5px; }
+  .event-axis i { position:absolute;height:5px;min-width:3px;z-index:1; }
   .event-axis .gain { left:50%;background:var(--red); }
   .event-axis .loss { right:50%;background:var(--green); }
   .policy-table table { min-width:0;width:100%; }
@@ -333,8 +343,9 @@
     #tab-decision .kpi-sub { white-space:normal; }
     .policy-table .hbar-bi { width:24px;margin-right:3px; }
     .policy-table td,.policy-table th { padding:4px; }
-    #tab-decision .dt-tag,#tab-broad .dt-tag { white-space:normal; }
-    #tab-broad .btn-group { flex-wrap:wrap; }
+    .section-head > div { min-width:0;max-width:100%; }
+    .panel .dt-tag { white-space:normal;max-width:100%;margin-left:0; }
+    .panel .btn-group { flex-wrap:wrap; }
   }
 
   @media (max-width: 1220px) {
@@ -345,7 +356,7 @@
     .grid-3 { grid-template-columns: 1fr; }
   }
   @media (max-width: 767px) {
-    .topbar { padding: 8px 10px; }
+    .topbar { position:static;padding:8px 10px; }
     .wrap { padding: 10px 10px 42px; }
     .nav-tabs { width: 100%; overflow-x: auto; }
     .kpi-strip-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -457,12 +468,19 @@ const fmtDt = (d) => {
   return /^\d{8}$/.test(s) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : (s || '-');
 };
 const dtTag = (txt, warn=false) => `<span class="dt-tag${warn ? ' dt-tag-warn' : ''}">${esc(txt)}</span>`;
-const shareDateText = dd => dd.share_dt ? `份额截至 ${fmtDt(dd.share_dt)}` : '份额日期未提供';
-const flowDtText = dd => {
-  const day = fmtDt(dd.daily_dt);
-  const pending = Boolean(dd.share_pending || !dd.share_dt || dd.share_dt !== dd.daily_dt);
-  return {txt: pending ? `行情 ${day} · ${shareDateText(dd)}` : `行情与份额 ${day}`, warn: pending};
-};
+function seriesAsOf(rows, field, label) {
+  let latest = '';
+  for (const row of rows) {
+    if (Number.isFinite(row[field]) && row.trade_date > latest) latest = row.trade_date;
+  }
+  return latest ? `${label}至 ${fmtDt(latest)}` : `${label}暂无数据`;
+}
+
+function dailyFlowTag(day, items) {
+  const valid = items.filter(s => Number.isFinite(s.est_net_inflow_yi)).length;
+  const status = !items.length ? '暂无样本' : valid ? `当日净申购 ${valid}/${items.length} 只有估算值` : '当日净申购待确认';
+  return dtTag(`观察日 ${fmtDt(day)} · ${status}`, !valid || valid < items.length);
+}
 
 let STATIC_STORE = null;
 let CURRENT_SNAP = null;
@@ -560,13 +578,10 @@ function renderSparkSVG(arr, width=82, height=24) {
 }
 
 function renderBiBar(val, maxAbs=35) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return '';
-  const v = Number(val);
-  const pct = Math.min(50, Math.abs(v) / (maxAbs || 1) * 50);
-  const style = v >= 0
-    ? `position:absolute;left:50%;width:${pct.toFixed(1)}%;height:100%;background:var(--red);border-radius:0 3px 3px 0;`
-    : `position:absolute;right:50%;width:${pct.toFixed(1)}%;height:100%;background:var(--green);border-radius:3px 0 0 3px;`;
-  return `<span class="hbar-bi"><span style="${style}"></span></span>`;
+  if (!Number.isFinite(val)) return '';
+  const pct = Math.min(50, Math.abs(val) / (maxAbs || 1) * 50);
+  const bar = val === 0 ? '' : `<i class="${val > 0 ? 'gain' : 'loss'}" style="width:${pct}%"></i>`;
+  return `<span class="hbar-bi" aria-hidden="true">${bar}</span>`;
 }
 
 function policyCodes(item) {
@@ -580,7 +595,7 @@ function policyReturnStrip(sessions, members) {
   return `<div class="event-strip">${sessions.map(row => {
     const v = row.avg_pct;
     const title = `${fmtDt(row.trade_date)} · 有行情 ${row.observed}/${members} 只`;
-    const bar = v == null ? '' : `<i class="${v < 0 ? 'loss' : 'gain'}" style="width:${Math.abs(v) / limit * 48}%"></i>`;
+    const bar = !Number.isFinite(v) || v === 0 ? '' : `<i class="${v < 0 ? 'loss' : 'gain'}" style="width:${Math.abs(v) / limit * 48}%"></i>`;
     return `<div class="event-cell" title="${esc(title)}">
       <small>${esc(fmtDt(row.trade_date).slice(5))}</small>
       <strong class="${clsNum(v)}">${v == null ? '样本未齐' : esc(fmt(v, '%', true))}</strong>
@@ -640,7 +655,7 @@ function renderPolicyEvidence(snap) {
       <div class="policy-caption">${esc(asOf)} 行情截面${closeLabel} <span>${current.length}/${codes.length} 只有行情 · 等权 ${esc(basketMean)}</span></div>
       <div class="table-wrap policy-table"><table><thead><tr><th>关联 ETF</th><th class="num">当日涨跌</th><th class="num">当日申赎¹</th><th class="num">近5日申赎¹</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="4">暂无关联 ETF</td></tr>'}</tbody></table></div>
-      <div class="policy-note">¹ 申赎为估算净额（亿元） · ${esc(shareDateText(dd))}。</div>
+      <div class="policy-note">¹ 申赎为估算净额（亿元），近 5 日按各 ETF 最近有数据的申赎日累计。${dailyFlowTag(dd.daily_dt || snap.trade_date, members)}</div>
     </div></div>
   </section>`;
 }
@@ -653,11 +668,12 @@ function renderDecision(snap) {
   const mr = br.morning_reports || {};
   const ma = snap.macro_anchors || {};
   const macd = ma.macd || {};
+  const capHistory = capM2History(ma, snap.trade_date);
   const mh = snap.margin_history || {};
   const mLatest = mh.latest || {};
   const t5 = b.trend_5d || {};
   const dd = snap.data_dates || {daily_dt: snap.trade_date};
-  const fdt = flowDtText(dd);
+  const day = dd.daily_dt || snap.trade_date;
   const avgPctl = b.risk_gate?.avg_price_percentile;
   const withTail = (b.signals || []).filter(s => Number.isFinite(s.tail_share_pct));
   const validFlowDays = (t5.daily_series || []).filter(d => d.net_inflow_yi != null).length;
@@ -670,14 +686,14 @@ function renderDecision(snap) {
 
   // Right Top: 7 Sector Themes Horizontal Bar Comparison
   const themes = r.theme_summary || [];
-  const themeUse1d = !dd.share_pending && themes.some(t => t.total_inflow_yi !== null && t.total_inflow_yi !== undefined);
-  const tMaxAbs = Math.max(5, ...themes.map(t => Math.abs(themeUse1d ? (t.total_inflow_yi || 0) : (t.total_inflow_5d_yi || 0))));
+  const themeUse1d = themes.some(t => Number.isFinite(t.total_inflow_yi));
+  const tMaxAbs = Math.max(0, ...themes.map(t => Math.abs(themeUse1d ? (t.total_inflow_yi || 0) : (t.total_inflow_5d_yi || 0))));
   const themeBarRows = themes.map(t => {
     const fv = themeUse1d ? t.total_inflow_yi : t.total_inflow_5d_yi;
     return `<tr>
       <td><strong>${esc(t.theme)}</strong> <span style="font-size:11px;color:var(--muted);">(${t.etf_count}只/${esc(fmt(t.total_aum_yi,'亿',false,0))})</span></td>
       <td class="num ${clsNum(t.avg_pct_chg)}"><strong>${esc(fmt(t.avg_pct_chg, '%', true))}</strong></td>
-      <td class="num" style="white-space:nowrap;">${renderBiBar(fv, tMaxAbs)}<strong class="${clsNum(fv)}">${esc(fmt(fv, '亿', true, 1))}</strong></td>
+      <td class="num" style="white-space:nowrap;">${renderBiBar(fv, tMaxAbs)}<strong class="${clsNum(fv)}">${esc(fmt(fv, '亿', true, 2))}</strong></td>
       ${themeUse1d ? `<td><span class="badge ${badgeByStatus(t.tone || 'neutral')}">${esc(t.consistency || '—')}</span></td>` : ''}
     </tr>`;
   }).join('');
@@ -705,17 +721,17 @@ function renderDecision(snap) {
           <div class="kpi-lbl">宽基当日估算净申购</div>
           <div class="kpi-big ${clsNum(b.total_net_inflow_yi)}">${esc(fmt(b.total_net_inflow_yi,'亿',true,1))}</div>
           <div class="kpi-sub">近5日 ${esc(fmt(t5.cum_net_inflow_yi,'亿',true,1))} （${validFlowDays}/${(t5.daily_series || []).length} 日有数据）</div>
-          <div class="kpi-sub">${esc(shareDateText(dd))}</div>
+          <div class="kpi-sub">${esc(seriesAsOf(t5.daily_series || [], 'net_inflow_yi', '近5日净申购'))}</div>
         </div>
         <div class="kpi-tile">
           <div class="kpi-lbl">尾盘放量 · 宽基</div>
           <div class="kpi-big">${withTail.length ? withTail.filter(s => s.tail_pulse).length + ' / ' + withTail.length + ' 只' : '待公布'}</div>
-          <div class="kpi-sub">尾盘行情 ${esc(fmtDt(dd.intraday_dt))}</div>
+          <div class="kpi-sub">${withTail.length ? `尾盘行情 ${esc(fmtDt(day))}` : `${esc(fmtDt(day))} 尾盘暂无数据`}</div>
         </div>
         <div class="kpi-tile">
           <div class="kpi-lbl">宽基价格 · 一年分位</div>
           <div class="kpi-big">${esc(fmt(avgPctl, '%', false, 1))}</div>
-          <div class="kpi-sub"><span class="pctl-bar"><span class="pctl-fill" style="width:${avgPctl ?? 0}%;background:var(--accent)"></span></span>收盘价</div>
+          <div class="kpi-sub"><span class="pctl-bar"><span class="pctl-fill" style="width:${avgPctl ?? 0}%;background:var(--accent)"></span></span>价格 ${esc(fmtDt(day))}</div>
         </div>
         <div class="kpi-tile">
           <div class="kpi-lbl">沪深总市值 / M2</div>
@@ -757,10 +773,10 @@ function renderDecision(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">沪深总市值 / M2 · 月度历史${dtTag(fmtDt(dd.macro_dt || dd.daily_dt))}</h2>
+            <h2 class="section-title">沪深总市值 / M2 · 月度历史${dtTag(seriesAsOf(capHistory, 'cap_m2_ratio', '比值'))}</h2>
           </div>
         </div>
-        ${renderCapM2HistorySVG(ma)}
+        ${renderCapM2HistorySVG(capHistory)}
         <div class="foot-strip">
           <span>历史底部锚：${landmarksStr || '-'}</span>
           <span>300ETF MACD柱(${esc(fmt(macd.hist, '', true, 3))})：${renderMacdMiniSVG(macd.hist_spark_15d)}</span>
@@ -769,7 +785,7 @@ function renderDecision(snap) {
         <div class="section-box" style="margin-bottom:0;">
           <div class="section-head" style="margin-bottom:8px;">
             <div>
-              <h2 class="section-title">行业 ETF · ${themeUse1d ? '当日' : '近5日'}净申购对比${dtTag(fdt.txt, fdt.warn)}</h2>
+              <h2 class="section-title">行业 ETF · ${themeUse1d ? '当日' : '近5个有效日'}估算净申购${dailyFlowTag(day, r.sector_items || [])}</h2>
             </div>
           </div>
           <div class="table-wrap">
@@ -804,14 +820,14 @@ function renderBroadChecks(snap) {
   const br = snap.briefing || {};
   const div = br.divergence_table || {};
   const dd = snap.data_dates || {daily_dt: snap.trade_date};
-  const fdt = flowDtText(dd);
+  const day = dd.daily_dt || snap.trade_date;
   // Left Verification Box: either Real Divergence Table OR Active Intraday/Close Movers Table when shares are pending
   const lvlCls = (l) => (l === '显著' || l === '不可信') ? 'b-warn' : (l === '较可信' ? 'b-bull' : 'b-low');
   let leftVerifyTitle = '';
   let leftVerifySub = '';
   let leftVerifyTable = '';
   if (!(div.shares_pending ?? dd.share_pending)) {
-    leftVerifyTitle = `大涨却份额减少排雷表（显著 ${div.n_significant || 0} 只 · 轻微 ${div.n_mild || 0} 只）${dtTag(fdt.txt, fdt.warn)}`;
+    leftVerifyTitle = `大涨却份额减少排雷表（显著 ${div.n_significant || 0} 只 · 轻微 ${div.n_mild || 0} 只）${dailyFlowTag(day, [...(snap.broad?.signals || []), ...(snap.regime?.sector_items || [])])}`;
     leftVerifySub = `同期量价共振（涨且净申购）：<strong>${esc((div.rising_confirmed || []).slice(0, 6).join('、') || '无')}</strong>`;
     const divRows = (div.rows || []).map(x => `<tr>
       <td><strong>${esc(x.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(x.group)} · ${esc(x.category || '')}</div></td>
@@ -828,8 +844,8 @@ function renderBroadChecks(snap) {
       <tbody>${divRows || '<tr><td colspan="8" style="color:var(--muted)">当日无涨幅≥2%且份额减少的 ETF</td></tr>'}</tbody>
     </table>`;
   } else {
-    leftVerifyTitle = `当日异动 ETF · 成交与近 5 日申赎${dtTag(fdt.txt, fdt.warn)}`;
-    leftVerifySub = `申赎列合计近 5 个交易日内已披露的数据。`;
+    leftVerifyTitle = `当日异动 ETF · 成交与近 5 日申赎${dtTag(`行情 ${fmtDt(day)}`)}`;
+    leftVerifySub = `申赎列累计各 ETF 最近 5 个有效申赎日的估算净额。`;
     const pendingMovers = div.pending_movers || [
       ...(snap.broad?.signals || []).map(s => ({...s, group:'宽基'})),
       ...(snap.regime?.sector_items || []).map(s => ({...s, group:'行业'})),
@@ -841,7 +857,7 @@ function renderBroadChecks(snap) {
       <td class="num ${clsNum(m.pct_chg)}"><strong>${esc(fmt(m.pct_chg, '%', true))}</strong></td>
       <td>${renderSparkSVG(m.spark_10d, 68, 20)}</td>
       <td class="num">${esc(fmt(m.amount_yi, '亿', false, 1))} <span style="font-size:11px;color:var(--muted);">(${esc(fmt(m.volume_ratio, 'x', false, 1))})</span></td>
-      <td class="num" style="white-space:nowrap;">${renderBiBar(m.inflow_5d_yi, mMax5)}<strong class="${clsNum(m.inflow_5d_yi)}">${esc(fmt(m.inflow_5d_yi, '亿', true, 1))}</strong></td>
+      <td class="num" style="white-space:nowrap;">${renderBiBar(m.inflow_5d_yi, mMax5)}<strong class="${clsNum(m.inflow_5d_yi)}">${esc(fmt(m.inflow_5d_yi, '亿', true, 2))}</strong></td>
       <td class="num">${m.price_percentile !== null && m.price_percentile !== undefined ? m.price_percentile.toFixed(0)+'%' : '-'}</td>
     </tr>`).join('');
     leftVerifyTable = `<table>
@@ -877,7 +893,7 @@ function renderBroadChecks(snap) {
         <div class="section-box" style="margin-bottom:0;">
           <div class="section-head" style="margin-bottom:8px;">
             <div>
-              <h2 class="section-title">宽基 ETF 尾盘成交占比前五${dd.intraday_dt ? dtTag(`尾盘行情 ${fmtDt(dd.intraday_dt)}`) : ''}</h2>
+              <h2 class="section-title">宽基 ETF 尾盘成交占比前五${dtTag(topTailList.length ? `尾盘行情 ${fmtDt(day)}` : `${fmtDt(day)} 尾盘暂无数据`, !topTailList.length)}</h2>
             </div>
           </div>
           <div class="table-wrap">
@@ -891,9 +907,17 @@ function renderBroadChecks(snap) {
 }
 
 function renderBroadCharts(snap) {
-  const dd = snap.data_dates || {daily_dt: snap.trade_date};
-  const fdt = flowDtText(dd);
   const t20 = snap.trend_20d || {};
+  const series = t20.series || [];
+  const split = UI.broadChartMode === 'split';
+  const columns = split ? [['large_cap_yi','300+50'], ['smid_growth_yi','中小创']] : [['net_inflow_yi','宽基合计']];
+  const flowDates = split
+    ? [seriesAsOf(series, 'large_cap_yi', '300+50 '), seriesAsOf(series, 'smid_growth_yi', '中小创')]
+    : [seriesAsOf(series, 'net_inflow_yi', '估算净申购')];
+  const valueRows = series.slice().reverse().map(s => `<tr><th scope="row">${esc(fmtDt(s.trade_date))}</th>
+    ${columns.map(([key]) => `<td class="num ${clsNum(s[key])}">${Number.isFinite(s[key]) ? esc(fmt(s[key],'',true,2)) : '待确认'}</td>`).join('')}
+    <td class="num">${Number.isFinite(s.bench_close) ? esc(fmt(s.bench_close,'',false,3)) : '暂无'}</td></tr>`).join('');
+  const recent = series.slice(-5);
   const mh = snap.margin_history || {};
   const mLatest = mh.latest || {};
   const r = snap.regime || {};
@@ -904,7 +928,8 @@ function renderBroadCharts(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">近 ${t20.days || 20} 日净申购（亿元）与沪深300 ETF 收盘价（元）${dtTag(fdt.txt, fdt.warn)}</h2>
+            <h2 class="section-title">宽基估算净申购与沪深300 ETF 价格</h2>
+            <div class="flow-dates">${[seriesAsOf(series, 'bench_close', '价格'), ...flowDates].map(s => `<span>${esc(s)}</span>`).join('')}</div>
           </div>
           <div class="btn-group">
             <button class="${UI.broadChartMode === 'total' ? 'btn-active' : ''}" onclick="setBroadChart('total')">宽基合计</button>
@@ -913,20 +938,24 @@ function renderBroadCharts(snap) {
         </div>
         <div class="series-legend">
           ${UI.broadChartMode === 'split'
-            ? '<span><i style="background:#1D4ED8"></i>沪深300＋上证50</span><span><i style="background:#DC2626"></i>中证500、1000及双创</span>'
-            : '<span><i style="background:var(--red)"></i>净申购</span><span><i style="background:var(--green)"></i>净赎回</span>'}
-          <span><i style="height:2px;background:#D97706"></i>沪深300 ETF 收盘价</span>
+            ? '<span><i style="background:#1D4ED8"></i>沪深300＋上证50（亿元）</span><span><i style="background:#DC2626"></i>中证500、1000及双创（亿元）</span>'
+            : '<span><i style="background:var(--red)"></i>净申购（亿元）</span><span><i style="background:var(--green)"></i>净赎回（亿元）</span>'}
+          <span><i style="height:2px;background:#D97706"></i>510300 价格（元）</span>
         </div>
         ${renderResonance20dSVG(t20, UI.broadChartMode)}
+        ${series.length ? `<div class="section-sub">三角标出贴近零轴的非零值，短横线表示零，「待」表示缺少申赎估算。</div>
+        <details class="flow-values"><summary>查看逐日数值（${series.length} 个交易日）</summary>
+          <div class="table-wrap"><table><thead><tr><th>交易日</th>${columns.map(([,name]) => `<th class="num">${esc(name)}净申购（亿元）</th>`).join('')}<th class="num">510300 价格（元）</th></tr></thead><tbody>${valueRows}</tbody></table></div>
+        </details>` : ''}
         <div class="foot-strip">
-          <span>5日结构 · 300+50 <strong class="${clsNum(t20.large_cap_5d_yi)}">${esc(fmt(t20.large_cap_5d_yi, '亿', true, 1))}</strong> vs 中小创 <strong class="${clsNum(t20.smid_growth_5d_yi)}">${esc(fmt(t20.smid_growth_5d_yi, '亿', true, 1))}</strong></span>
+          <span>5日结构 · 300+50 <strong class="${clsNum(t20.large_cap_5d_yi)}">${esc(fmt(recent.some(s => Number.isFinite(s.large_cap_yi)) ? t20.large_cap_5d_yi : null, '亿', true, 2))}</strong> vs 中小创 <strong class="${clsNum(t20.smid_growth_5d_yi)}">${esc(fmt(recent.some(s => Number.isFinite(s.smid_growth_yi)) ? t20.smid_growth_5d_yi : null, '亿', true, 2))}</strong></span>
           <span>跨境对照：${esc(usQdii.name||'纳指ETF')}溢价 <strong class="${clsNum(usQdii.premium_pct)}">${esc(fmt(usQdii.premium_pct,'%',true))}</strong> ｜ 恒生科技 <strong class="${clsNum(hkTech.premium_pct)}">${esc(fmt(hkTech.premium_pct,'%',true))}</strong></span>
         </div>
       </div>
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">沪深两融余额与 20 日均线${dtTag(fmtDt(dd.margin_dt || mLatest.trade_date))}</h2>
+            <h2 class="section-title">沪深两融余额与 20 日均线${dtTag(seriesAsOf(mh.series || [], 'rzrqye_yi', '两融余额'))}</h2>
             <div class="section-sub">
               最新 <strong>${esc(fmt(mLatest.rzrqye_yi, '亿', false, 1))}</strong> ｜ 单日 <strong class="${clsNum(mLatest.chg_1d_yi)}">${esc(fmt(mLatest.chg_1d_yi, '亿', true, 1))}</strong> ｜ 5日 <strong class="${clsNum(mh.chg_5d_yi)}">${esc(fmt(mh.chg_5d_yi, '亿', true, 1))}</strong> ｜ 1Y区间 ${esc(fmt(mh.min_1y_yi, '', false, 0))}~${esc(fmt(mh.max_1y_yi, '亿', false, 0))}
             </div>
@@ -939,63 +968,79 @@ function renderBroadCharts(snap) {
 
 // ==================== TAB 2: 宽基申赎与两融脉冲 ====================
 function renderResonance20dSVG(t20, mode) {
-  const series = (t20 && t20.series) || [];
-  if (series.length < 2) return '<div style="color:var(--muted)">历史序列不足</div>';
-  const w = 720, h = 215, padL = 48, padR = 46, padT = 18, padB = 28;
+  const series = t20.series || [];
+  if (!series.length) return '<p class="section-sub">所选区间暂无价格或净申购记录</p>';
+  const w = 720, h = 246, padL = 54, padR = 52, padT = 18, padB = 28;
   const plotW = w - padL - padR, plotH = h - padT - padB;
   const zeroY = padT + plotH / 2;
   const split = mode === 'split';
   const values = series.flatMap(s => split ? [s.large_cap_yi, s.smid_growth_yi] : [s.net_inflow_yi]);
-  const maxBar = Math.max(30, ...values.filter(Number.isFinite).map(Math.abs));
-  const barScale = plotH * 0.4 / maxBar;
+  const maxBar = Math.max(0, ...values.filter(Number.isFinite).map(Math.abs));
+  const barScale = (plotH / 2 - 15) / (maxBar || 1);
   const stepX = plotW / series.length;
-  const bw = Math.max(8, Math.min(22, stepX * .6));
+  const bw = Math.min(24, stepX * .68);
   const benchVals = series.map(s => s.bench_close).filter(Number.isFinite);
   const bMin = benchVals.length ? Math.min(...benchVals) * .992 : 0;
   const bMax = benchVals.length ? Math.max(...benchVals) * 1.008 : 0;
-  const yBench = v => padT + (1 - (v - bMin) / Math.max(.01, bMax - bMin)) * plotH;
-
-  let bars = '', pricePath = '';
+  const yBench = v => padT + (1 - (v - bMin) / Math.max(.001, bMax - bMin)) * plotH;
+  const lastTotal = series.map(s => Number.isFinite(s.net_inflow_yi)).lastIndexOf(true);
+  const tickStep = Math.ceil(series.length / 6);
+  let bars = '', pricePath = '', priceDots = '', hitAreas = '';
   series.forEach((s, i) => {
     const cx = padL + (i + .5) * stepX;
     const group = split
-      ? [[s.large_cap_yi, cx - bw / 2, '#1D4ED8', '300+50'], [s.smid_growth_yi, cx + 1, '#DC2626', '500/1000/双创']]
-      : [[s.net_inflow_yi, cx - bw / 2, s.net_inflow_yi < 0 ? 'var(--green)' : 'var(--red)', '宽基合计']];
-    const width = split ? bw / 2 - 1 : bw;
+      ? [[s.large_cap_yi, cx - bw/2, '#1D4ED8', '300+50'], [s.smid_growth_yi, cx + 1, '#DC2626', '中小创']]
+      : [[s.net_inflow_yi, cx - bw/2, s.net_inflow_yi < 0 ? 'var(--green)' : 'var(--red)', '宽基合计']];
+    const width = split ? bw/2 - 1 : bw;
     const pending = group.every(([v]) => !Number.isFinite(v));
-    if (pending) {
-      bars += `<text x="${cx}" y="${zeroY-4}" text-anchor="middle" fill="var(--muted)" font-size="11"><title>${esc(s.trade_date)} 份额待公布</title>待</text>`;
-    }
-    group.forEach(([v, x, fill, name]) => {
+    if (pending) bars += `<text x="${cx}" y="${zeroY-5}" text-anchor="middle" fill="var(--muted)" font-size="12">待</text>`;
+    group.forEach(([v, x, fill]) => {
+      const center = x + width/2;
       if (!Number.isFinite(v)) {
-        if (!pending) bars += `<text x="${x+width/2}" y="${zeroY-4}" text-anchor="middle" fill="var(--muted)" font-size="9"><title>${esc(s.trade_date)} ${name}份额待公布</title>待</text>`;
+        if (!pending) bars += `<text x="${center}" y="${zeroY-5}" text-anchor="middle" fill="var(--muted)" font-size="10">待</text>`;
         return;
       }
-      const height = Math.abs(v) * barScale, y = v >= 0 ? zeroY - height : zeroY;
-      const tip = `<title>${esc(s.trade_date)} ${name} ${esc(fmt(v,'亿',true,2))}</title>`;
-      bars += v === 0
-        ? `<line x1="${x}" y1="${zeroY}" x2="${x+width}" y2="${zeroY}" stroke="${fill}" stroke-width="2">${tip}</line>`
-        : `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2" fill="${fill}" opacity=".88">${tip}</rect>`;
-      if (!split && (Math.abs(v) >= maxBar * .32 || i === series.length - 1)) {
-        bars += `<text x="${cx}" y="${v >= 0 ? y-4 : y+height+11}" fill="var(--text)" font-size="10" font-weight="800" text-anchor="middle">${esc(fmt(v,'',true,0))}</text>`;
+      if (v === 0) {
+        bars += `<line class="flow-zero" x1="${x}" y1="${zeroY}" x2="${x+width}" y2="${zeroY}" stroke="var(--muted)" stroke-width="2.5"/>`;
+        return;
+      }
+      const height = Math.abs(v) * barScale;
+      const top = v > 0 ? zeroY - height : zeroY;
+      bars += `<rect x="${x}" y="${top}" width="${width}" height="${height}" rx="1" fill="${fill}"/>`;
+      if (height < 4) {
+        const tip = zeroY - Math.sign(v)*7;
+        bars += `<path class="near-zero" d="M${center-3.6} ${zeroY} L${center} ${tip} L${center+3.6} ${zeroY} Z" fill="${fill}"/>`;
+      }
+      if (!split && (Math.abs(v) === maxBar || i === lastTotal)) {
+        const labelY = v > 0 ? zeroY - Math.max(7,height) - 4 : zeroY + Math.max(7,height) + 12;
+        bars += `<text x="${cx}" y="${labelY}" fill="var(--text)" font-size="11" font-weight="750" text-anchor="middle">${esc(fmt(v,'',true,2))}</text>`;
       }
     });
     if (Number.isFinite(s.bench_close)) {
-      const connect = i > 0 && Number.isFinite(series[i - 1].bench_close);
-      pricePath += `${connect ? 'L' : 'M'}${cx.toFixed(1)} ${yBench(s.bench_close).toFixed(1)} `;
+      const py = yBench(s.bench_close);
+      const connect = Number.isFinite(series[i-1]?.bench_close);
+      pricePath += `${connect ? 'L' : 'M'}${cx.toFixed(1)} ${py.toFixed(1)} `;
+      if (!connect && !Number.isFinite(series[i+1]?.bench_close)) {
+        priceDots += `<circle cx="${cx}" cy="${py}" r="2.8" fill="#D97706"/>`;
+      }
     }
-    if (i % Math.max(1, Math.floor(series.length / 6)) === 0 || i === series.length - 1) {
-      bars += `<text x="${cx}" y="${h-7}" fill="var(--muted)" font-size="10.5" text-anchor="middle">${esc(s.trade_date.slice(4))}</text>`;
+    if ((i % tickStep === 0 && i < series.length-2) || i === series.length-1) {
+      bars += `<text x="${cx}" y="${h-7}" fill="var(--muted)" font-size="11" text-anchor="middle">${esc(fmtDt(s.trade_date).slice(5))}</text>`;
     }
+    const tips = group.map(([v,,,name]) => `${name} ${Number.isFinite(v) ? fmt(v,'亿元',true,2) : '待确认'}`);
+    tips.push(`510300 价格 ${Number.isFinite(s.bench_close) ? fmt(s.bench_close,'元',false,3) : '暂无'}`);
+    hitAreas += `<rect x="${cx-stepX/2}" y="${padT}" width="${stepX}" height="${plotH}" fill="transparent"><title>${esc([fmtDt(s.trade_date), ...tips].join(' · '))}</title></rect>`;
   });
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="宽基估算净申购与沪深300 ETF 收盘价" style="width:100%;display:block;">
+  const ticks = maxBar ? [-maxBar, 0, maxBar] : [0];
+  return `<div class="flow-scroll" tabindex="0" aria-label="宽基趋势，可横向滚动"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="估算净申购（亿元）与沪深300 ETF 价格（元）">
     <line x1="${padL}" y1="${zeroY}" x2="${w-padR}" y2="${zeroY}" stroke="var(--border-strong)" stroke-dasharray="3,3"/>
-    ${[-maxBar,0,maxBar].map(v => `<text x="${padL-5}" y="${zeroY-v*barScale+4}" fill="var(--muted)" font-size="10.5" text-anchor="end">${esc(fmt(v,'亿',true,0))}</text>`).join('')}
+    ${ticks.map(v => `<text x="${padL-5}" y="${zeroY-v*barScale+4}" fill="var(--muted)" font-size="11" text-anchor="end">${esc(v)}亿</text>`).join('')}
     ${bars}
-    ${benchVals.length ? `<text x="${w-padR+4}" y="${padT+8}" fill="#D97706" font-size="10.5">${bMax.toFixed(2)}元</text>
-    <text x="${w-padR+4}" y="${h-padB}" fill="#D97706" font-size="10.5">${bMin.toFixed(2)}元</text>
-    <path d="${pricePath}" fill="none" stroke="#D97706" stroke-width="2.3"/>` : ''}
-  </svg>`;
+    ${benchVals.length ? `<text x="${w-padR+4}" y="${padT+8}" fill="#D97706" font-size="11">${bMax.toFixed(3)}元</text>
+    <text x="${w-padR+4}" y="${h-padB}" fill="#D97706" font-size="11">${bMin.toFixed(3)}元</text>
+    <path d="${pricePath}" fill="none" stroke="#D97706" stroke-width="2.3"/>${priceDots}` : ''}
+    ${hitAreas}
+  </svg></div>`;
 }
 
 function renderMarginFullSVG(mh) {
@@ -1047,19 +1092,25 @@ function renderMarginCompactSVG(mh) {
   </svg>`;
 }
 
-function renderCapM2HistorySVG(ma) {
-  const asOf = ma?.trade_date || '';
-  const series = (ma?.monthly_cap_m2_series || []).filter(s =>
-    Number.isFinite(s.cap_m2_ratio) && (!asOf || (s.trade_date && s.trade_date <= asOf)));
-  const month = asOf.slice(0, 4) + '-' + asOf.slice(4, 6);
-  if (asOf && series.length && series[series.length - 1].ym !== month && Number.isFinite(ma.cap_m2_ratio)) {
-    series.push({ym: month, trade_date: asOf, cap_m2_ratio: ma.cap_m2_ratio});
+function capM2History(ma, asOf) {
+  const series = (ma.monthly_cap_m2_series || []).filter(s =>
+    s.trade_date && (!asOf || s.trade_date <= asOf) && Number.isFinite(s.cap_m2_ratio));
+  const dt = ma.trade_date;
+  const last = series[series.length - 1];
+  if (dt && (!asOf || dt <= asOf) && Number.isFinite(ma.cap_m2_ratio) && (!last || last.trade_date < dt)) {
+    const month = fmtDt(dt).slice(0,7);
+    if (last?.ym === month) series.pop();
+    series.push({ym:month, trade_date:dt, cap_m2_ratio:ma.cap_m2_ratio});
   }
-  if (series.length < 6) return '<div style="color:var(--muted)">暂无长周期总市值/M2序列</div>';
+  return series;
+}
+
+function renderCapM2HistorySVG(series) {
+  if (!series.length) return '<div class="section-sub">暂无总市值/M2观测值</div>';
   const vals = series.map(x => x.cap_m2_ratio);
   const minV = Math.min(0.20, ...vals) * 0.96, maxV = Math.max(0.45, ...vals) * 1.03, span = maxV - minV;
   const w = 680, h = 215, padL = 46, padR = 20, padT = 18, padB = 28;
-  const xAt = (i) => padL + (i / (series.length - 1)) * (w - padL - padR);
+  const xAt = (i) => padL + (i / Math.max(1, series.length - 1)) * (w - padL - padR);
   const yAt = (v) => padT + (1 - (v - minV) / span) * (h - padT - padB);
 
   const pts = series.map((s, i) => `${xAt(i).toFixed(1)},${yAt(s.cap_m2_ratio).toFixed(1)}`).join(' ');
@@ -1086,13 +1137,18 @@ function renderCapM2HistorySVG(ma) {
 
 function renderMacdMiniSVG(histArr) {
   if (!histArr || histArr.length < 3) return '';
+  const values = histArr.filter(Number.isFinite);
+  if (!values.length) return '';
   const w = 130, h = 32, midY = 16;
-  const maxAbs = Math.max(0.01, ...histArr.map(Math.abs));
-  const bw = (w - 6) / histArr.length;
+  const maxAbs = Math.max(...values.map(Math.abs)) || 1;
+  const step = (w - 6) / histArr.length;
   const bars = histArr.map((v, i) => {
-    const bh = Math.max(2, Math.abs(v) / maxAbs * 13);
-    const y = v >= 0 ? midY - bh : midY;
-    return `<rect x="${(3 + i * bw).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(2, bw - 1.5).toFixed(1)}" height="${bh.toFixed(1)}" fill="${v >= 0 ? 'var(--red)' : 'var(--green)'}"/>`;
+    if (!Number.isFinite(v)) return '';
+    const x = 3 + i * step, width = Math.max(1, step - 1.5);
+    const tip = `<title>MACD ${esc(v)}</title>`;
+    if (v === 0) return `<line x1="${x}" x2="${x+width}" y1="${midY}" y2="${midY}" stroke="var(--muted)" stroke-width="2">${tip}</line>`;
+    const height = Math.max(2, Math.abs(v) / maxAbs * 13);
+    return `<rect x="${x}" y="${v > 0 ? midY-height : midY}" width="${width}" height="${height}" fill="${v > 0 ? 'var(--red)' : 'var(--green)'}">${tip}</rect>`;
   }).join('');
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle;"><line x1="0" y1="${midY}" x2="${w}" y2="${midY}" stroke="var(--border-strong)"/>${bars}</svg>`;
 }
@@ -1116,7 +1172,7 @@ function renderBroad(snap) {
     const tailTxt = s.tail_share_pct !== null && s.tail_share_pct !== undefined
       ? `${s.tail_share_pct.toFixed(1)}% (${s.tail_volume_ratio ? s.tail_volume_ratio.toFixed(1)+'x' : '-'})` : '-';
     const tailHtml = s.tail_pulse ? `<span class="pulse-cell">⚡ ${esc(tailTxt)}</span>` : esc(tailTxt);
-    const inflow1d = s.share_anomaly ? '拆分剔除' : fmt(s.est_net_inflow_yi, '亿', true, 1);
+    const inflow1d = s.share_anomaly ? '拆分剔除' : fmt(s.est_net_inflow_yi, '亿', true, 2);
     const pPctl = s.price_percentile, aPctl = s.amount_percentile;
     const pCol = (pPctl !== null && pPctl <= 25) ? 'var(--green)' : ((pPctl !== null && pPctl >= 85) ? 'var(--red)' : 'var(--accent)');
     return `<tr>
@@ -1126,7 +1182,7 @@ function renderBroad(snap) {
       <td>${renderSparkSVG(s.spark_10d)}</td>
       <td class="num"><strong>${esc(fmt(s.amount_yi, '亿'))}</strong> (${esc(fmt(s.volume_ratio, 'x'))})<br/><span style="font-size:11px;color:var(--muted)">1Y成交分位 ${aPctl !== null && aPctl !== undefined ? aPctl.toFixed(0)+'%' : '-'}</span></td>
       <td class="num">${tailHtml}</td>
-      <td class="num ${s.share_anomaly ? '' : clsNum(s.est_net_inflow_yi)}"><strong>${esc(inflow1d)}</strong><br/><span style="font-size:11px;color:var(--muted)">占规模 ${esc(fmt(s.share_change_pct, '%', true))}</span></td>
+      <td class="num ${s.share_anomaly ? '' : clsNum(s.est_net_inflow_yi)}"><strong>${esc(inflow1d)}</strong><br/><span style="font-size:11px;color:var(--muted)">份额变动 ${esc(fmt(s.share_change_wan, '万份', true))}${Number.isFinite(s.share_change_pct) ? `（${esc(fmt(s.share_change_pct, '%', true))}）` : ''}</span></td>
       <td class="num ${clsNum(s.inflow_5d_yi)}">${esc(fmt(s.inflow_5d_yi, '亿', true, 1))}</td>
       <td class="num ${clsNum(s.inflow_20d_yi)}">${esc(fmt(s.inflow_20d_yi, '亿', true, 1))}</td>
       <td class="num ${clsNum(s.premium_pct)}">${esc(fmt(s.premium_pct, '%', true))}</td>
@@ -1146,9 +1202,9 @@ function renderBroad(snap) {
   const catMatrixRows = [...(mat.rows || [])].reverse().map(r => {
     const cells = cols.map(c => {
       const v = (r.by_category || {})[c];
-      return `<td class="num ${hmClass(v)} ${clsNum(v)}">${esc(fmt(v, '', true, 1))}</td>`;
+      return `<td class="num ${hmClass(v)} ${clsNum(v)}">${esc(fmt(v, '', true, 2))}</td>`;
     }).join('');
-    return `<tr><td><code>${esc(r.trade_date.slice(4))}</code></td><td class="num ${hmClass(r.total_yi)} ${clsNum(r.total_yi)}"><strong>${esc(fmt(r.total_yi, '亿', true, 1))}</strong></td>${cells}</tr>`;
+    return `<tr><td><code>${esc(r.trade_date.slice(4))}</code></td><td class="num ${hmClass(r.total_yi)} ${clsNum(r.total_yi)}"><strong>${esc(fmt(r.total_yi, '亿', true, 2))}</strong></td>${cells}</tr>`;
   }).join('');
 
   // Right Heatmap: 5D Tail-30m Pulse Matrix
@@ -1188,7 +1244,7 @@ function renderBroad(snap) {
   </tr>`).join('');
 
   const dd = snap.data_dates || { daily_dt: snap.trade_date };
-  const fdt = flowDtText(dd);
+  const day = dd.daily_dt || snap.trade_date;
 
   document.getElementById('tab-broad').innerHTML = `
     ${renderBroadCharts(snap)}
@@ -1196,7 +1252,7 @@ function renderBroad(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">核心宽基 ETF 明细${dtTag(fdt.txt, fdt.warn)}</h2>
+          <h2 class="section-title">核心宽基 ETF 明细${dailyFlowTag(day, sortedSignals)}</h2>
           <div class="section-sub">估算净申购（亿元）＝ 份额变化（万份）× 参考净值或收盘价（元）÷ 10,000</div>
         </div>
         <div class="btn-group">
@@ -1210,9 +1266,9 @@ function renderBroad(snap) {
       <div class="table-wrap">
         <table>
           <thead><tr>
-            <th>代码/指数</th><th>名称/规模</th><th class="num">涨跌幅/收盘</th><th>近10日走势</th>
+            <th>代码/指数</th><th>名称/规模</th><th class="num">涨跌幅/价格</th><th>近10日走势</th>
             <th class="num">成交额(20日量比)</th><th class="num">14:30-14:55尾盘</th>
-            <th class="num">当日净申购(占规模)</th><th class="num">5日累计</th><th class="num">20日累计</th>
+            <th class="num">当日净申购 / 份额变化</th><th class="num">近5个有效日累计</th><th class="num">近20个有效日累计</th>
             <th class="num">IOPV溢价</th><th>收盘价1Y分位</th><th class="num">护盘分</th><th>一手确权诊断</th>
           </tr></thead>
           <tbody>${broadRows}</tbody>
@@ -1226,7 +1282,7 @@ function renderBroad(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">近 10 日六大宽基指数分项净申购矩阵（亿元）${dtTag(`份额 ${fmtDt(dd.share_dt)}`, Boolean(dd.share_pending))}</h2>
+            <h2 class="section-title">近 10 日六大宽基指数分项净申购矩阵（亿元）${dtTag(seriesAsOf(mat.rows || [], 'total_yi', '估算净申购'))}</h2>
           </div>
         </div>
         <div class="table-wrap">
@@ -1250,7 +1306,7 @@ function renderBroad(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">估值与杠杆分位${dtTag(`估值 ${fmtDt(dd.macro_dt || dd.daily_dt)} ｜ 两融 ${fmtDt(dd.margin_dt)}`)}</h2>
+            <h2 class="section-title">估值与杠杆分位${dtTag(`估值 ${fmtDt(ma.trade_date)} ｜ 两融 ${fmtDt(dd.margin_dt)}`)}</h2>
           </div>
         </div>
         <div class="table-wrap">
@@ -1264,7 +1320,7 @@ function renderBroad(snap) {
       <div class="section-box" style="margin-bottom:0;">
         <div class="section-head">
           <div>
-            <h2 class="section-title">两融日度明细（近 ${marginSeriesRev.length} 日）${dtTag(fmtDt(dd.margin_dt || mLatest.trade_date))}</h2>
+            <h2 class="section-title">两融日度明细（近 ${marginSeriesRev.length} 日）${dtTag(seriesAsOf(mh.series || [], 'rzrqye_yi', '两融余额'))}</h2>
             <div class="section-sub">占总市值 ${mCapPct !== null ? mCapPct.toFixed(2)+'%' : '-'} ｜ 1年区间 ${esc(fmt(mh.min_1y_yi, '', false, 0))} ~ ${esc(fmt(mh.max_1y_yi, '亿', false, 0))}（1Y分位 ${mPctl !== null && mPctl !== undefined ? mPctl.toFixed(1)+'%' : '-'}）</div>
           </div>
         </div>
@@ -1283,13 +1339,8 @@ window.setBroadSort  = (k) => { UI.broadSortKey = k; renderBroad(CURRENT_SNAP); 
 window.setBroadSub   = (s) => { UI.broadSubMatrix = s; renderBroad(CURRENT_SNAP); };
 
 // ==================== TAB 3: 行业真伪与跨境校准 ====================
-function renderQuadrantSVG(points, horizon) {
-  const valid = (points || []).filter(p => {
-    const x = horizon === '5d' ? p.pct_5d : p.pct_1d;
-    const y = horizon === '5d' ? p.inflow_5d_yi : p.inflow_1d_yi;
-    return x !== null && x !== undefined && y !== null && y !== undefined;
-  });
-  if (!valid.length) return '<div style="color:var(--muted)">暂无有效象限数据</div>';
+function renderQuadrantSVG(valid, horizon, emptyMessage) {
+  if (!valid.length) return `<p class="section-sub">${esc(emptyMessage)}</p>`;
 
   const w = 660, h = 300, pad = 42;
   const maxX = Math.max(4, ...valid.map(p => Math.abs(horizon === '5d' ? p.pct_5d : p.pct_1d))) * 1.15;
@@ -1332,7 +1383,13 @@ function renderRegime(snap) {
   const r = snap.regime || {};
   const qs = ((snap.briefing || {}).quadrant_summary) || {groups: {}, points: []};
   const g = qs.groups || {};
-  const dailyFlowKnown = (qs.points || []).some(p => Number.isFinite(p.inflow_1d_yi));
+  const points = qs.points || [];
+  const fiveDay = UI.quadrantHorizon === '5d';
+  const plotted = points.filter(p => Number.isFinite(fiveDay ? p.pct_5d : p.pct_1d)
+    && Number.isFinite(fiveDay ? p.inflow_5d_yi : p.inflow_1d_yi));
+  const dailyFlowKnown = points.some(p => Number.isFinite(p.inflow_1d_yi));
+  const emptyPlot = !points.length ? '暂无境内 ETF 样本' : !fiveDay && !dailyFlowKnown
+    ? '当日净申购待确认，暂无可入图的 ETF。' : '暂无同时具备涨跌幅与估算净申购的 ETF。';
   const emptyDaily = dailyFlowKnown ? '无符合条件的 ETF' : '当日申赎待公布';
 
   const themeRows = (r.theme_summary || []).map(t => {
@@ -1363,7 +1420,7 @@ function renderRegime(snap) {
       <td class="num ${clsNum(s.pct_5d)}">${esc(fmt(s.pct_5d, '%', true))}</td>
       <td>${renderSparkSVG(s.spark_10d)}</td>
       <td class="num">${esc(fmt(s.amount_yi, '亿'))} (${esc(fmt(s.volume_ratio, 'x'))})<br/><span style="font-size:11px;color:var(--muted)">1Y成交分位 ${aPctl !== null && aPctl !== undefined ? aPctl.toFixed(0)+'%' : '-'}</span></td>
-      <td class="num ${s.share_anomaly ? '' : clsNum(s.est_net_inflow_yi)}"><strong>${esc(inflow)}</strong><br/><span style="font-size:11px;color:var(--muted)">占规模 ${esc(fmt(s.share_change_pct, '%', true))}</span></td>
+      <td class="num ${s.share_anomaly ? '' : clsNum(s.est_net_inflow_yi)}"><strong>${esc(inflow)}</strong><br/><span style="font-size:11px;color:var(--muted)">份额变动 ${esc(fmt(s.share_change_wan, '万份', true))}${Number.isFinite(s.share_change_pct) ? `（${esc(fmt(s.share_change_pct, '%', true))}）` : ''}</span></td>
       <td class="num ${clsNum(s.inflow_5d_yi)}">${esc(fmt(s.inflow_5d_yi, '亿', true, 2))}</td>
       <td class="num ${clsNum(s.inflow_20d_yi)}">${esc(fmt(s.inflow_20d_yi, '亿', true, 2))}</td>
       <td class="num">${pPctl !== null && pPctl !== undefined ? pPctl.toFixed(0)+'%' : '-'}</td>
@@ -1372,10 +1429,12 @@ function renderRegime(snap) {
   }).join('');
 
   const cRows = (r.cross_border_items || []).map(c => {
-    const diff10 = (c.premium_pct !== null && c.avg_10d_premium_pct !== null) ? (c.premium_pct - c.avg_10d_premium_pct) : null;
-    const verdict = (c.premium_pct >= 10 && diff10 !== null && diff10 < 3)
+    const diff10 = Number.isFinite(c.premium_pct) && Number.isFinite(c.avg_10d_premium_pct) ? (c.premium_pct - c.avg_10d_premium_pct) : null;
+    const verdict = !Number.isFinite(c.premium_pct) ? '<span class="badge b-low">缺少溢价数据</span>'
+      : c.premium_pct >= 10 && diff10 === null ? '<span class="badge b-warn">溢价达到 10% · 近10日基准缺失</span>'
+      : (c.premium_pct >= 10 && diff10 < 3)
       ? '<span class="badge b-warn">QDII外汇额度死溢价·非A股外逃·禁追买</span>'
-      : (c.premium_pct >= 10 ? '<span class="badge b-high">突发抢筹溢价跳升·警惕风险</span>' : '<span class="badge b-ok">额度充裕·折溢价正常</span>');
+      : (c.premium_pct >= 10 ? '<span class="badge b-high">突发抢筹溢价跳升·警惕风险</span>' : '<span class="badge b-ok">低于 10% 溢价警示线</span>');
     return `<tr>
       <td><code>${esc(c.ts_code)}</code></td><td><strong>${esc(c.name)}</strong></td><td>${esc(c.category)}</td>
       <td class="num ${clsNum(c.pct_chg)}">${esc(fmt(c.pct_chg, '%', true))}</td>
@@ -1385,20 +1444,21 @@ function renderRegime(snap) {
       <td class="num">${esc(fmt(c.avg_10d_premium_pct, '%', true))}</td>
       <td class="num ${clsNum(diff10)}">${esc(fmt(diff10, 'pct', true))}</td>
       <td class="num">${c.price_percentile !== null && c.price_percentile !== undefined ? c.price_percentile.toFixed(0)+'%' : '-'}</td>
-      <td>${c.nav_lag_days ? `T-${c.nav_lag_days} 官方NAV` : '当日净值'}</td>
+      <td>${!Number.isFinite(c.premium_pct) ? '暂无有效基准' : c.nav_lag_days ? `前 ${c.nav_lag_days} 个交易日净值` : (c.nav_lag_days === 0 ? '当日净值' : '日期未记录')}</td>
       <td>${verdict}</td>
     </tr>`;
   }).join('');
 
   const dd = snap.data_dates || { daily_dt: snap.trade_date };
-  const fdt = flowDtText(dd);
+  const day = dd.daily_dt || snap.trade_date;
+  const sectorTag = dailyFlowTag(day, r.sector_items || []);
 
   document.getElementById('tab-regime').innerHTML = `
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">${(qs.points || []).length} 只境内 ETF · 涨跌幅与估算净申购${dtTag(fdt.txt, fdt.warn)}</h2>
-          <div class="section-sub">横轴为涨跌幅，纵轴为估算净申购额，圆圈大小表示当日成交额。</div>
+          <h2 class="section-title">境内 ETF · ${fiveDay ? '近5日' : '当日'}涨跌幅与估算净申购${dtTag(`观察日 ${fmtDt(day)} · 入图 ${plotted.length}/${points.length} 只`, !plotted.length)}</h2>
+          <div class="section-sub">横轴为涨跌幅，纵轴为估算净申购额（亿元），圆圈大小表示当日成交额。${fiveDay ? '申赎按各 ETF 最近 5 个有效日累计。' : ''}</div>
         </div>
         <div class="btn-group">
           <button class="${UI.quadrantHorizon === '1d' ? 'btn-active' : ''}" onclick="setQuadHorizon('1d')">当日 (1D) 象限</button>
@@ -1406,7 +1466,7 @@ function renderRegime(snap) {
         </div>
       </div>
       <div class="grid-2" style="align-items:center;">
-        <div>${renderQuadrantSVG(qs.points, UI.quadrantHorizon)}</div>
+        <div>${renderQuadrantSVG(plotted, UI.quadrantHorizon, emptyPlot)}</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <div class="sub-card" style="border-left:4px solid var(--red);">
             <div style="font-weight:900;color:var(--red);margin-bottom:3px;">当日上涨且净申购</div>
@@ -1428,7 +1488,7 @@ function renderRegime(snap) {
     <div class="section-box">
       <div class="section-head">
         <div>
-          <h2 class="section-title">${(r.theme_summary || []).length} 大行业赛道 · ETF 汇总${dtTag(fdt.txt, fdt.warn)}</h2>
+          <h2 class="section-title">${(r.theme_summary || []).length} 大行业赛道 · ETF 汇总${sectorTag}</h2>
           <div class="section-sub">按行业汇总纳入跟踪的 ETF。涨跌幅取等权平均，净申购额取合计。</div>
         </div>
       </div>
@@ -1441,17 +1501,17 @@ function renderRegime(snap) {
     </div>
 
     <div class="section-box">
-      <div class="section-head"><h2 class="section-title">${(r.sector_items || []).length} 只行业主题 ETF 明细（含总规模、占规模% 与 1 年分位）${dtTag(fdt.txt, fdt.warn)}</h2></div>
+      <div class="section-head"><h2 class="section-title">${(r.sector_items || []).length} 只行业主题 ETF 明细（规模、份额变化与价格分位）${sectorTag}</h2></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>代码</th><th>名称</th><th>赛道</th><th class="num">总规模</th><th class="num">当日涨跌</th><th class="num">5日涨跌</th><th>10日走势</th><th class="num">成交额(20日量比)</th><th class="num">当日净申购(占规模)</th><th class="num">5日累计</th><th class="num">20日累计</th><th class="num">价格1Y分位</th><th>当日象限</th></tr></thead>
+          <thead><tr><th>代码</th><th>名称</th><th>赛道</th><th class="num">总规模</th><th class="num">当日涨跌</th><th class="num">5日涨跌</th><th>10日走势</th><th class="num">成交额(20日量比)</th><th class="num">当日净申购 / 份额变化</th><th class="num">近5个有效日累计</th><th class="num">近20个有效日累计</th><th class="num">价格1Y分位</th><th>当日象限</th></tr></thead>
           <tbody>${sRows}</tbody>
         </table>
       </div>
     </div>
 
     <div class="section-box" style="margin-bottom:0;">
-      <div class="section-head"><h2 class="section-title">${(r.cross_border_items || []).length} 只跨境 ETF 折溢价对比${dtTag(`行情 ${fmtDt(dd.daily_dt)}（NAV T-1/T-2）`)}</h2></div>
+      <div class="section-head"><h2 class="section-title">${(r.cross_border_items || []).length} 只跨境 ETF 折溢价对比${dtTag(`行情 ${fmtDt(dd.daily_dt)} · 净值基准见各行`)}</h2></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>代码</th><th>名称</th><th>标的</th><th class="num">当日涨跌</th><th>10日走势</th><th class="num">成交额</th><th class="num">今日溢价率</th><th class="num">近10日均溢价</th><th class="num">较10日偏离</th><th class="num">价格1Y分位</th><th>净值基准</th><th>校准结论</th></tr></thead>
@@ -1575,7 +1635,7 @@ function renderHoldings(snap) {
 window.setHoldingLayer  = (l) => { UI.holdingLayer = l; renderHoldings(CURRENT_SNAP); };
 window.toggleUnchanged  = () => { UI.showUnchangedHoldings = !UI.showUnchangedHoldings; renderHoldings(CURRENT_SNAP); };
 
-function renderSnapshot(snap, updatedAt, modeLabel) {
+function renderSnapshot(snap, exportedAt, modeLabel) {
   if (!snap || !snap.broad) return;
   if (STATIC_STORE && STATIC_STORE.shared) {
     const sh = STATIC_STORE.shared;
@@ -1594,7 +1654,7 @@ function renderSnapshot(snap, updatedAt, modeLabel) {
   renderHoldings(snap);
 
   document.getElementById('metaLine').innerHTML =
-    `交易日 <strong>${esc(fmtDt(snap.trade_date))}</strong> · 快照生成 ${esc(updatedAt || '时间未提供')} · ${esc(modeLabel)}`;
+    `交易日 <strong>${esc(fmtDt(snap.trade_date))}</strong> · 快照生成 ${esc(snap.generated_at || '未记录')}${exportedAt ? ` · 文件导出 ${esc(exportedAt)}` : ''} · ${esc(modeLabel)}`;
 }
 
 async function fetchDataAndRender(selectedDate) {
@@ -1605,11 +1665,11 @@ async function fetchDataAndRender(selectedDate) {
       const dates = datesObj.dates || [];
       const sel = document.getElementById('dateSelect');
       const cur = selectedDate || sel.value || dates[0];
-      sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(d)}</option>`).join('');
+      sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(fmtDt(d))}</option>`).join('');
       if (cur) {
         IS_LOCAL_ENGINE = true;
         const snap = await (await fetch('/api/snapshot?date=' + encodeURIComponent(cur))).json();
-        renderSnapshot(snap, snap.generated_at, '本地实时引擎');
+        renderSnapshot(snap, null, '本地实时引擎');
       }
       return;
     }
@@ -1622,7 +1682,7 @@ async function fetchDataAndRender(selectedDate) {
       const dates = STATIC_STORE.dates || [];
       const sel = document.getElementById('dateSelect');
       const cur = selectedDate || sel.value || STATIC_STORE.latest_date || dates[0];
-      sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(d)}</option>`).join('');
+      sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(fmtDt(d))}</option>`).join('');
       const snap = (STATIC_STORE.snapshots_by_date || {})[cur];
       if (snap) {
         renderSnapshot(snap, STATIC_STORE.generated_at, 'GitHub Pages 云端同步');
@@ -1636,13 +1696,13 @@ async function fetchDataAndRender(selectedDate) {
     const dates = STATIC_STORE.dates || [];
     const sel = document.getElementById('dateSelect');
     const cur = selectedDate || sel.value || STATIC_STORE.latest_date || dates[0];
-    sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(d)}</option>`).join('');
+    sel.innerHTML = dates.map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(fmtDt(d))}</option>`).join('');
     if (cur && STATIC_STORE.snapshots_by_date[cur]) {
       renderSnapshot(STATIC_STORE.snapshots_by_date[cur], STATIC_STORE.generated_at, '本地直开快照');
       return;
     }
   } else if (EMBEDDED_FALLBACK && EMBEDDED_FALLBACK.broad) {
-    renderSnapshot(EMBEDDED_FALLBACK, EMBEDDED_FALLBACK.generated_at, '离线快照');
+    renderSnapshot(EMBEDDED_FALLBACK, null, '离线快照');
   }
 }
 
@@ -1848,7 +1908,7 @@ function pollCloudRunAndHotReload(baselineGenAt, mode, triggerStartMs) {
                 STATIC_STORE = fresh;
                 const latest = fresh.latest_date || (fresh.dates || [])[0];
                 const sel = document.getElementById('dateSelect');
-                if (sel) sel.innerHTML = (fresh.dates || []).map(d => `<option value="${esc(d)}" ${d===latest?'selected':''}>${esc(d)}</option>`).join('');
+                if (sel) sel.innerHTML = (fresh.dates || []).map(d => `<option value="${esc(d)}" ${d===latest?'selected':''}>${esc(fmtDt(d))}</option>`).join('');
                 if (latest && fresh.snapshots_by_date[latest]) {
                   renderSnapshot(fresh.snapshots_by_date[latest], fresh.generated_at, 'GitHub Pages 云端最新');
                 }

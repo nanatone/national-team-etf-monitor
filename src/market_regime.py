@@ -15,6 +15,7 @@ from .config import (
 from .scoring import (
     classify_flow_quadrant,
     compute_etf_trailing_profile,
+    flow_reference_price,
     is_share_anomaly,
     synthesize_daily_from_intraday,
 )
@@ -42,8 +43,8 @@ def _calc_etf_metrics(storage: ETFStorage, ts_code: str, trade_date: str) -> Opt
     est_net_inflow_yi: Optional[float] = None
     aum_yi: Optional[float] = None
     share_anomaly = False
-    ref_price = today.get("nav") or today.get("close") or 0.0
-    if shares and ref_price > 0:
+    ref_price = flow_reference_price(today)
+    if shares and ref_price is not None:
         aum_yi = round(shares[-1]["fd_share"] * ref_price / 1e4, 1)
     if len(shares) >= 2 and shares[-1]["trade_date"] == trade_date:
         prev_s = shares[-2]["fd_share"]
@@ -51,7 +52,7 @@ def _calc_etf_metrics(storage: ETFStorage, ts_code: str, trade_date: str) -> Opt
         share_change_wan = round(curr_s - prev_s, 2)
         raw_pct = round((curr_s - prev_s) / prev_s * 100.0, 2) if prev_s > 0 else 0.0
         share_change_pct = raw_pct
-        cand_inflow_yi = round(share_change_wan * ref_price / 1e4, 2)
+        cand_inflow_yi = round(share_change_wan * ref_price / 1e4, 2) if ref_price is not None else None
         prev_nav = daily_hist[-2].get("nav") or daily_hist[-2].get("close") if len(daily_hist) >= 2 else None
         curr_nav = today.get("nav") or today.get("close")
         if is_share_anomaly(raw_pct, volume_ratio, cand_inflow_yi, amount_yi, prev_nav, curr_nav):
